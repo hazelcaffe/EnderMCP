@@ -1,5 +1,5 @@
 {
-  "1.20": ["fabric"],
+  "1.20": ["fabric", "quilt", "forge"],
   "1.20.1": ["fabric", "quilt", "forge"],
   "1.20.2": ["fabric", "quilt", "neoforge", "forge"],
   "1.20.3": ["fabric", "quilt", "neoforge"],
