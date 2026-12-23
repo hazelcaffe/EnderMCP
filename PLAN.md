@@ -7,8 +7,8 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 - [x] Gradle projects for `common`, `fabric`, `neoforge`, `forge`; one command builds all (`gradlew buildAll`)
 - [x] All loaders launch with an empty mod (Fabric, Quilt, NeoForge, Forge)
-- [ ] CI builds every loader, runs unit tests, uploads jars
-- [ ] First push to GitHub
+- [x] CI builds every loader, runs unit tests, uploads jars (its jars are identical to the tested ones)
+- [x] First push to GitHub
 
 ## 2. Server
 
@@ -57,7 +57,7 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 - [x] Skeptical review of the whole codebase, findings fixed
 - [x] README, `docs/ADAPTERS.md`
-- [ ] Draft release `v0.1.0` with jars
+- [x] Draft release `v0.1.0` with jars (publishing it is up to the owner)
 
 ## Blocked or waiting
 
