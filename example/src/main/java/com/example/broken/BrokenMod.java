@@ -1,11 +1,11 @@
 package com.example.broken;
 
 import com.google.gson.JsonObject;
-import io.github.hazelcaffle.mcmcp.api.AdapterRegistrar;
-import io.github.hazelcaffle.mcmcp.api.McMcpAdapter;
-import io.github.hazelcaffle.mcmcp.api.McMcpApi;
-import io.github.hazelcaffle.mcmcp.api.Param;
-import io.github.hazelcaffle.mcmcp.api.ScreenReader;
+import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
+import io.github.hazelcaffe.mcmcp.api.McMcpApi;
+import io.github.hazelcaffe.mcmcp.api.Param;
+import io.github.hazelcaffe.mcmcp.api.ScreenReader;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;

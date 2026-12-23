@@ -22,6 +22,11 @@ Significant choices, why they were made, and what was checked. Newest sections g
 where the unit tests run. Each loader module then compiles the same sources again against its own patched
 Minecraft. The jars need no Architectury API and no nested jars.
 
+### Package `io.github.hazelcaffe.mcmcp`
+
+The brief said `hazelcaffle`, but the GitHub account is `hazelcaffe`. Everything was renamed before the first push, because
+a new package name later would break the adapters of other mods.
+
 ### Java 25 only for ForgeGradle's own tools
 
 ForgeGradle 7 runs its setup tools on Java 25. Gradle picks an installed one or downloads it for the build only

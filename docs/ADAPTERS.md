@@ -19,7 +19,7 @@ dependencies {
 ```
 
 With ModDevGradle or ForgeGradle use `compileOnly` and the jar for that loader. The API is the package
-`io.github.hazelcaffle.mcmcp.api`. Nothing outside of it is meant for other mods.
+`io.github.hazelcaffe.mcmcp.api`. Nothing outside of it is meant for other mods.
 
 Register the adapter while your client mod initialises, and only if the mod `mcmcp` is loaded. Keep everything that uses
 the API in a class of its own, so that your mod also runs without mc-mcp. The tool list is fixed at the first client tick.
@@ -112,13 +112,13 @@ package com.example.waypoints;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.hazelcaffle.mcmcp.api.AdapterException;
-import io.github.hazelcaffle.mcmcp.api.AdapterRegistrar;
-import io.github.hazelcaffle.mcmcp.api.McMcpAdapter;
-import io.github.hazelcaffle.mcmcp.api.McMcpApi;
-import io.github.hazelcaffle.mcmcp.api.Param;
-import io.github.hazelcaffle.mcmcp.api.ScreenReader;
-import io.github.hazelcaffle.mcmcp.api.ToolCall;
+import io.github.hazelcaffe.mcmcp.api.AdapterException;
+import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
+import io.github.hazelcaffe.mcmcp.api.McMcpApi;
+import io.github.hazelcaffe.mcmcp.api.Param;
+import io.github.hazelcaffe.mcmcp.api.ScreenReader;
+import io.github.hazelcaffe.mcmcp.api.ToolCall;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 
@@ -235,5 +235,5 @@ contains this as well:
 - **Size**: results over 100,000 characters are refused.
 - **Descriptions** are written for an AI. Say what the tool does, when to use it and what it returns.
 
-A larger example is mc-mcp's own [JEI adapter](../common/src/main/java/io/github/hazelcaffle/mcmcp/adapter/jei/JeiAdapter.java),
+A larger example is mc-mcp's own [JEI adapter](../common/src/main/java/io/github/hazelcaffe/mcmcp/adapter/jei/JeiAdapter.java),
 which uses the same API.

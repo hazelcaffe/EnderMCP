@@ -61,9 +61,7 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 ## Blocked or waiting
 
-- **GitHub login** (2026-12-23): `gh auth login` was started several times but not finished in the browser. Nothing is pushed
-  yet. Once `gh auth status` shows a login: check whether `hazelcaffle/mc-mcp` exists (create it as private if not, build on
-  it if it has content), push `main`, wait for CI, then create the draft release `v0.1.0` with the jars in `build/release`.
+- Nothing at the moment.
 
 ## Not tested
 

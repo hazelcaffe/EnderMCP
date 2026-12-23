@@ -14,7 +14,7 @@ the AI does it. The AI plans. The mod is its eyes and hands: it finds the way, a
 ## Install
 
 You need Java 21, which the launchers bring along for 1.21.1. Get the jar for your loader from the
-[releases](https://github.com/hazelcaffle/mc-mcp/releases) and put it in the `mods` folder.
+[releases](https://github.com/hazelcaffe/mc-mcp/releases) and put it in the `mods` folder.
 
 | Loader | Jar | Also needed |
 | --- | --- | --- |

@@ -9,8 +9,8 @@
   "license": "${mod_license}",
   "environment": "client",
   "entrypoints": { 
-    "client": ["io.github.hazelcaffle.mcmcp.fabric.McMcpFabric"],
-    "jei_mod_plugin": ["io.github.hazelcaffle.mcmcp.adapter.jei.McMcpJeiPlugin"]
+    "client": ["io.github.hazelcaffe.mcmcp.fabric.McMcpFabric"],
+    "jei_mod_plugin": ["io.github.hazelcaffe.mcmcp.adapter.jei.McMcpJeiPlugin"]
   },
   "mixins": ["${mod_id}.mixins.json"],
   "depends": {
