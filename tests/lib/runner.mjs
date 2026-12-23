@@ -94,7 +94,7 @@ async function openOnlyWorld(mcp, me) {
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = {}, name = 'test-' + loader, maxMinutes = 5 } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), name = 'test-' + loader, maxMinutes = 5 } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;

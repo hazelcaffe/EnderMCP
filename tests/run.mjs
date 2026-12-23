@@ -6,14 +6,18 @@ import { LOADERS, freezeJars } from './lib/versions.mjs';
 const args = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const verbose = process.argv.includes('-v');
 const loaders = !args[0] || args[0] === 'all' ? LOADERS : args[0].split(',');
-const groups = !args[1] || args[1] === 'all' ? ['smoke+server+see', 'move', 'mine+screen', 'act', 'content', 'adapters'] : args[1].split(',');
+const groups = !args[1] || args[1] === 'all' ? ['server+smoke+see', 'move', 'mine+screen', 'act', 'content', 'adapters', 'baritone'] : args[1].split(',');
 // Two games at a time: twice as fast, without filling the memory.
 const parallel = Number(process.env.JOBS ?? 2);
 
 freezeJars();
+// A forgotten promise in one suite must not end the other games' tests, but it is a failure.
+let stray = 0;
+process.on('unhandledRejection', e => { stray++; console.log(`  FAIL unhandled: ${e?.stack ?? e}`); });
 const jobs = loaders.flatMap(loader => groups.map(group => ({ loader, group })))
-  // The example mod exists for Fabric only.
-  .filter(j => j.group !== 'adapters' || j.loader === 'fabric' || j.loader === 'quilt');
+  // The example mod exists for Fabric only, and Baritone is optional, so one loader is enough.
+  .filter(j => j.group !== 'adapters' || j.loader === 'fabric' || j.loader === 'quilt')
+  .filter(j => j.group !== 'baritone' || j.loader === 'fabric');
 const results = [];
 let next = 0;
 async function worker(k) {
@@ -28,4 +32,4 @@ async function worker(k) {
 await Promise.all(Array.from({ length: parallel }, (_, k) => worker(k)));
 const failed = results.filter(r => r.failed.length).length;
 console.log(`${results.length - failed} of ${results.length} runs passed, ${results.reduce((n, r) => n + r.passed.length, 0)} checks in total`);
-process.exit(failed ? 1 : 0);
+process.exit(failed || stray ? 1 : 0);

@@ -23,7 +23,7 @@ export default async function server(t) {
       assert.equal(st.position.y, -60);
       assert.equal(st.health, '20.0/20.0');
     }
-    await t.cmd('give @s stone 5');
+    await t.cmd('clear @s', 'give @s stone 5');
     assert.deepEqual((await t.call('get_inventory')).slots, [{ slot: 0, item: 'minecraft:stone', count: 5 }]);
     await t.cmd('clear @s');
   });
@@ -37,13 +37,13 @@ export default async function server(t) {
   });
   await t.step('a disallowed command is denied when nobody answers', async () => {
     const start = Date.now();
-    const pending = t.fails('run_command', { command: 'gamemode creative' });
+    const pending = t.fails('run_command', { command: 'execute as @s run gamemode creative' });
     await sleep(1500);
     await t.shot('approval');
     assert.match(await pending, /did not allow/);
     assert(Date.now() - start >= 4500, 'must wait for the player');
     assert.equal((await t.status()).game_mode, 'survival');
-    assert.match(await t.fails('run_command', { command: 'gamemode creative' }), /just denied/);
+    assert.match(await t.fails('run_command', { command: 'execute as @s run gamemode creative' }), /just denied/);
   });
   await t.step('typing can not approve a command', async () => {
     const pending = t.fails('run_command', { command: 'xp add @s 5' });
