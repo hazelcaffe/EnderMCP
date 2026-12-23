@@ -8,7 +8,7 @@ import { player } from './window.mjs';
 
 /** Commands the tests need to set up the world. They are on the allowlist of the test instances only. */
 const SETUP_COMMANDS = ['time set *', 'setblock **', 'fill **', 'give **', 'tp **', 'summon **', 'kill **', 'clear **', 'effect **', 'data **',
-  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'enchant **', 'gamemode survival'];
+  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival'];
 
 export const results = path.resolve(import.meta.dirname, '..', 'results');
 
@@ -73,10 +73,12 @@ class Test {
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = [], config = {}, name = 'test-' + loader } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = [], config = {}, name = 'test-' + loader, maxMinutes = 5 } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;
+  // Whatever happens, a test game never outlives its run.
+  const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     game = await launch(instance, { world: await createFlatWorld(instance.dir) });
@@ -102,6 +104,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
       await close(game);
     }
   }
+  clearTimeout(watchdog);
   done.seconds = Math.round((Date.now() - t0) / 1000);
   return done;
 }
