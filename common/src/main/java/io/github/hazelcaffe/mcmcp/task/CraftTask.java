@@ -236,6 +236,7 @@ public final class CraftTask extends StationTask {
                 }
                 if (!Items.hasRoomFor(mc.player.getInventory(), new ItemStack(item))) throw new ToolException("inventory full, crafted " + made + "/" + wanted);
                 lay(mc, menu, grid, made);
+                expected = made + batches * perCraft;
                 step = Step.WAIT_FOR_RESULT;
                 waited = 0;
             }
@@ -254,8 +255,9 @@ public final class CraftTask extends StationTask {
                 waited = 0;
             }
             case SETTLE -> {
-                // Give the server a moment to correct what the client predicted.
-                if (++waited < 4) return null;
+                // Give the server a moment to correct what the client predicted. The client only knows the first result of
+                // several, so while some are missing it waits longer. A slow server needs that.
+                if (++waited < 4 || waited < RESULT_TICKS && made(mc) < Math.min(wanted, expected)) return null;
                 step = Step.LAY_OUT;
             }
         }
@@ -269,6 +271,8 @@ public final class CraftTask extends StationTask {
     }
 
     private int emptied;
+    /** How many there should be after the current layout. */
+    private int expected;
 
     private void lay(Minecraft mc, AbstractContainerMenu menu, CraftingContainer grid, int made) throws ToolException {
         List<Slot> sources = Clicks.playerSlots(menu);

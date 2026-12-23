@@ -78,6 +78,9 @@ public final class Screens {
         String settings = "This is a settings screen. Settings belong to the player. Ask them to change it or to close it.";
         String cls = screen.getClass().getName();
         for (String s : SETTINGS) if (cls.startsWith(s)) return settings;
+        // Minecraft has them since 26.2, from where on its classes keep their names in the game.
+        if (cls.startsWith("net.minecraft.client.gui.screens.friends.")) return "Friends and invitations are up to the player.";
+        if (cls.startsWith("net.minecraft.client.gui.screens.social.")) return "Blocking and reporting people is up to the player.";
         return switch (screen) {
             case ProtectedScreen s -> "The player has to answer the approval prompt that is open. Wait for that.";
             case InBedChatScreen s -> "The player is in bed. Use close_screen to get up, or wait until morning.";

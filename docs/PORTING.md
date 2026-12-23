@@ -65,7 +65,7 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 1.21.9 | Rows of a list have their own height. `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
 | 1.21.11 | Game rules have new names. `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
 | 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks. A world keeps its generator, game rules, weather and clock in files of their own (`tests/lib/world.mjs`). Items have no components before a world loads |
-| 26.2 | Screens belong to `mc.gui`. `ShareToLanScreen` became `WorldOptionsScreen` |
+| 26.2 | Screens belong to `mc.gui`. `ShareToLanScreen` became `MultiplayerOptionsScreen`, and `WorldOptionsScreen` in 26.3. Friends, whose screens belong to the player |
 | 26.3 | Links are opened by `Blaze3D`. SDL instead of GLFW, also for the window that the tests look for: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
 | 26.4 | Every slot of a container screen is a widget and gets the clicks. Tooltips have a title and several texts, a fluid only names its bucket |
 

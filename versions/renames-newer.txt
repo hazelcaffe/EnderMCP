@@ -102,9 +102,10 @@ handleInventoryMouseClick -> handleContainerInput
 /\bmc\.getOverlay\(\)/ -> mc.gui.overlay()
 /\bmc\.getMainRenderTarget\(\)/ -> mc.gameRenderer.mainRenderTarget()
 /\b(?!box\b)(\w+|wish\.pos)\.getCenter\(\)/ -> @Levels.center($1)
-ShareToLanScreen -> WorldOptionsScreen
+ShareToLanScreen -> MultiplayerOptionsScreen
 
 [MC >= 26.3]
+MultiplayerOptionsScreen -> WorldOptionsScreen
 org.lwjgl.glfw.GLFW -> @GLFW
 /for \(var c : stack\.getComponentsPatch\(\)\.entrySet\(\)\) if \(c\.getValue\(\)\.isPresent\(\) && !TOLD\.contains\(c\.getKey\(\)\)\)/ -> for (var c : stack.getComponentsPatch().split().added()) if (!TOLD.contains(c.type()))
 /\bRecipe\.CODEC\b/ -> Recipe.DIRECT_CODEC
