@@ -102,6 +102,17 @@ Only with `allow_dig`, and only what looks natural. It never breaks blocks peopl
 redstone, or anything next to water or lava. `mine` breaks exactly the kinds it was asked for, but leaves blocks next to
 lava alone.
 
+### Fair mining
+
+`mine` with `fair` never asks where ore is. `Sighting` remembers the wanted blocks that have had a free line to the player's
+eyes, up to 24 blocks away and in any direction, since a player can turn around. `Prospect` says where to dig while nothing is
+in sight: a square staircase to a good height for the ore, then lanes of 40 blocks, each 4 blocks
+from the last. One column between two lanes stays unseen, but most veins are wider than that, and closer lanes would find
+less per dug block. The heights come from the ore distribution of Minecraft 1.18 and later, with a second
+table for worlds that end at 0. For ore of other mods, the AI passes `fair_height`. `fairMining` in the config makes it the
+only way, because only the user can change that file. The path search still knows about hidden lava and water: dying is not
+what anyone means by fair.
+
 ### Where `mine` stands
 
 Breaking needs ground under the feet: floating or on a ladder it is five times slower, and once it kept a task busy forever.

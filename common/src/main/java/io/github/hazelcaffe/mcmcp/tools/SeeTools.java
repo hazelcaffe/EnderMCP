@@ -7,6 +7,7 @@ import io.github.hazelcaffe.mcmcp.game.ChatLog;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.FrameCapture;
 import io.github.hazelcaffe.mcmcp.game.Ids;
+import io.github.hazelcaffe.mcmcp.game.Sighting;
 import io.github.hazelcaffe.mcmcp.game.ScreenView;
 import io.github.hazelcaffe.mcmcp.game.Screens;
 import io.github.hazelcaffe.mcmcp.game.Worlds;
@@ -57,10 +58,16 @@ final class SeeTools {
     static void register(ToolRegistry tools) {
         tools.add(new Tool("get_block", "Get block",
                 "Describe the block at a position: ID, properties, whether it is within reach, whether the held tool is right for it, its tags, and any sign text.",
-                position(Schema.object()), Access.SEE, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> block(mc, args.pos())))));
+                position(Schema.object()), Access.SEE, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> {
+            BlockPos pos = args.pos();
+            requireLoaded(mc.level, pos);
+            if (ctx.mod().config().fairMining && !Sighting.isOpen(mc.level, pos))
+                return Json.obj("position", pos, "hidden", true, "note", "There are solid blocks on all sides of it. The user's settings ask for fair play, so what is hidden stays unknown.");
+            return block(mc, pos);
+        }))));
 
         tools.add(new Tool("find_blocks", "Find blocks",
-                "Find the nearest blocks of the given kinds in the loaded area around the player, nearest first. Also finds blocks that are buried: 'exposed' is true if one touches air.",
+                "Find the nearest blocks of the given kinds in the loaded area around the player, nearest first. Also finds blocks that are buried: 'exposed' is true if one touches air. If the user wants to play fairly, don't look for ore with this: use mine with fair.",
                 Schema.object()
                         .require("blocks", Schema.array(Schema.string("Block ID such as minecraft:iron_ore, tag such as #minecraft:logs, or either with properties, such as minecraft:wheat[age=7].").length(1, 200),
                                 "Kinds to look for. Any of them matches.").items(1, 20))
@@ -149,8 +156,9 @@ final class SeeTools {
 
     private static ToolResult findBlocks(Args args, ToolContext ctx) throws ToolException {
         int radius = args.integer("radius", 48);
+        boolean fair = ctx.mod().config().fairMining;
         BlockScan scan = ctx.onClient(mc -> new BlockScan(mc.level, mc.player.blockPosition(), radius, args.integer("limit", 10),
-                Ids.blocks(args.strings("blocks")), pos -> true));
+                Ids.blocks(args.strings("blocks")), pos -> !fair || Sighting.canSee(mc.player, pos, radius)));
         ClientLevel level = ctx.onClient(mc -> mc.level);
         while (!ctx.onClient(mc -> {
             if (mc.level != level) throw new ToolException("The world changed during the search. Try again.");
@@ -166,7 +174,8 @@ final class SeeTools {
             }
             JsonObject out = Json.obj("found", found);
             if (scan.hasMore()) Json.put(out, "more", true);
-            if (found.isEmpty()) Json.put(out, "note", "None within " + radius + " blocks in the loaded area. Try a larger radius, or goto somewhere else and look again.");
+            if (fair) Json.put(out, "note", (found.isEmpty() ? "None in sight. " : "") + "The user's settings ask for fair play, so only blocks that can be seen from here are listed. To get ore, use mine: it searches by digging.");
+            else if (found.isEmpty()) Json.put(out, "note", "None within " + radius + " blocks in the loaded area. Try a larger radius, or goto somewhere else and look again.");
             return out;
         }));
     }
