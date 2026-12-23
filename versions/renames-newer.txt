@@ -106,6 +106,7 @@ ShareToLanScreen -> WorldOptionsScreen
 
 [MC >= 26.3]
 org.lwjgl.glfw.GLFW -> @GLFW
+/for \(var c : stack\.getComponentsPatch\(\)\.entrySet\(\)\) if \(c\.getValue\(\)\.isPresent\(\) && !TOLD\.contains\(c\.getKey\(\)\)\)/ -> for (var c : stack.getComponentsPatch().split().added()) if (!TOLD.contains(c.type()))
 /\bRecipe\.CODEC\b/ -> Recipe.DIRECT_CODEC
 InputConstants.Type.KEYSYM -> InputConstants.Type.KEYBOARD
 /\bsign\.getFrontText\(\)/ -> sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)
