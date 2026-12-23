@@ -11,6 +11,7 @@ Needs JDK 21. Gradle fetches a Java 25 for ForgeGradle's own tools if there is n
 - `./gradlew :common:test`: unit tests only
 - `cd tests && npm ci && node run.mjs [loaders|all] [suites|all]`: in-game tests with the jars from `build/release`, so run
   `buildAll` first. `node run.mjs fabric server` is one suite, `mine+screen` shares a game, a comma starts another one.
+  `nature` plays a natural world, the others use superflat test areas.
   `ONLY=regex` picks single steps, `-v` shows more. It needs Windows and a desktop, because the player's keys and mouse
   are window messages. Installs and downloads go to `.mc-test/`, screenshots and logs to `tests/results/`.
 - `node tests/call.mjs` calls one tool of a running game.

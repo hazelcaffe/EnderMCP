@@ -18,7 +18,7 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 - [x] `get_status`, `get_inventory`
 - [x] `run_command` with allowlist and on-screen approval
 - [x] Panic key and HUD indicator
-- [ ] Verified with official MCP client SDKs, in game, on all four loaders
+- [x] Verified with official MCP client SDKs, in game, on all four loaders
 
 ## 3. Seeing
 
@@ -43,13 +43,15 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 - [x] Adapter API with documentation and a compiling example
 - [x] One real adapter: JEI, on Fabric, NeoForge and Forge
-- [ ] Content mod test: find, mine or place a modded block, read a modded screen
+- [x] Content mod test: find, mine or place a modded block, read a modded screen
 
 ## 7. All loaders
 
-- [ ] Automated scenarios 1 to 8 on at least one loader
-- [ ] Smoke test on Fabric, Quilt, NeoForge, Forge
-- [ ] Screenshots checked by eye: HUD, approval prompt, click coordinates
+- [x] Automated scenarios 1 to 8 (on all four loaders)
+- [x] Natural world, from an empty inventory to an iron bucket, on all four loaders
+- [x] Played by hand in Prism Launcher with Fabric, following the README
+- [x] Smoke test on Fabric, Quilt, NeoForge, Forge
+- [x] Screenshots checked by eye: HUD, approval prompt, click coordinates
 
 ## 8. Release
 
@@ -59,4 +61,12 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 ## Blocked or waiting
 
-- GitHub login: `gh auth login` was started but not finished (2026-12-23). Nothing is pushed yet.
+- **GitHub login** (2026-12-23): `gh auth login` was started several times but not finished in the browser. Nothing is pushed
+  yet. Once `gh auth status` shows a login: check whether `hazelcaffle/mc-mcp` exists (create it as private if not, build on
+  it if it has content), push `main`, wait for CI, then create the draft release `v0.1.0` with the jars in `build/release`.
+
+## Not tested
+
+- Claude Desktop itself. Its helper `mcp-remote` was tested with the official SDK.
+- macOS, Linux, the official launcher, public servers, and a game with an online account.
+- Baritone and multiplayer on anything but Fabric, and adapters of other mods on NeoForge and Forge.
