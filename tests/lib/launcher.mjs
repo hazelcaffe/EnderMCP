@@ -78,8 +78,10 @@ async function vanilla() {
 async function runInstaller(url, id) {
   const versions = path.join(HOME, 'versions');
   const find = async () => {
-    if (!existsSync(path.join(versions, id, id + '.json'))) throw new Error(`The installer made no version ${id}, only ${(await readdir(versions)).join(', ')}`);
-    return id;
+    // Some early Forge builds, such as 49.0.2, name theirs 1.20.3-forge49.0.2.
+    const made = [id, id.replace('-forge-', '-forge')].find(name => existsSync(path.join(versions, name, name + '.json')));
+    if (!made) throw new Error(`The installer made no version ${id}, only ${(await readdir(versions)).join(', ')}`);
+    return made;
   };
   const jar = path.join(WORK, 'installers', path.basename(url));
   // Written only after success, so an interrupted install is repeated.

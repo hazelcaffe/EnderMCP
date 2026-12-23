@@ -1,4 +1,5 @@
 # NeoForge up to 1.20.4 reads this name. Later ones read neoforge.mods.toml.
+# Up to 1.20.3 it wants "mandatory", 1.20.4 takes "type". Each ignores the other one's line.
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "${mod_license}"
@@ -17,22 +18,16 @@ config = "${mod_id}.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId = "neoforge"
-##if MC < 1.20.4
 mandatory = true
-##else
-#$$ type = "required"
-##endif
+type = "required"
 versionRange = "[${neoforge_min},)"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.${mod_id}]]
 modId = "minecraft"
-##if MC < 1.20.4
 mandatory = true
-##else
-#$$ type = "required"
-##endif
+type = "required"
 versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "CLIENT"
