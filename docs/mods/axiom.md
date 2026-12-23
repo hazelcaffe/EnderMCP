@@ -14,7 +14,8 @@ Limits, on purpose:
 - After an edit the tool looks at the world, and says so if the server did not accept it.
 
 Axiom's editor is not controlled by the AI. While it is open the player can't walk or place blocks, and the game mode is
-spectator. A hint tells the AI how to close it.
+spectator. The AI can't open or close it: `press_key` refuses right shift. If the player has put the editor on another key, the
+game mode, time and teleport changes that Axiom sends without a command are still stopped when the AI's input caused them.
 
 On a server without Axiom nothing is changed, and the tool reports that. Axiom asks its own website whether the player has a
 commercial licence. The tools worked with an offline test account without one. Whether somebody needs such a licence is

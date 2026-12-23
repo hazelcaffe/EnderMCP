@@ -67,15 +67,18 @@ class Test {
 
   /** Leaves the world and joins it again, as a person does with the mouse. */
   async rejoin() {
-    for (let i = 0; i < 5 && (await this.status()).open_screen !== 'minecraft:pause_menu'; i++) {
-      await this.me.press('escape');
-      await sleep(1000);
-    }
+    // While an AI is connected, the game doesn't pause without focus, and tests don't take the focus. After End it does.
+    await this.me.press('end');
+    await sleep(1000);
+    if ((await this.status()).open_screen !== 'minecraft:pause_menu') await this.me.press('escape');
     const quit = await until(async () => (await this.call('read_screen')).widgets?.find(w => /Save and Quit/.test(w.label_untrusted ?? '')), { what: 'pause menu' });
     const { width } = await this.me.info(), scale = width / (await this.shot('pause')).width;
     await this.me.click(quit.x * scale, quit.y * scale);
     await until(async () => (await this.status()).open_screen === 'minecraft:title', { timeoutMs: 30000, what: 'title screen' });
     await openOnlyWorld(this.mcp, this.me);
+    await until(async () => (await this.status()).position, { timeoutMs: 60000, what: 'world joined' });
+    await sleep(1500);
+    await this.me.press('home');
     await waitForWorld(this.mcp);
   }
 

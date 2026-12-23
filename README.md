@@ -206,6 +206,9 @@ time, and it ends with a clear reason, such as "stopped: inventory full, mined 2
    | [Create](docs/mods/create.md) and its add-ons | `create_guide`, `create_inspect`, `create_kinetics`, `create_set_value`, `create_set_filter` |
    | [Litematica](docs/mods/litematica.md) | `litematica_list`, `litematica_place`, `litematica_remove`, `litematica_check`, `litematica_build`, `litematica_save` |
    | [Cobblemon](docs/mods/cobblemon.md) | `cobblemon_status`, `cobblemon_starter`, `cobblemon_send_out`, `cobblemon_start_battle`, `cobblemon_battle_turn`, `cobblemon_catch` |
+   | [Xaero's Minimap and World Map](docs/mods/xaero.md) | `xaerominimap_waypoints`, `xaerominimap_add_waypoint`, `xaerominimap_remove_waypoint` |
+   | [Axiom](docs/mods/axiom.md) | `axiom_edit`, `axiom_undo`, in creative mode only |
+   | [VeinMiner](docs/mods/veinminer.md), [Estrogen](docs/mods/estrogen.md) | no tools of their own, but the general ones know how they work |
    | [JEI](https://modrinth.com/mod/jei) | `jei_find_recipes`, `jei_show` |
 
 5. Other mods can add their own tools with a small [adapter](docs/ADAPTERS.md).

@@ -4,6 +4,7 @@ import io.github.hazelcaffe.mcmcp.McMcp;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
@@ -11,6 +12,8 @@ import net.minecraft.network.protocol.game.ServerboundSetCommandBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCommandMinecartPacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
+
+import java.util.Set;
 
 /**
  * Marks the time during which the AI's clicks and key presses are being handled. While it is open, commands, chat,
@@ -20,6 +23,9 @@ import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
  * command, by using a mod's button, or by typing into a screen that isn't known to be a command box.
  */
 public final class AiScope {
+    /** What Axiom sends instead of /gamemode, /time, /gamerule and /tp when its editor opens or one uses its buttons. */
+    private static final Set<String> LIKE_COMMANDS = Set.of("axiom:set_gamemode", "axiom:set_world_time", "axiom:set_world_property", "axiom:teleport");
+
     private static int depth;
     private static int heldTicks;
     private static String blocked;
@@ -94,9 +100,12 @@ public final class AiScope {
             case ServerboundSetCommandMinecartPacket p -> block("a command block minecart edit. Ask the player to do it");
             case ServerboundSetStructureBlockPacket p -> block("a structure block edit. Ask the player to do it");
             case ServerboundSetJigsawBlockPacket p -> block("a jigsaw block edit. Ask the player to do it");
+            case ServerboundCustomPayloadPacket p when LIKE_COMMANDS.contains(channel(p)) -> block("a change that normally takes a command (" + channel(p) + "). Ask the player to do it, or use run_command");
             default -> false;
         };
     }
+
+    private static String channel(ServerboundCustomPayloadPacket p) { return p.payload().type().id().toString(); }
 
     public static boolean shouldBlockLink() {
         return isOpen() && block("opening a link or file outside the game. Give the link to the player instead");

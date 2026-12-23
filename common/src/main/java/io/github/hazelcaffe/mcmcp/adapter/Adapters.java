@@ -47,6 +47,7 @@ public final class Adapters {
     private static final List<Reader> READERS = new ArrayList<>();
     private static final Set<String> COMPLAINED = new HashSet<>();
     private static final Map<String, String> HINTS = new LinkedHashMap<>();
+    private static final Map<String, String> RESERVED_KEYS = new LinkedHashMap<>();
     private static boolean closed;
 
     private Adapters() {}
@@ -82,6 +83,7 @@ public final class Adapters {
                 for (Tool t : c.tools) tools.add(t);
                 READERS.addAll(c.readers);
                 if (c.hint != null) HINTS.put(id, c.hint);
+                RESERVED_KEYS.putAll(c.keys);
                 McMcp.LOG.info("Adapter for {} added {} tools and {} screen readers", id, c.tools.size(), c.readers.size());
             } catch (Throwable t) {
                 if (isFatal(t)) throw t;
@@ -93,6 +95,9 @@ public final class Adapters {
 
     /** What the adapters want the AI to know, by mod ID. */
     public static synchronized Map<String, String> hints() { return new LinkedHashMap<>(HINTS); }
+
+    /** Keys that only the player may press, with the reason. */
+    public static synchronized Map<String, String> reservedKeys() { return new LinkedHashMap<>(RESERVED_KEYS); }
 
     /** Running out of memory isn't the adapter's fault alone and can't be handled here. */
     private static boolean isFatal(Throwable t) { return t instanceof VirtualMachineError && !(t instanceof StackOverflowError); }
@@ -128,6 +133,7 @@ public final class Adapters {
         private final List<Tool> tools = new ArrayList<>();
         private final List<Reader> readers = new ArrayList<>();
         private int open;
+        private final Map<String, String> keys = new LinkedHashMap<>();
         private String hint;
 
         Collector(String modId) { this.modId = modId; }
@@ -138,6 +144,8 @@ public final class Adapters {
         }
 
         @Override public void screenReader(ScreenReader reader) { readers.add(new Reader(modId, java.util.Objects.requireNonNull(reader))); }
+
+        @Override public void reserveKey(String key, String reason) { keys.put(java.util.Objects.requireNonNull(key), java.util.Objects.requireNonNull(reason)); }
 
         @Override public void hint(String hint) {
             if (hint.isBlank() || hint.length() > MAX_HINT) throw new IllegalArgumentException("a hint needs 1 to " + MAX_HINT + " characters");

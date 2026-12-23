@@ -45,7 +45,8 @@ public final class AxiomAdapter implements McMcpAdapter {
 
     @Override
     public void register(AdapterRegistrar registrar) {
-        registrar.hint("In creative mode, axiom_edit fills or replaces up to 50000 blocks at once, and axiom_undo takes it back. While Axiom's editor is open (press_key right.shift) the player can't walk or place.");
+        registrar.hint("In creative mode, axiom_edit fills or replaces up to 50000 blocks at once, and axiom_undo takes it back. Only the player can open and close Axiom's editor (right shift).");
+        registrar.reserveKey("right.shift", "This key opens and closes Axiom's editor, which changes the game mode.");
 
         registrar.tool("edit")
                 .description("Change many blocks at once with the world editor Axiom: fill, clear, replace, or place a whole plan. Needs creative mode, but no items, and works from a distance in loaded chunks. "
@@ -76,7 +77,7 @@ public final class AxiomAdapter implements McMcpAdapter {
 
     private static void requireCreative(ToolCall call) throws AdapterException {
         if (!call.minecraft().player.isCreative())
-            throw new AdapterException("This only works in creative mode. In survival, use build. If the player is in Axiom's editor, close it first with press_key right.shift.");
+            throw new AdapterException("This only works in creative mode. In survival, use build. If the player is in Axiom's editor, ask them to close it first (right shift).");
     }
 
     // ---- Axiom ----

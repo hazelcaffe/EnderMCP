@@ -102,6 +102,18 @@ Only with `allow_dig`, and only what looks natural. It never breaks blocks peopl
 redstone, or anything next to water or lava. `mine` breaks exactly the kinds it was asked for, but leaves blocks next to
 lava alone.
 
+### Vein miners
+
+There is no adapter for them. `Vein` watches which connected blocks vanish after one was broken, so any vein miner that works
+on the server should be counted right, and so are plants that fall when their lower part goes.
+
+### Axiom
+
+Only its public API, only in creative mode, and with our own undo, because the API has none. Blocks with contents are left
+alone, because undo couldn't bring the contents back. Axiom's editor switches to spectator with a packet of its own instead of a
+command. `press_key` refuses its key (`reserveKey` in the adapter API). For players who have moved that key, `AiScope` also stops the
+packet, and those for the time, world settings and teleports, when the AI's input caused them.
+
 ### Fair mining
 
 `mine` with `fair` never asks where ore is. `Sighting` remembers the wanted blocks that have had a free line to the player's

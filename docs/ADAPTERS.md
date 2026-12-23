@@ -3,6 +3,7 @@
 An adapter teaches mc-mcp about your mod. It can do three things:
 
 - **Tools**: add MCP tools of your own, such as `yourmod_open_map`.
+- **Reserved keys**: keys of your mod that `press_key` must refuse, because the player should decide.
 - **A hint**: one sentence that the AI reads as soon as it connects, so it knows that your tools exist and when to use them.
 - **Screen readers**: explain screens that `read_screen` can't understand by itself, such as ones drawn by hand.
 

@@ -69,11 +69,11 @@ and Claude finds the right tool and does it. Work happens on the branch `mods-an
 - [x] Baritone: run its commands (mine, build, farm, explore, follow, tunnel) as tasks. Fabric, NeoForge and Forge
 - [x] AE2: search the network, take, put, autocraft, crafting status, device state, guide pages
 - [x] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
-- [ ] Create: Estrogen: its items, machines and recipes work
+- [x] Create: Estrogen: its items, machines and recipes work
 - [x] Litematica: placements, materials, build them
-- [ ] Axiom: works next to mc-mcp, and the AI can edit with it
-- [ ] Xaero's Minimap and World Map: read and add waypoints, go to them
-- [ ] VeinMiner: `mine` counts right when whole veins break
+- [x] Axiom: works next to mc-mcp, and the AI can edit with it
+- [x] Xaero's Minimap and World Map: read and add waypoints, go to them
+- [x] VeinMiner: `mine` counts right when whole veins break
 - [x] Cobblemon: party, battles, catching
 - [ ] Fair mining (asked for on 2026-12-23): `mine` with `fair` and the setting `fairMining` search by digging, without x-ray
 

@@ -1,7 +1,7 @@
 // Axiom: the other tools go on working next to it, and in creative mode the AI changes many blocks at once and takes it back.
 import assert from 'node:assert/strict';
 import { locked } from '../lib/mods.mjs';
-import { until } from '../lib/runner.mjs';
+import { sleep, until } from '../lib/runner.mjs';
 
 axiom.mods = loader => locked(loader, 'axiom');
 axiom.loaders = ['fabric'];
@@ -75,10 +75,16 @@ export default async function axiom(t) {
   await t.step('axiom: the editor opens and closes, and the other tools work afterwards', async () => {
     const { x, z } = await t.arena(X, 0, { give: ['stone 2', 'iron_pickaxe'] });
     await mode('creative');
-    await t.call('press_key', { key: 'right.shift' });
+    // The AI can't get around the approval of /gamemode this way.
+    assert.match(await t.fails('press_key', { key: 'right.shift' }), /Only the player may press it/);
+    assert.equal((await t.status()).game_mode, 'creative');
+    await t.shot('axiom-refused');
+    await t.me.press('rightShift');
+    await sleep(500);
+    if ((await t.status()).game_mode !== 'spectator') await t.me.press('rightShift');
     await until(async () => (await t.status()).game_mode === 'spectator', { what: 'the editor is open' });
     assert.match(await t.fails('axiom_edit', { boxes: [`stone ${x} ${y} ${z + 5}`] }), /close it first/);
-    await t.call('press_key', { key: 'right.shift' });
+    await t.me.press('rightShift');
     await until(async () => (await t.status()).game_mode === 'creative', { what: 'the editor is closed' });
     await mode('survival');
     await done('goto', { x: x + 3, y, z: z + 3 });

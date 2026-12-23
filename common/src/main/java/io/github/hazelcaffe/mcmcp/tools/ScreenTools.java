@@ -395,6 +395,7 @@ final class ScreenTools {
             }
             if (key == GLFW.GLFW_KEY_ESCAPE) throw new ToolException("No screen is open that Escape could close.");
             for (KeyMapping k : new KeyMapping[]{mc.options.keyChat, mc.options.keyCommand}) if (k.matches(key, scan)) throw new ToolException("This key opens the chat. Use send_chat or run_command.");
+            for (var reserved : Adapters.reservedKeys().entrySet()) if (isKey(mc, reserved.getKey(), key)) throw new ToolException(reserved.getValue() + " Only the player may press it.");
             return AiScope.run(() -> ctx.mod().input().hold(mc, key, mods, Math.max(2, (int) (args.number("hold_seconds", 0) * 20))));
         });
         JsonObject o = after(ctx, blocked);
@@ -407,6 +408,15 @@ final class ScreenTools {
         else if (ctx.onClient(mc -> mc.screen == null && !mc.isWindowActive() && isOfMod(mc, args.str("key"))))
             Json.put(o, "note", "The game window is in the background, and a few mods ignore their keys then. If nothing happened, look for a button in the inventory screen, or ask the player to press the key.");
         return ToolResult.json(o);
+    }
+
+    private static boolean isKey(Minecraft mc, String name, int key) {
+        try {
+            return key(mc, name) == key;
+        } catch (ToolException e) {
+            // The player has no key for it.
+            return false;
+        }
     }
 
     /** Another binding on the same key. Without NeoForge or Forge, Minecraft gives a key to only one of them. */
