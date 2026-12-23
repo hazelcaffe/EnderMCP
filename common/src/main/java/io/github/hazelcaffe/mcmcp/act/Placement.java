@@ -34,8 +34,8 @@ public record Placement(BlockPos neighbour, Direction face, Vec3 point, boolean 
         return !s.canBeReplaced() && !s.getShape(mc.level, neighbour).isEmpty();
     }
 
-    /** The first good click from this eye position, or null. */
-    public static Placement find(LocalPlayer p, Vec3 eye, Wish wish, double reach) {
+    /** The first good click for someone with their feet here, or null. */
+    public static Placement find(LocalPlayer p, Vec3 feet, Wish wish, double reach) {
         Minecraft mc = Minecraft.getInstance();
         // The floor first: that is what a player would do, and it gives the usual orientation.
         for (Direction d : Direction.values()) {
@@ -47,8 +47,9 @@ public record Placement(BlockPos neighbour, Direction face, Vec3 point, boolean 
             for (boolean sneak : new boolean[]{first, !first}) {
                 // Without sneaking, a click on a machine would use it. Without a wish there is no reason to try.
                 if (sneak != first && (wish.sneak != null || usable || wish.wanted == null)) break;
+                Vec3 eye = feet.add(0, Aim.eyeHeight(p, sneak), 0);
                 Vec3 point = Aim.visiblePoint(p, eye, neighbour, face, reach, wish.wanted == null ? null : at -> {
-                    BlockState result = predict(p, eye, wish.item, new BlockHitResult(at, face, neighbour, false), sneak);
+                    BlockState result = predict(p, feet, eye, wish.item, new BlockHitResult(at, face, neighbour, false), sneak);
                     return result != null && wish.wanted.test(result);
                 });
                 if (point != null) return new Placement(neighbour, face, point, sneak);
@@ -58,13 +59,13 @@ public record Placement(BlockPos neighbour, Direction face, Vec3 point, boolean 
     }
 
     /** What this click would place, or null if nothing. */
-    private static BlockState predict(LocalPlayer p, Vec3 eye, BlockItem item, BlockHitResult hit, boolean sneak) {
+    private static BlockState predict(LocalPlayer p, Vec3 feet, Vec3 eye, BlockItem item, BlockHitResult hit, boolean sneak) {
         float yaw = p.getYRot(), pitch = p.getXRot();
         boolean sneaking = p.input.shiftKeyDown;
         AABB box = p.getBoundingBox();
         try {
             // Minecraft refuses a block that would be inside a player, wherever that player is going to stand for the click.
-            p.setBoundingBox(box.move(eye.subtract(p.getEyePosition())));
+            p.setBoundingBox(box.move(feet.subtract(p.position())));
             p.setYRot(Aim.yaw(eye, hit.getLocation()));
             p.setXRot(Aim.pitch(eye, hit.getLocation()));
             p.input.shiftKeyDown = sneak;

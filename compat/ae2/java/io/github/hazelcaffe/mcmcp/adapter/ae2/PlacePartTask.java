@@ -149,10 +149,10 @@ final class PlacePartTask extends Task {
         if (approach == null) {
             BlockPos at = pos;
             approach = Approach.spot(mod, "the place at " + at.toShortString(), q -> {
-                Spot s = spot(mc, q.getEyePosition(), q.blockInteractionRange() - 0.05);
+                Spot s = spot(mc, Aim.eye(q, true), q.blockInteractionRange() - 0.05);
                 return s == null || q.getBoundingBox().intersects(new net.minecraft.world.phys.AABB(at)) ? null : s.point;
-            }, Approach.seeing(p, at, eye -> {
-                BlockPos feet = BlockPos.containing(eye.x, eye.y - p.getEyeHeight() + 0.01, eye.z);
+            }, Approach.seeing(p, at, true, eye -> {
+                BlockPos feet = BlockPos.containing(eye.x, eye.y - Aim.eyeHeight(p, true) + 0.01, eye.z);
                 return !feet.equals(at) && !feet.above().equals(at) && spot(mc, eye, p.blockInteractionRange() - 0.5) != null;
             }), PathOptions.WALK);
         }
@@ -167,7 +167,7 @@ final class PlacePartTask extends Task {
             Items.hold(mc, slot);
             return null;
         }
-        Spot s = spot(mc, p.getEyePosition(), p.blockInteractionRange() - 0.05);
+        Spot s = spot(mc, Aim.eye(p, true), p.blockInteractionRange() - 0.05);
         if (s == null) return null;
         // Sneaking keeps chests and machines from being opened instead.
         mod.controls().sneak();

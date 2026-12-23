@@ -55,7 +55,7 @@ export default async function litematica(t) {
     assert(after.missing === 0 && after.wrong === 0, JSON.stringify(after));
     await t.shot('litematica-built');
     // Turned by 90 degrees, stairs that faced south now face west.
-    assert((await t.call('find_blocks', { blocks: ['cobblestone_stairs[facing=west]'], radius: 16, limit: 10 })).found === 4, 'stairs');
+    assert((await t.call('find_blocks', { blocks: ['cobblestone_stairs[facing=west]'], radius: 16, limit: 10 })).found.length === 4, 'stairs');
   });
   await t.step('litematica: moves and removes a placement', async () => {
     const o = (await t.call('litematica_place', { placement: 'hut', y: y + 1, rotation: '0' }));

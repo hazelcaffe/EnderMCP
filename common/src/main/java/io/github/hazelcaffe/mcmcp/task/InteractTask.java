@@ -81,7 +81,7 @@ public final class InteractTask extends Task {
             if (mc.screen != null && watched >= 5) return "opened " + Screens.name(mc.screen);
             return ++watched < WATCH_TICKS ? null : "clicked " + what;
         }
-        if (approach == null) approach = pos != null ? Approach.block(mod, p, pos, face, what, PathOptions.WALK) : Approach.entity(mod, entity, what, PathOptions.WALK);
+        if (approach == null) approach = pos != null ? Approach.block(mod, p, pos, face, sneak, what, PathOptions.WALK) : Approach.entity(mod, entity, what, PathOptions.WALK);
         Vec3 point = approach.tick(mc);
         if (point == null) return null;
         mod.controls().take();

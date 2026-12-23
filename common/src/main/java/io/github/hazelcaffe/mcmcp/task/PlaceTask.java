@@ -31,6 +31,7 @@ public final class PlaceTask extends Task {
     /** How long to watch the new block, as a server may take it back. */
     private static final int CONFIRM_TICKS = 6;
     private static final int MAX_CLICKS = 3;
+    private static final int MAX_TURNING = 100;
 
     private final Placement.Wish wish;
     private final Matcher<BlockState> wanted;
@@ -85,7 +86,7 @@ public final class PlaceTask extends Task {
         return p.getBoundingBox().intersects(new AABB(pos)) && !item.getBlock().defaultBlockState().getCollisionShape(p.level(), pos).isEmpty();
     }
 
-    private Placement click(LocalPlayer p) { return isInTheWay(p) ? null : Placement.find(p, p.getEyePosition(), wish, p.blockInteractionRange() - 0.05); }
+    private Placement click(LocalPlayer p) { return isInTheWay(p) ? null : Placement.find(p, p.position(), wish, p.blockInteractionRange() - 0.05); }
 
     @Override public String label() { return "placing " + Describe.id(item) + " at " + pos.toShortString(); }
 
@@ -114,8 +115,9 @@ public final class PlaceTask extends Task {
                 Placement click = click(q);
                 return click == null ? null : click.point();
             }, Approach.seeing(p, pos, eye -> {
-                BlockPos feet = BlockPos.containing(eye.x, eye.y - p.getEyeHeight() + 0.01, eye.z);
-                return !feet.equals(pos) && !feet.above().equals(pos) && Placement.find(p, eye, wish, p.blockInteractionRange() - 0.5) != null;
+                Vec3 feet = eye.subtract(0, Aim.eyeHeight(p, false), 0);
+                BlockPos at = BlockPos.containing(feet.x, feet.y + 0.01, feet.z);
+                return !at.equals(pos) && !at.above().equals(pos) && Placement.find(p, feet, wish, p.blockInteractionRange() - 0.5) != null;
             }), options);
         }
         if (approach.tick(mc) == null) {
@@ -137,7 +139,10 @@ public final class PlaceTask extends Task {
         // The way a block faces depends on where the server thinks the player looks.
         boolean steady = wanted == null || turning > 10 ? Aim.at(p, click.point()) : Aim.steadyAt(p, click.point(), 0.5f);
         turning++;
-        if (!steady || !Aim.isOn(mc, click.neighbour(), click.face())) return null;
+        if (!steady || !Aim.isOn(mc, click.neighbour(), click.face())) {
+            if (turning > MAX_TURNING) throw new ToolException("can't aim at the block next to " + pos.toShortString() + ". Something is in the way");
+            return null;
+        }
         turning = 0;
         Aim.use(mc);
         clicks++;
