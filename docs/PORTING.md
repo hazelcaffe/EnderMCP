@@ -80,5 +80,6 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
   `@Inject`, `@Invoker` and `@Accessor` with `javap -p -s` of the game's jar, types too. The ones in `ClientPacketListenerMixin` and `UtilOsMixin` are safety guards.
 - Gradle needs Java 25 and fetches it by itself. Loom 1.18 and later can't run on less, and 1.17 can't read 26.4.1.
 - ForgeGradle needs several minutes for the first setup of each version.
+- NeoForge 1.20.x ships Gson 2.10, which has no `JsonObject.isEmpty()`. Use `size()`. The build does not notice.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.

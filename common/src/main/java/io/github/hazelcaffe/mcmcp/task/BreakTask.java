@@ -85,7 +85,7 @@ public final class BreakTask extends Task {
     public JsonObject progress(Minecraft mc) {
         JsonObject o = Json.obj("position", pos, "now", Describe.id(mc.level.getBlockState(pos).getBlock()));
         JsonObject gained = CollectTask.gained(carried, mc);
-        if (!gained.isEmpty()) o.add("gained", gained);
+        if (gained.size() > 0) o.add("gained", gained);
         return o;
     }
 }

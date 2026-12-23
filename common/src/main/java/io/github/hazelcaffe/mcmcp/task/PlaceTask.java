@@ -155,7 +155,7 @@ public final class PlaceTask extends Task {
         BlockState now = mc.level.getBlockState(pos);
         JsonObject o = Json.obj("position", pos, "block", Describe.id(now.getBlock()));
         JsonObject state = Describe.state(now);
-        if (!state.isEmpty()) o.add("properties", state);
+        if (state.size() > 0) o.add("properties", state);
         if (mc.screen != null) Json.put(o, "open_screen", Screens.name(mc.screen));
         return o;
     }

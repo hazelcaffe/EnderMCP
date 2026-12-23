@@ -79,7 +79,7 @@ public final class BaritoneTask extends Task {
             String last = says.peekLast();
             // This is also what Baritone says once everything ripe is harvested.
             if ("Farm failed".equals(last)) {
-                if (CollectTask.gained(before, mc).isEmpty()) throw new ToolException("Baritone finds nothing there that it can harvest, plant or pick up");
+                if (CollectTask.gained(before, mc).size() == 0) throw new ToolException("Baritone finds nothing there that it can harvest, plant or pick up");
                 return "Baritone finds nothing more to harvest, plant or pick up";
             }
             if (last != null && TROUBLE.matcher(last).find()) throw new ToolException("Baritone says: " + last);
@@ -141,7 +141,7 @@ public final class BaritoneTask extends Task {
             // Only nice to have.
         }
         JsonObject gained = CollectTask.gained(before, mc);
-        if (!gained.isEmpty()) o.add("gained", gained);
+        if (gained.size() > 0) o.add("gained", gained);
         JsonArray lines = new JsonArray();
         says.forEach(s -> lines.add(Json.untrusted(s)));
         if (!lines.isEmpty()) o.add("baritone_says_untrusted", lines);

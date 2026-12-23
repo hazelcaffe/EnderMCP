@@ -1,7 +1,7 @@
 // Screens: reading, slots, widgets, typing, keys, and that pictures and clicks use the same coordinates.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
-import { item, mcAtLeast, rule } from '../lib/versions.mjs';
+import { item, mcAtLeast, rule, stack } from '../lib/versions.mjs';
 
 const LINK = mcAtLeast('1.21.5') ? '{text:"Click here",click_event:{action:"run_command",command:"/kill @s"}}'
   : `'{"text":"Click here","clickEvent":{"action":"run_command","value":"/kill @s"}}'`;
@@ -14,7 +14,7 @@ export default async function screen(t) {
 
   await t.step('items go in and out of a chest', async () => {
     const { x, z } = await t.arena(500, 0, { give: ['cobblestone 64', 'cobblestone 30', 'dirt 5'] });
-    await t.cmd(`setblock ${x + 2} ${y} ${z + 2} chest{Items:[{Slot:3b,id:"minecraft:diamond",count:4}]}`);
+    await t.cmd(`setblock ${x + 2} ${y} ${z + 2} chest{Items:[${stack('diamond', 4).replace('{', '{Slot:3b,')}]}`);
     assert.match(await t.fails('click_slot', { slot: 0 }), /No screen is open/);
     await open(x + 2, z + 2);
     let s = await read();

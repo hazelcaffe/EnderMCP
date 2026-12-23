@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.tool.Json;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+//#if MC >= 1.20.5
 import net.minecraft.core.component.DataComponentType;
+//#endif
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
@@ -26,8 +28,10 @@ import java.util.Set;
 
 /** Turns game objects into compact JSON, always by registry ID. */
 public final class Describe {
+    //#if MC >= 1.20.5
     /** Told in other ways, or not worth telling. */
     private static final Set<DataComponentType<?>> TOLD = Set.of(DataComponents.DAMAGE, DataComponents.ENCHANTMENTS, DataComponents.CUSTOM_NAME, DataComponents.REPAIR_COST);
+    //#endif
 
     private Describe() {}
 
@@ -56,8 +60,12 @@ public final class Describe {
 
     /** Whether there is more to it than the kind of item, such as the recipe on a pattern or the effect of a potion. */
     private static boolean isSpecial(ItemStack stack) {
+        //#if MC >= 1.20.5
         for (var c : stack.getComponentsPatch().entrySet()) if (c.getValue().isPresent() && !TOLD.contains(c.getKey())) return true;
         return false;
+        //#else
+        //$$ return io.github.hazelcaffe.mcmcp.version.OldItems.hasDetails(stack);
+        //#endif
     }
 
     /** The first lines of the tooltip below the name. */

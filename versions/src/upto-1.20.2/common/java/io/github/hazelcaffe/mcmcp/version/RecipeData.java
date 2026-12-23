@@ -20,13 +20,13 @@ public final class RecipeData {
     public static JsonElement of(Recipe<?> recipe) {
         JsonObject o = new JsonObject();
         if (recipe instanceof SmithingTransformRecipeAccessor r) {
-            o.add("template", r.mcmcp$template().toJson());
-            o.add("base", r.mcmcp$base().toJson());
-            o.add("addition", r.mcmcp$addition().toJson());
+            o.add("template", json(r.mcmcp$template()));
+            o.add("base", json(r.mcmcp$base()));
+            o.add("addition", json(r.mcmcp$addition()));
         } else if (recipe instanceof SmithingTrimRecipeAccessor r) {
-            o.add("template", r.mcmcp$template().toJson());
-            o.add("base", r.mcmcp$base().toJson());
-            o.add("addition", r.mcmcp$addition().toJson());
+            o.add("template", json(r.mcmcp$template()));
+            o.add("base", json(r.mcmcp$base()));
+            o.add("addition", json(r.mcmcp$addition()));
         } else {
             for (Class<?> c = recipe.getClass(); c != null && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass())
                 for (Field f : c.getDeclaredFields()) if (!Modifier.isStatic(f.getModifiers())) field(o, f, recipe);
@@ -34,11 +34,19 @@ public final class RecipeData {
         return o.size() == 0 ? null : o;
     }
 
+    private static JsonElement json(Ingredient i) {
+        //#if MC < 1.20.2
+        return i.toJson();
+        //#else
+        //$$ return i.toJson(true); // true: an empty one is allowed
+        //#endif
+    }
+
     private static void field(JsonObject o, Field f, Object recipe) {
         try {
             f.setAccessible(true);
             Object v = f.get(recipe);
-            if (v instanceof Ingredient i) o.add(f.getName(), i.toJson());
+            if (v instanceof Ingredient i) o.add(f.getName(), json(i));
             else if (v instanceof ItemStack s) o.add(f.getName(), Describe.stack(s));
             else if (v instanceof Number n) o.addProperty(f.getName(), n);
             else if (v instanceof Boolean b) o.addProperty(f.getName(), b);

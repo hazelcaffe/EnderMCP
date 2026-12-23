@@ -14,6 +14,8 @@ tasks.register('collectJars', Sync) {
     description = 'Builds every loader and copies the finished jars to build/release.'
     group = 'build'
     subprojects.findAll { it.ext.has('releaseJar') }.each { from it.releaseJar }
+    // A jar for older Java keeps the name it would have without the step that made it so.
+    rename '(.+)-java\\d+\\.jar$', '$1.jar'
     into layout.buildDirectory.dir("release/${minecraft_version}")
     if (is_default_minecraft) {
         def release = layout.buildDirectory.dir('release').get().asFile

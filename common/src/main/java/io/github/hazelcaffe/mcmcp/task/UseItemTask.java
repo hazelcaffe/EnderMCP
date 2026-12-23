@@ -70,7 +70,7 @@ public final class UseItemTask extends Task {
     public JsonObject progress(Minecraft mc) {
         JsonObject o = Json.obj("held", mc.player.getMainHandItem().isEmpty() ? null : Describe.stack(mc.player.getMainHandItem()));
         JsonObject gained = CollectTask.gained(before, mc);
-        if (!gained.isEmpty()) o.add("gained", gained);
+        if (gained.size() > 0) o.add("gained", gained);
         return o;
     }
 }

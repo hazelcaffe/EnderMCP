@@ -23,6 +23,9 @@ isSameItemSameComponents -> isSameItemSameTags
 /import net\.minecraft\.core\.component\.DataComponents;/ ->
 .getEnchantments( -> @OldItems.enchantments(
 getIntValue -> getValue
+# Recipes: codecs read through RegistryOps, and there is one list of all of them
+/(\w+)\.createSerializationContext\(JsonOps\.INSTANCE\)/ -> net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, $1)
+/getRecipeManager\(\)\.getOrderedRecipes\(\)/ -> getRecipeManager().getRecipes()
 /(\w+)\.has\(DataComponents\.CUSTOM_NAME\)/ -> $1.hasCustomHoverName()
 /(\w+)\.has\(DataComponents\.SUSPICIOUS_STEW_EFFECTS\)/ -> $1.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW)
 /(\w+)\.get\(DataComponents\.FOOD\)/ -> $1.getItem().getFoodProperties()
@@ -51,6 +54,3 @@ net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket -> net.mine
 net.minecraft.world.item.crafting.RecipeHolder -> @RecipeHolder
 /\bmc\.level\.getRecipeManager\(\)/ -> @OldRecipes.of(mc)
 /\bdata\.isRealm\(\)/ -> mc.isConnectedToRealms()
-# Gson 2.10 has no JsonObject.isEmpty()
-/!(\w+)\.isEmpty\(\)\) o\.add\("(properties|gained)"/ -> $1.size() > 0) o.add("$2"
-/CollectTask\.gained\(before, mc\)\.isEmpty\(\)/ -> CollectTask.gained(before, mc).size() == 0

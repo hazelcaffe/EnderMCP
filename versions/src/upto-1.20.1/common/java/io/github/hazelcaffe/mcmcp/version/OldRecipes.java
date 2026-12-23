@@ -16,7 +16,7 @@ public final class OldRecipes {
 
     public static OldRecipes of(Minecraft mc) { return new OldRecipes(mc.level.getRecipeManager()); }
 
-    public List<RecipeHolder<?>> getOrderedRecipes() {
+    public List<RecipeHolder<?>> getRecipes() {
         List<RecipeHolder<?>> out = new ArrayList<>();
         for (Recipe<?> r : manager.getRecipes()) out.add(new RecipeHolder<>(r.getId(), r));
         return out;
