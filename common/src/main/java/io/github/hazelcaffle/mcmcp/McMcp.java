@@ -10,6 +10,7 @@ import io.github.hazelcaffle.mcmcp.game.Controls;
 import io.github.hazelcaffle.mcmcp.game.FrameCapture;
 import io.github.hazelcaffle.mcmcp.game.ScreenInput;
 import io.github.hazelcaffle.mcmcp.game.TextCapture;
+import io.github.hazelcaffle.mcmcp.task.PlayerBody;
 import io.github.hazelcaffle.mcmcp.task.PlayerControl;
 import io.github.hazelcaffle.mcmcp.mcp.McpHttpServer;
 import io.github.hazelcaffle.mcmcp.mcp.McpProtocol;
@@ -57,7 +58,7 @@ public final class McMcp {
     private final Path configFile;
     private final ClientThread clientThread = new ClientThread();
     private final Controls controls = new Controls();
-    private final PlayerControl playerControl = new PlayerControl(this);
+    private final PlayerControl playerControl = new PlayerControl(new PlayerBody(this));
     private final ControlGate gate = new ControlGate();
     private final Approvals approvals = new Approvals();
     private final ChatLog chat = new ChatLog();

@@ -24,6 +24,9 @@ public abstract class Task {
     /** Facts worth reporting, while running and at the end. */
     public JsonObject progress(Minecraft mc) { return new JsonObject(); }
 
+    /** Called instead of {@link #tick} while a screen is in the way. Nothing may go on moving the player then. */
+    public void waiting(Minecraft mc) {}
+
     /** Cleans up. Called once, however the task ends. */
     public void end(Minecraft mc) {}
 

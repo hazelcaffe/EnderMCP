@@ -27,6 +27,8 @@ public final class ToolRegistry implements ToolBackend {
         if (tools.putIfAbsent(tool.name(), tool) != null) throw new IllegalArgumentException("Tool exists already: " + tool.name());
     }
 
+    public boolean has(String name) { return tools.containsKey(name); }
+
     /** Freezes the list. Called before the server starts, so clients can cache it. */
     public void freeze() {
         definitions = tools.values().stream().map(t -> new ToolDefinition(t.name(), t.title(), t.description(),

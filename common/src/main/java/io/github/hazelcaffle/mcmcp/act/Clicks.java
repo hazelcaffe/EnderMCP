@@ -48,6 +48,9 @@ public final class Clicks {
         return queue.isEmpty();
     }
 
+    /** For tests: slot and button of each waiting click. */
+    void forEachQueued(java.util.function.BiConsumer<Integer, Integer> action) { queue.forEach(c -> action.accept(c.slot, c.button)); }
+
     /** Whether a slot belongs to the player's main inventory or hotbar, not to armor or the off hand. */
     public static boolean isPlayerSlot(Slot s) { return s.container instanceof Inventory && s.getContainerSlot() < Inventory.INVENTORY_SIZE; }
 

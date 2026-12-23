@@ -5,7 +5,6 @@ import io.github.hazelcaffle.mcmcp.game.Ids;
 import io.github.hazelcaffle.mcmcp.game.Screens;
 import io.github.hazelcaffle.mcmcp.mcp.Schema;
 import io.github.hazelcaffle.mcmcp.mcp.ToolResult;
-import io.github.hazelcaffle.mcmcp.path.Goal;
 import io.github.hazelcaffle.mcmcp.path.PathOptions;
 import io.github.hazelcaffle.mcmcp.task.CollectTask;
 import io.github.hazelcaffle.mcmcp.task.GotoTask;
@@ -20,7 +19,6 @@ import io.github.hazelcaffle.mcmcp.tool.ToolContext;
 import io.github.hazelcaffle.mcmcp.tool.ToolException;
 import io.github.hazelcaffle.mcmcp.tool.ToolRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -105,9 +103,7 @@ final class TaskTools {
 
     private static Task goTo(Args args, ToolContext ctx) {
         int range = args.integer("range", 1);
-        if (!args.has("y")) return new GotoTask(ctx.mod(), "x=" + args.integer("x") + " z=" + args.integer("z"), Goal.column(args.integer("x"), args.integer("z"), range), options(args, false));
-        BlockPos target = args.pos();
-        return new GotoTask(ctx.mod(), target.toShortString(), Goal.near(target, range), options(args, false));
+        return new GotoTask(ctx.mod(), args.has("y") ? args.pos() : null, args.integer("x"), args.integer("z"), range, options(args, false));
     }
 
     static ToolResult run(ToolContext ctx, ToolContext.GameWork<Task> make) throws ToolException {

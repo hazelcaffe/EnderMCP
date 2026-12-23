@@ -2,13 +2,10 @@ package io.github.hazelcaffle.mcmcp.task;
 
 import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.McMcp;
-import io.github.hazelcaffle.mcmcp.game.Screens;
 import io.github.hazelcaffle.mcmcp.task.TaskRecord.Status;
 import io.github.hazelcaffle.mcmcp.tool.Json;
 import io.github.hazelcaffle.mcmcp.tool.ToolException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.level.Level;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,27 +16,48 @@ public final class PlayerControl {
     private static final int MAX_WAIT_TICKS = 60 * 20;
     private static final float LOW_HEALTH = 6;
 
-    private final McMcp mod;
+    /** What the runner needs to know about the game. Separate, so its rules can be tested without one. */
+    public interface Body {
+        /** Remembers the player and the world that a new task starts with. */
+        void begin(Minecraft mc);
+
+        boolean isDead(Minecraft mc);
+
+        /** Why the running task can't go on at all, or null. */
+        String lost(Minecraft mc);
+
+        float health(Minecraft mc);
+
+        /** The name of an open screen that the task doesn't use, or null. */
+        String blockedBy(Minecraft mc, Task task);
+
+        /** Closes a pause menu that only opened because the window lost focus. */
+        boolean closeAutoPause(Minecraft mc);
+
+        void beginTick(Minecraft mc);
+
+        /** Lets go of every key and button. */
+        void release(Minecraft mc);
+    }
+
+    private final Body body;
     private final Map<String, TaskRecord> records = new LinkedHashMap<>();
     private TaskRecord current;
-    private Level level;
-    private LocalPlayer player;
     private float health;
     private int waited;
     private int nextId = 1;
 
-    public PlayerControl(McMcp mod) { this.mod = mod; }
+    public PlayerControl(Body body) { this.body = body; }
 
     public TaskRecord start(Minecraft mc, Task task) throws ToolException {
         requireIdle();
-        if (mc.player.isDeadOrDying()) throw new ToolException("The player is dead. Use click_button on the Respawn button first.");
+        if (body.isDead(mc)) throw new ToolException("The player is dead. Use click_button on the Respawn button first.");
         TaskRecord r = new TaskRecord("t" + nextId++, task);
         records.put(r.id, r);
         if (records.size() > KEPT) records.remove(records.keySet().iterator().next());
+        body.begin(mc);
         current = r;
-        level = mc.level;
-        player = mc.player;
-        health = mc.player.getHealth();
+        health = body.health(mc);
         waited = 0;
         return r;
     }
@@ -54,30 +72,21 @@ public final class PlayerControl {
 
     /** Called once per client tick, after queued requests. */
     public void tick(Minecraft mc) {
-        mod.controls().beginTick(mc);
+        body.beginTick(mc);
         if (current == null) return;
-        String problem = mod.gate().actionProblem(mc);
-        if (problem != null) {
-            end(mc, Status.FAILED, mc.level == null ? "stopped: the player left the world" : "stopped: " + problem);
+        String lost = body.lost(mc);
+        if (lost != null) {
+            end(mc, Status.FAILED, "stopped: " + lost);
             return;
         }
-        LocalPlayer p = mc.player;
-        if (mc.level != level) {
-            end(mc, Status.FAILED, "stopped: the player is now in " + mc.level.dimension().location());
+        float now = body.health(mc);
+        if (now < health && now <= LOW_HEALTH && !current.task.expectsDamage()) {
+            end(mc, Status.FAILED, "stopped: the player was hurt and has only " + now + " health. Get safe and eat first");
             return;
         }
-        // After an instant respawn there is a new player object, and the dead one was never seen.
-        if (p != player || p.isDeadOrDying()) {
-            end(mc, Status.FAILED, "stopped: the player died at " + player.blockPosition().toShortString());
-            return;
-        }
-        if (p.getHealth() < health && p.getHealth() <= LOW_HEALTH && !current.task.expectsDamage()) {
-            end(mc, Status.FAILED, "stopped: the player was hurt and has only " + p.getHealth() + " health. Get safe and eat first");
-            return;
-        }
-        health = p.getHealth();
-        if (isWaiting(mc)) return;
+        health = now;
         try {
+            if (isWaiting(mc)) return;
             String done = current.task.tick(mc);
             if (done != null) end(mc, Status.DONE, done);
         } catch (ToolException e) {
@@ -90,15 +99,16 @@ public final class PlayerControl {
 
     /** Whether a screen that isn't the task's own is in the way. The player may have opened the chat for a moment. */
     private boolean isWaiting(Minecraft mc) {
-        if (mc.screen == null && !mc.isPaused() || mc.screen != null && current.task.usesScreen(mc.screen)) {
+        String screen = body.blockedBy(mc, current.task);
+        if (screen == null) {
             current.waiting = null;
             waited = 0;
             return false;
         }
-        if (mc.screen != null && mod.closeAutoPause(mc)) return true;
-        String name = mc.screen == null ? "a menu" : Screens.name(mc.screen);
-        current.waiting = "waiting: " + name + " is open";
-        if (++waited > MAX_WAIT_TICKS) end(mc, Status.FAILED, "stopped: " + name + " stayed open for a minute. Close it and try again");
+        current.task.waiting(mc);
+        if (body.closeAutoPause(mc)) return true;
+        current.waiting = "waiting: " + screen + " is open";
+        if (++waited > MAX_WAIT_TICKS) end(mc, Status.FAILED, "stopped: " + screen + " stayed open for a minute. Close it and try again");
         return true;
     }
 
@@ -109,23 +119,30 @@ public final class PlayerControl {
         r.reason = reason;
         r.waiting = null;
         r.endedMs = System.currentTimeMillis();
-        try {
-            if (mc.player != null) r.finalProgress = r.task.progress(mc);
-            r.task.end(mc);
-        } catch (RuntimeException | LinkageError e) {
-            McMcp.LOG.error("Task {} failed while ending", r.label, e);
-        } finally {
-            mod.controls().clear();
-            r.ended().complete(null);
-        }
+        // Each part has to happen, whatever goes wrong in the others.
+        guarded(r, () -> r.finalProgress = progress(mc, r));
+        guarded(r, () -> r.task.end(mc));
+        guarded(r, () -> body.release(mc));
+        r.ended().complete(null);
     }
 
     /** Ends the running task and lets go of every key right now, not on the next tick. */
     public void stop(String reason) {
-        if (current != null) end(Minecraft.getInstance(), Status.CANCELLED, reason);
-        mod.controls().clear();
-        mod.input().releaseAll(Minecraft.getInstance());
+        Minecraft mc = Minecraft.getInstance();
+        if (current != null) end(mc, Status.CANCELLED, reason);
+        body.release(mc);
     }
+
+    private static void guarded(TaskRecord r, Runnable part) {
+        try {
+            part.run();
+        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+            McMcp.LOG.error("Task {} failed while ending", r.label, e);
+        }
+    }
+
+    /** Null after the player has left the world. */
+    private JsonObject progress(Minecraft mc, TaskRecord r) { return mc != null && mc.player == null ? null : r.task.progress(mc); }
 
     public TaskRecord find(String id) throws ToolException {
         TaskRecord r = records.get(id);
@@ -145,7 +162,7 @@ public final class PlayerControl {
     public JsonObject describe(Minecraft mc, TaskRecord r) {
         boolean running = r.status == Status.RUNNING;
         JsonObject o = Json.obj("task_id", r.id, "task", r.label, "status", r.status.name().toLowerCase(java.util.Locale.ROOT), "reason", running ? r.waiting : r.reason);
-        JsonObject progress = running && mc.player != null ? r.task.progress(mc) : r.finalProgress;
+        JsonObject progress = running ? progress(mc, r) : r.finalProgress;
         if (progress != null) progress.entrySet().forEach(e -> o.add(e.getKey(), e.getValue()));
         Json.put(o, "seconds", ((running ? System.currentTimeMillis() : r.endedMs) - r.startedMs) / 1000.0);
         return o;

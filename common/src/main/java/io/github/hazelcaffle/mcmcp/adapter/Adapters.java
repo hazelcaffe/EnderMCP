@@ -69,6 +69,7 @@ public final class Adapters {
                 Collector c = new Collector(id);
                 adapter.register(c);
                 c.finish();
+                for (Tool t : c.tools) if (tools.has(t.name())) throw new IllegalStateException("there is already a tool called " + t.name());
                 for (Tool t : c.tools) tools.add(t);
                 READERS.addAll(c.readers);
                 McMcp.LOG.info("Adapter for {} added {} tools and {} screen readers", id, c.tools.size(), c.readers.size());
@@ -158,6 +159,7 @@ public final class Adapters {
         @Override public void handler(ToolHandler handler) {
             if (description == null || description.isBlank()) throw new IllegalStateException(name + " needs a description");
             java.util.Objects.requireNonNull(handler);
+            if (owner.tools.stream().anyMatch(t -> t.name().equals(name))) throw new IllegalStateException("there are two tools called " + name);
             owner.open--;
             owner.tools.add(new Tool(name, name.replace('_', ' '), description + " (Added by the mod " + owner.modId + ".)", schema,
                     readOnly ? Tool.Access.SEE : Tool.Access.ACT, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> {
