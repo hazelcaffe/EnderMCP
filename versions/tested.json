@@ -2,7 +2,7 @@
   "1.20": ["fabric", "quilt", "forge"],
   "1.20.1": ["fabric", "quilt", "forge"],
   "1.20.2": ["fabric", "quilt", "neoforge", "forge"],
-  "1.20.3": ["fabric", "quilt", "neoforge"],
+  "1.20.3": ["fabric", "quilt", "neoforge", "forge"],
   "1.20.4": ["fabric", "quilt", "neoforge", "forge"],
   "1.20.5": ["fabric", "quilt"],
   "1.20.6": ["fabric", "quilt", "neoforge", "forge"]
