@@ -120,7 +120,7 @@ final class SeeTools {
         BlockState state = mc.level.getBlockState(pos);
         JsonObject o = Json.obj("block", Describe.id(state.getBlock()), "position", pos);
         JsonObject props = Describe.state(state);
-        if (!props.isEmpty()) o.add("properties", props);
+        if (props.size() > 0) o.add("properties", props);
         Json.put(o, "distance", p.getEyePosition().distanceTo(pos.getCenter()));
         Json.put(o, "in_reach", p.canInteractWithBlock(pos, 0));
         if (state.isAir()) return o;

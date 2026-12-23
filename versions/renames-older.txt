@@ -54,6 +54,3 @@ net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket -> net.mine
 net.minecraft.world.item.crafting.RecipeHolder -> @RecipeHolder
 /\bmc\.level\.getRecipeManager\(\)/ -> @OldRecipes.of(mc)
 /\bdata\.isRealm\(\)/ -> mc.isConnectedToRealms()
-# Gson 2.10 has no JsonObject.isEmpty()
-/!(\w+)\.isEmpty\(\)\) o\.add\("(properties|gained)"/ -> $1.size() > 0) o.add("$2"
-/CollectTask\.gained\(before, mc\)\.isEmpty\(\)/ -> CollectTask.gained(before, mc).size() == 0
