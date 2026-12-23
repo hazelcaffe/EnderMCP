@@ -101,7 +101,12 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
   `files/unlisted` of the owner's storage is public. `qwq.sh/u/` gives a 404
 - [x] Mount that storage on Windows as the server `wonderhoy` does (rclone, SFTP): drive `S:`. `node tools/upload-old-versions.mjs` copies the jars there
 - [ ] Upload the jars of every finished older version (1.21.1 is there)
-- [ ] Put the site on `ender.qwq.sh` through Cloudflare
+- [ ] Put the site on `ender.qwq.sh`. In this order, right after the repo is public, because a DNS record that points at GitHub
+  before the site has the address lets any other GitHub user claim it:
+  1. turn Pages on with GitHub Actions as the source, and run the Website workflow
+  2. set the custom domain: `gh api -X PUT repos/hazelcaffe/endermcp/pages -f cname=ender.qwq.sh`
+  3. at Cloudflare add `CNAME ender -> hazelcaffe.github.io`, DNS only, so that GitHub can make the certificate
+  4. when the certificate is there, turn on "enforce HTTPS", and set the repo's homepage to the address
 - [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
   tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it
 
