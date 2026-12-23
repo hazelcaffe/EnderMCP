@@ -24,6 +24,7 @@ import java.util.function.Predicate;
 public final class McpHttpServer implements AutoCloseable {
     public static final String PATH = "/mcp";
     static final int MAX_BODY = 1024 * 1024;
+    private static final int MAX_DISCARDED = 8 * MAX_BODY;
     private static final int MAX_CONCURRENT = 32;
 
     private final HttpServer http;
@@ -130,16 +131,25 @@ public final class McpHttpServer implements AutoCloseable {
     /** Returns null if the body is over the limit, whatever Content-Length claims. */
     private static byte[] readBody(HttpExchange exchange) throws IOException {
         String length = header(exchange, "Content-Length");
+        boolean tooLarge = false;
         if (length != null) {
             try {
-                if (Long.parseLong(length.strip()) > MAX_BODY) return null;
+                tooLarge = Long.parseLong(length.strip()) > MAX_BODY;
             } catch (NumberFormatException e) {
-                return null;
+                tooLarge = true;
             }
         }
         try (InputStream in = exchange.getRequestBody()) {
-            byte[] data = in.readNBytes(MAX_BODY + 1);
-            return data.length > MAX_BODY ? null : data;
+            byte[] data = tooLarge ? new byte[0] : in.readNBytes(MAX_BODY + 1);
+            if (!tooLarge && data.length <= MAX_BODY) return data;
+            // A client that is still sending when the connection closes may never see the answer, so read a bit more and drop it.
+            byte[] dropped = new byte[8192];
+            for (long rest = MAX_DISCARDED; rest > 0; ) {
+                int n = in.read(dropped);
+                if (n < 0) break;
+                rest -= n;
+            }
+            return null;
         }
     }
 
