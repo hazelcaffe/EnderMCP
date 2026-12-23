@@ -1,4 +1,4 @@
-// Shows that Forge 52 itself loses block drops in a world opened with --quickPlaySingleplayer. mc-mcp isn't installed here.
+// Shows that Forge 52 itself loses block drops in a world opened with --quickPlaySingleplayer. EnderMCP isn't installed here.
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { close, launch, prepareInstance, waitForLog } from './lib/launcher.mjs';
@@ -18,5 +18,5 @@ try {
   await waitForLog(game, /joined the game/);
   await new Promise(r => setTimeout(r, 4000));
   const log = await game.readLog();
-  console.log(loader, 'without mc-mcp:', /GOT LOOT/.test(log) ? 'drops work' : 'NO drops', '| LootModifierManager errors:', (log.match(/LootModifierManager until/g) ?? []).length, '| mc-mcp loaded:', /mc-mcp starting/.test(log));
+  console.log(loader, 'without EnderMCP:', /GOT LOOT/.test(log) ? 'drops work' : 'NO drops', '| LootModifierManager errors:', (log.match(/LootModifierManager until/g) ?? []).length, '| EnderMCP loaded:', /endermcp starting/.test(log));
 } finally { await close(game); }

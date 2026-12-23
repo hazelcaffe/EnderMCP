@@ -1,6 +1,7 @@
 // mine and collect_items.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
+import { stack } from '../lib/versions.mjs';
 
 export default async function mine(t) {
   const y = t.y;
@@ -78,7 +79,7 @@ export default async function mine(t) {
   });
   await t.step('collect_items picks up what is asked for', async () => {
     const { x, z } = await t.arena(300, 0);
-    await t.cmd(`summon item ${x + 6} ${y} ${z + 2} {Item:{id:"minecraft:apple",count:3}}`, `summon item ${x - 5} ${y} ${z + 6} {Item:{id:"minecraft:apple",count:2}}`, `summon item ${x} ${y} ${z + 8} {Item:{id:"minecraft:stick",count:1}}`);
+    await t.cmd(`summon item ${x + 6} ${y} ${z + 2} {Item:${stack('apple', 3)}}`, `summon item ${x - 5} ${y} ${z + 6} {Item:${stack('apple', 2)}}`, `summon item ${x} ${y} ${z + 8} {Item:${stack('stick', 1)}}`);
     await sleep(300);
     const r = await t.task('collect_items', { items: ['apple'] });
     assert.equal(r.status, 'done', JSON.stringify(r));

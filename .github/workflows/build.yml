@@ -1,12 +1,23 @@
 name: Build
 
+# A push builds the default Minecraft version, the oldest and the newest one, because every version costs a few minutes.
+# Releases build all of them, and so does a run by hand unless "all" is turned off.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      all:
+        description: Build every Minecraft version
+        type: boolean
+        default: true
   # Used by release.yml
   workflow_call:
+    inputs:
+      all:
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -16,30 +27,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  versions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        env:
+          ALL: ${{ inputs.all || false }}
+        run: |
+          default=$(sed -n 's/^default_minecraft=//p' gradle.properties)
+          known=$(ls versions/*.properties | xargs -n1 basename | sed 's/\.properties$//' | sort -V)
+          if [ "$ALL" != true ]; then known=$(printf '%s\n' "$(echo "$known" | head -1)" "$default" "$(echo "$known" | tail -1)" | sort -Vu); fi
+          echo "$known"
+          echo "list=$(echo "$known" | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: versions
+    name: Minecraft ${{ matrix.minecraft }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        minecraft: ${{ fromJSON(needs.versions.outputs.list) }}
     steps:
       - uses: actions/checkout@v7
       - uses: gradle/actions/wrapper-validation@v6
-      # The mod is built and tested with Java 21. ForgeGradle runs its own setup tools on Java 25.
+      # Gradle itself needs Java 25 (gradle/gradle-daemon-jvm.properties), so that one comes last and is the default.
+      # The mod is built and tested with Java 21.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: |
-            25
             21
+            25
       - uses: gradle/actions/setup-gradle@v6
       - name: Build every loader and run the unit tests
-        run: ./gradlew :common:test buildAll --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+        run: ./gradlew :common:test buildAll -Pmc=${{ matrix.minecraft }} --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - uses: actions/upload-artifact@v7
         with:
-          name: mc-mcp-jars
-          path: build/release/*.jar
+          name: endermcp-jars-${{ matrix.minecraft }}
+          path: build/release/${{ matrix.minecraft }}/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: test-report
-          path: common/build/reports/tests
+          name: test-report-${{ matrix.minecraft }}
+          path: common/build/**/reports/tests
           if-no-files-found: ignore

@@ -1,0 +1,129 @@
+# Names that changed after 1.21.1. A line [MC >= 1.21.2] starts a section. The rules in it, in this order:
+#   OldName -> NewName               whole words, dots allowed
+#   .method( -> @Class.method(       a.b().method(c) becomes our helper @Class.method(a.b(), c)
+#   /regular expression/ -> $1       the last way out, keep it narrow. A plain dollar sign on the right is \$
+# @Class is a class in the package io.github.hazelcaffe.endermcp.version, see versions/src. docs/PORTING.md has more.
+
+[MC >= 1.21.2]
+# Registries and tags
+/(BuiltInRegistries\.\w+|\bregistry)\.get\((\w+)\)/ -> $1.getValue($2)
+/\.asLookup\(\)/ ->
+/\bregistry\.getTag\(/ -> registry.get(
+/\bregistry\.getTagNames\(\)\.map\(TagKey::location\)/ -> registry.getTags().map(t -> t.key().location())
+registryOrThrow -> lookupOrThrow
+# Height of the world
+getMinBuildHeight -> getMinY
+.getMaxBuildHeight( -> @Levels.maxBuildHeight(
+getMinSection -> getMinSectionY
+/\bside\.getNormal\(\)/ -> side.getUnitVec3i()
+.getMaxSection( -> @Levels.maxSection(
+# Items and food
+.getDescription( -> @ItemInfo.name(
+/!f\.effects\(\)\.isEmpty\(\)/ -> @ItemInfo.hasSideEffects(s)
+AbstractFurnaceBlockEntity.isFuel -> @ItemInfo.isFuel
+/AbstractFurnaceBlockEntity\.getFuel\(\)\.getOrDefault\((\w+)\.getItem\(\), \d+\)/ -> @ItemInfo.burnTicks($1)
+# Recipes: the client no longer gets them from the server
+/\bmc\.level\.getRecipeManager\(\)/ -> @ClientRecipes.of(mc)
+.getResultItem( -> @ClientRecipes.result(
+.getIngredients( -> @ClientRecipes.ingredients(
+.getItems( -> @ClientRecipes.items(
+.getToastSymbol( -> @ClientRecipes.station(
+.canCraftInDimensions( -> @ClientRecipes.fits(
+getCookingTime -> cookingTime
+/\bpair\.getSecond\(\)/ -> pair
+/\bpair\.getFirst\(\)/ -> pair.key()
+net.minecraft.world.entity.player.StackedContents -> net.minecraft.world.entity.player.StackedItemContents
+StackedContents -> StackedItemContents
+/\b(h|holder|recipe)\.id\(\)(?!\.location)/ -> $1.id().location()
+# Drawing and input
+AbstractScrollWidget -> AbstractScrollArea
+getPixelsRGBA -> getPixelsABGR
+/(\w+)\.input\.shiftKeyDown = ([^;]+);/ -> @Steering.sneak($1, $2);
+/(\w+)\.input\.shiftKeyDown\b/ -> $1.input.keyPresses.shift()
+
+[MC >= 1.21.5]
+/(\w+(?:\.getInventory\(\))?)\.selected = (\w+)/ -> $1.setSelectedSlot($2)
+/\binv\.selected\b/ -> inv.getSelectedSlot()
+/\binv\.items\b/ -> inv.getNonEquipmentItems()
+
+[MC >= 1.21.6]
+/new GuiGraphics\(mc, mc\.renderBuffers\(\)\.bufferSource\(\)\)/ -> @Frames.graphics(mc)
+/\bg\.pose\(\)\.pushPose\(\)/ -> g.pose().pushMatrix()
+/\bg\.pose\(\)\.popPose\(\)/ -> g.pose().popMatrix()
+/\bg\.pose\(\)\.translate\(0, 0, 9000\)/ -> g.nextStratum()
+/\bg\.flush\(\);/ ->
+/\(\(TooltipAccessor\) a\.getTooltip\(\)\)/ -> ((TooltipAccessor) ((io.github.hazelcaffe.endermcp.mixin.TooltipHolderAccessor) a).endermcp\$tooltip().get())
+/\ba\.getTooltip\(\)/ -> ((io.github.hazelcaffe.endermcp.mixin.TooltipHolderAccessor) a).endermcp\$tooltip().get()
+
+[MC >= 1.21.9]
+/getWindow\(\)\.getWindow\(\)/ -> getWindow().handle()
+/"onPress"/ -> "onButton"
+/InputConstants\.getKey\(key, / -> @Input.getKey(key, 
+/\ba\.endermcp\$rowHeight\(\)/ -> ((net.minecraft.client.gui.layouts.LayoutElement) row).getHeight()
+.keyPress( -> @Input.keyPress(
+.endermcp$press( -> @Input.press(
+.endermcp$type( -> @Input.type(
+.mouseDragged( -> @Input.drag(
+/\.matches\(key, scanCode\)/ -> .matches(event)
+/\.matches\(key, scan\)/ -> .matches(@Input.event(key, scan))
+/getGameProfile\(\)\.getName\(\)/ -> getGameProfile().name()
+/\bsender\.getName\(\)/ -> sender.name()
+
+/java\.util\.Set<String> VANILLA_CATEGORIES = .*;/ -> java.util.Set<KeyMapping.Category> VANILLA_CATEGORIES = @Input.VANILLA;
+/"key\.categories\." \+ MOD_ID/ -> @Input.category()
+
+[MC >= 1.21.11]
+net.minecraft.resources.ResourceLocation -> net.minecraft.resources.Identifier
+ResourceLocation -> Identifier
+/(getKey\(\)|\bk|dimension\(\)|\.id\(\))\.location\(\)/ -> $1.identifier()
+net.minecraft.Util -> net.minecraft.util.Util
+.canInteractWithBlock( -> @Levels.canInteract(
+/\bmc\.level\.dimensionType\(\)\.bedWorks\(\)/ -> @Levels.bedWorks(mc.level, mc.player)
+
+[MC >= 26.1]
+net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper -> net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper.registerKeyBinding -> KeyMappingHelper.registerKeyMapping
+net.minecraft.world.inventory.ClickType -> net.minecraft.world.inventory.ContainerInput
+ClickType -> ContainerInput
+GuiGraphics -> GuiGraphicsExtractor
+/\b(void|super\.)( ?)render\((g|GuiGraphicsExtractor g),/ -> $1$2extractRenderState($3,
+/\brenderBackground\(/ -> extractBackground(
+/\bg\.drawString\(/ -> g.text(
+.getDayTime( -> @Levels.dayTime(
+.getTags( -> @Levels.tags(
+RecipeIngredientRole.CATALYST -> RecipeIngredientRole.CRAFTING_STATION
+handleInventoryMouseClick -> handleContainerInput
+/\bmc\.gameRenderer\.pick\(1\)/ -> ((io.github.hazelcaffe.endermcp.mixin.MinecraftAccessor) mc).endermcp\$pick(1)
+/\be\.getType\(\)\.is\(tag\)/ -> e.typeHolder().is(tag)
+
+[MC >= 26.2]
+/\b(mc|minecraft|Minecraft\.getInstance\(\))\.screen\b/ -> $1.gui.screen()
+/\b(mc|minecraft)\.setScreen\(/ -> $1.gui.setScreen(
+/\bmc\.getOverlay\(\)/ -> mc.gui.overlay()
+/\bmc\.getMainRenderTarget\(\)/ -> mc.gameRenderer.mainRenderTarget()
+/\b(?!box\b)(\w+|wish\.pos)\.getCenter\(\)/ -> @Levels.center($1)
+ShareToLanScreen -> MultiplayerOptionsScreen
+
+[MC >= 26.3]
+MultiplayerOptionsScreen -> WorldOptionsScreen
+org.lwjgl.glfw.GLFW -> @GLFW
+/for \(var c : stack\.getComponentsPatch\(\)\.entrySet\(\)\) if \(c\.getValue\(\)\.isPresent\(\) && !TOLD\.contains\(c\.getKey\(\)\)\)/ -> for (var c : stack.getComponentsPatch().split().added()) if (!TOLD.contains(c.type()))
+/\bRecipe\.CODEC\b/ -> Recipe.DIRECT_CODEC
+InputConstants.Type.KEYSYM -> InputConstants.Type.KEYBOARD
+/\bsign\.getFrontText\(\)/ -> sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)
+/\bsign\.getBackText\(\)/ -> sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.BACK)
+
+[MC >= 26.4]
+/\(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick\)/ -> (GuiGraphicsExtractor g)
+/\(g, mouseX, mouseY, partialTick\)/ -> (g)
+/\(\(TooltipAccessor\) (\(\(.*?\.get\(\))\)\.endermcp\$message\(\)/ -> @Tooltips.message($1)
+# Slots are widgets
+/\bc\)\.endermcp\$clickSlot\(s, / -> c).endermcp\$clickSlot(@SlotWidgets.of(c, s), 
+/!\(w instanceof AbstractStringWidget\)/ -> !(w instanceof AbstractStringWidget) && !(w instanceof net.minecraft.client.gui.components.inventory.SlotWidget)
+Mth.clamp -> Math.clamp
+/new Slot\(items, i, 0, 0\)/ -> new Slot(items, i, 0, 0, Slot.Section.INVENTORY)
+/\b(\w+)\.getBucket\(\)/ -> @ItemInfo.bucket($1)
+.xpos( -> @Input.x(
+.ypos( -> @Input.y(
+/\bw\.visible\b/ -> w.isVisible()
+/connection\.getCommands\(\)\.getRoot\(\)\.getChild\(name\) != null/ -> connection.commandSuggestions().parse(name, mc.player.connection.getSuggestionsProvider()).parseResults().getContext().getNodes().size() > 0

@@ -8,13 +8,24 @@ Significant choices, why they were made, and what was checked. Newest sections g
 
 | Thing | Version | Why |
 | --- | --- | --- |
-| Gradle | 9.5.1 | The only 9.x line that suits every plugin below on JDK 21 (see next row) |
-| Fabric Loom | 1.17.21, plugin `net.fabricmc.fabric-loom-remap` | 1.18 and later need Java 25 to run Gradle. 1.17 needs Gradle 9.5 or later |
+| Gradle | 9.9.4 | Loom 1.20 needs 9.9 or later. Gradle runs on Java 25 and fetches it if there is none |
+| Fabric Loom | 1.20.2, plugin `net.fabricmc.fabric-loom-remap` | The first line that can read Minecraft 26.4.1. It needs Java 25 to run Gradle |
 | ModDevGradle | 2.0.151 | NeoForge's current plugin. Also gives `common` a plain, loader-free Minecraft |
 | ForgeGradle | 7.0.42 | What the official Forge 1.21.1 starter kit uses. ForgeGradle 6 doesn't support Gradle 9 |
 | Fabric Loader / API | 0.20.1 / 0.116.19+1.21.1 | Latest for 1.21.1 |
 | NeoForge | 21.1.268 | Latest for 1.21.1 |
 | Forge | 52.1.22 | Latest and recommended for 1.21.1 |
+
+### One set of sources for all Minecraft versions
+
+The sources are plain Java for 1.21.1. Other versions compile a copy that is changed by rename tables, replaced files and a few
+`//#if` blocks (`docs/PORTING.md`). A branch or module per version would need every fix many times. Existing preprocessors
+such as Stonecutter want to rewrite the sources in place or bring their own project layout, and this one is small enough to own.
+
+### Java 21 code on older Java
+
+JvmDowngrader rewrites the class files for Minecraft versions on an older Java, so the sources can keep records and pattern
+matching. Its replacements for library methods are under the LGPL, so ours are used instead and the jar stays MIT.
 
 ### Loader modules compile the common sources
 
@@ -22,14 +33,19 @@ Significant choices, why they were made, and what was checked. Newest sections g
 where the unit tests run. Each loader module then compiles the same sources again against its own patched
 Minecraft. The jars need no Architectury API and no nested jars.
 
-### Package `io.github.hazelcaffe.mcmcp`
+### The name EnderMCP
+
+The project was called mc-mcp, with the mod ID `mcmcp`, until 23 December 2026. The owner renamed it before anything was
+published, so the mod ID, packages, jars, settings folder and repo changed too, and nothing reads the old settings.
+
+### Package `io.github.hazelcaffe.endermcp`
 
 The brief said `hazelcaffle`, but the GitHub account is `hazelcaffe`. Everything was renamed before the first push, because
 a new package name later would break the adapters of other mods.
 
-### Java 25 only for ForgeGradle's own tools
+### Java 25 only for running the build
 
-ForgeGradle 7 runs its setup tools on Java 25. Gradle picks an installed one or downloads it for the build only
+Loom and ForgeGradle's setup tools run on Java 25. Gradle picks an installed one or downloads it for the build only
 (foojay resolver). The mod itself is compiled for, tested on and run with Java 21.
 
 ### The example mod is a Gradle project of its own
@@ -144,7 +160,7 @@ slopes, so the `nature` suite plays a normal world with a fixed seed from an emp
 
 ### Baritone is optional and called by reflection
 
-It is LGPL and not every build exposes its API, so mc-mcp neither contains nor compiles against it. It is off until
+It is LGPL and not every build exposes its API, so EnderMCP neither contains nor compiles against it. It is off until
 `useBaritone` is set. If it stops short or can't be used, the built-in pathfinder takes over, and Baritone's settings are
 put back afterwards. Only its "api" build works, because the normal one has renamed classes.
 
@@ -192,7 +208,7 @@ run a command that nobody approved.
 
 ### Screens that belong to the player
 
-The chat, settings, command blocks, reports, link warnings and mc-mcp's own prompt take no AI input. Outside of a world
+The chat, settings, command blocks, reports, link warnings and EnderMCP's own prompt take no AI input. Outside of a world
 the AI can't act at all. So it can't rebind the panic key, approve its own command, delete a world or join a server.
 
 ### The panic key works everywhere
@@ -256,5 +272,5 @@ so the computer stays usable.
 ### Forge test worlds are opened by hand
 
 On Forge 52 a world opened with `--quickPlaySingleplayer` has no loot modifiers, so blocks drop nothing. This was
-reproduced without mc-mcp (`tests/forge-loot-check.mjs`). The tests click through the title screen instead, and the README
+reproduced without EnderMCP (`tests/forge-loot-check.mjs`). The tests click through the title screen instead, and the README
 warns about it.

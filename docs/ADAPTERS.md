@@ -1,6 +1,6 @@
 # Adapters
 
-An adapter teaches mc-mcp about your mod. It can do three things:
+An adapter teaches EnderMCP about your mod. It can do three things:
 
 - **Tools**: add MCP tools of your own, such as `yourmod_open_map`.
 - **Reserved keys**: keys of your mod that `press_key` must refuse, because the player should decide.
@@ -12,24 +12,24 @@ adapter.
 
 ## Setup
 
-Add the mc-mcp jar for your loader to the compile classpath only. Don't bundle it. With Fabric Loom:
+Add the EnderMCP jar for your loader to the compile classpath only. Don't bundle it. With Fabric Loom:
 
 ```groovy
 dependencies {
-    modCompileOnly files('libs/mcmcp-fabric-1.21.1-0.2.0.jar')
+    modCompileOnly files('libs/endermcp-fabric-1.21.1-0.2.0.jar')
 }
 ```
 
 With ModDevGradle or ForgeGradle use `compileOnly` and the jar for that loader. The API is the package
-`io.github.hazelcaffe.mcmcp.api`. Nothing outside of it is meant for other mods.
+`io.github.hazelcaffe.endermcp.api`. Nothing outside of it is meant for other mods.
 
-Register the adapter while your client mod initialises, and only if the mod `mcmcp` is loaded. Keep everything that uses
-the API in a class of its own, so that your mod also runs without mc-mcp. The tool list is fixed at the first client tick.
+Register the adapter while your client mod initialises, and only if the mod `endermcp` is loaded. Keep everything that uses
+the API in a class of its own, so that your mod also runs without EnderMCP. The tool list is fixed at the first client tick.
 
 ## A complete example
 
 This is a small Fabric mod that remembers places. Its code is in [`example/`](../example), every build compiles it, and the
-in-game tests use it. On NeoForge and Forge only the entry point differs: check `ModList.get().isLoaded("mcmcp")` in the
+in-game tests use it. On NeoForge and Forge only the entry point differs: check `ModList.get().isLoaded("endermcp")` in the
 client part of your mod class.
 
 The mod itself:
@@ -50,8 +50,8 @@ public final class WaypointsMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // The check comes first, so that no mc-mcp class is loaded when it isn't installed.
-        if (FabricLoader.getInstance().isModLoaded("mcmcp")) WaypointsAdapter.register();
+        // The check comes first, so that no EnderMCP class is loaded when it isn't installed.
+        if (FabricLoader.getInstance().isModLoaded("endermcp")) WaypointsAdapter.register();
     }
 }
 ```
@@ -114,21 +114,21 @@ package com.example.waypoints;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.hazelcaffe.mcmcp.api.AdapterException;
-import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
-import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
-import io.github.hazelcaffe.mcmcp.api.McMcpApi;
-import io.github.hazelcaffe.mcmcp.api.Param;
-import io.github.hazelcaffe.mcmcp.api.ScreenReader;
-import io.github.hazelcaffe.mcmcp.api.ToolCall;
+import io.github.hazelcaffe.endermcp.api.AdapterException;
+import io.github.hazelcaffe.endermcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.endermcp.api.EnderMcpAdapter;
+import io.github.hazelcaffe.endermcp.api.EnderMcpApi;
+import io.github.hazelcaffe.endermcp.api.Param;
+import io.github.hazelcaffe.endermcp.api.ScreenReader;
+import io.github.hazelcaffe.endermcp.api.ToolCall;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 
 import java.util.Map;
 
-/** Teaches mc-mcp about waypoints. Only this class refers to mc-mcp. */
-final class WaypointsAdapter implements McMcpAdapter {
-    static void register() { McMcpApi.registerAdapter(new WaypointsAdapter()); }
+/** Teaches EnderMCP about waypoints. Only this class refers to EnderMCP. */
+final class WaypointsAdapter implements EnderMcpAdapter {
+    static void register() { EnderMcpApi.registerAdapter(new WaypointsAdapter()); }
 
     @Override public String modId() { return "waypoints"; }
 
@@ -220,7 +220,7 @@ contains this as well:
 
 ## Rules
 
-- **Threads**: handlers and screen readers run on the client thread. Be quick, or the game stutters. mc-mcp logs a warning
+- **Threads**: handlers and screen readers run on the client thread. Be quick, or the game stutters. EnderMCP logs a warning
   when a handler takes more than 100 ms.
 - **Names**: your mod ID is put in front of each tool name, with `-` replaced by `_`. Names have lower-case letters, digits
   and underscores.
@@ -233,13 +233,13 @@ contains this as well:
   commands, chat messages and links that your code sends are blocked. This protects the player's approval prompt, so
   don't offer a way around it.
 - **Long actions**: finish the tool with `task(...)` instead of `handler(...)` and return an
-  [`AdapterTask`](../common/src/main/java/io/github/hazelcaffe/mcmcp/api/AdapterTask.java). It is asked on every tick until
+  [`AdapterTask`](../common/src/main/java/io/github/hazelcaffe/endermcp/api/AdapterTask.java). It is asked on every tick until
   it says how it ended. The AI can watch and cancel it like any other task, and the panic key stops it.
 - **Read-only tools** still work while the player has paused the AI. Use `readOnly()` only if nothing changes.
 - **Untrusted text**: if you return text that other players can write, end the field name with `_untrusted`.
 - **Size**: results over 100,000 characters are refused.
 - **Descriptions** are written for an AI. Say what the tool does, when to use it and what it returns.
 
-A larger example is mc-mcp's own [JEI adapter](../common/src/main/java/io/github/hazelcaffe/mcmcp/adapter/jei/JeiAdapter.java),
+A larger example is EnderMCP's own [JEI adapter](../common/src/main/java/io/github/hazelcaffe/endermcp/adapter/jei/JeiAdapter.java),
 which uses the same API. The adapters in [`compat/`](../compat) do too, for Applied Energistics 2, Create, Litematica and
-others. They also use parts of mc-mcp outside of the API, which other mods shouldn't.
+others. They also use parts of EnderMCP outside of the API, which other mods shouldn't.

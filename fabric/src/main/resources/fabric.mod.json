@@ -9,13 +9,13 @@
   "license": "${mod_license}",
   "environment": "client",
   "entrypoints": { 
-    "client": ["io.github.hazelcaffe.mcmcp.fabric.McMcpFabric"],
-    "jei_mod_plugin": ["io.github.hazelcaffe.mcmcp.adapter.jei.McMcpJeiPlugin"]
+    "client": ["io.github.hazelcaffe.endermcp.fabric.EnderMcpFabric"],
+    "jei_mod_plugin": ["io.github.hazelcaffe.endermcp.adapter.jei.EnderMcpJeiPlugin"]
   },
   "mixins": ["${mod_id}.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_min}",
-    "minecraft": "${minecraft_version}",
+    "minecraft": ["${minecraft_json}"],
     "java": ">=${java_version}",
     "fabric-api": "*"
   }

@@ -14,7 +14,7 @@ export default async function smoke(t) {
     const s = await t.status();
     assert.equal(s.ai_control, 'on');
     const mods = JSON.stringify(await t.call('list_mods'));
-    assert(mods.includes('mcmcp'), mods);
+    assert(mods.includes('endermcp'), mods);
     console.log(`       ${t.loader}: ${mods.slice(0, 160)}`);
     assert.equal(s.dimension, 'minecraft:overworld');
   });

@@ -57,7 +57,7 @@ export default async function fair(t) {
     const x = 1500, z = 400;
     await rock(x, z, [5, 2, 2, 'diamond_ore'], [0, 2, 3, 'gold_ore']);
     await t.cmd(`fill ${x} ${y + 2} ${z + 1} ${x} ${y + 3} ${z + 2} air`);
-    const file = path.join(t.instance.dir, 'config', 'mcmcp', 'config.json');
+    const file = path.join(t.instance.dir, 'config', 'endermcp', 'config.json');
     await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), fairMining: true }));
     await t.rejoin();
     const found = await t.call('find_blocks', { blocks: ['diamond_ore', 'gold_ore'], radius: 20 });

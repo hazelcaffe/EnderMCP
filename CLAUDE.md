@@ -1,4 +1,4 @@
-# mc-mcp
+# EnderMCP
 
 A client-side Minecraft 1.21.1 mod with an MCP server inside. One code base for Fabric, Quilt, NeoForge and Forge.
 Read `PLAN.md` for what is done and what is left, and `docs/DECISIONS.md` before changing a design.

@@ -1,22 +1,22 @@
-plugins {
-    id 'mcmcp.loader'
-    id 'net.fabricmc.fabric-loom-remap'
-}
+plugins { id 'endermcp.loader' }
+
+apply from: rootProject.file('gradle/loom.gradle')
 
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    add(modScope('implementation'), "net.fabricmc:fabric-loader:${fabric_loader_version}")
+    add(modScope('implementation'), "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 }
 
 loom {
-    mixin.defaultRefmapName = "${mod_id}.refmap.json"
+    if (mc('< 26.1')) mixin.defaultRefmapName = "${mod_id}.refmap.json"
     runs {
         client {
             client()
             runDir 'runs/client'
-            programArgs '--username', 'McMcpDev'
+            programArgs '--username', 'EnderMcpDev'
         }
     }
 }
+
+if (tasks.findByName('downgradeJar')) tasks.named('remapJar') { inputFile = tasks.named('downgradeJar').flatMap { it.output } }
+ext.releaseJar = tasks.named(mc('< 26.1') ? 'remapJar' : 'jar')

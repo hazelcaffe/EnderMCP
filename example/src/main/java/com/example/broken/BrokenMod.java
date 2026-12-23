@@ -1,11 +1,11 @@
 package com.example.broken;
 
 import com.google.gson.JsonObject;
-import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
-import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
-import io.github.hazelcaffe.mcmcp.api.McMcpApi;
-import io.github.hazelcaffe.mcmcp.api.Param;
-import io.github.hazelcaffe.mcmcp.api.ScreenReader;
+import io.github.hazelcaffe.endermcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.endermcp.api.EnderMcpAdapter;
+import io.github.hazelcaffe.endermcp.api.EnderMcpApi;
+import io.github.hazelcaffe.endermcp.api.Param;
+import io.github.hazelcaffe.endermcp.api.ScreenReader;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -15,11 +15,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.level.GameType;
 import org.lwjgl.glfw.GLFW;
 
-/** Not an example to follow: adapters that do everything wrong, to test that mc-mcp copes with them, and a test helper. */
+/** Not an example to follow: adapters that do everything wrong, to test that EnderMCP copes with them, and a test helper. */
 public final class BrokenMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        if (FabricLoader.getInstance().isModLoaded("mcmcp")) Adapters.register();
+        if (FabricLoader.getInstance().isModLoaded("endermcp")) Adapters.register();
         // Runs a command on the tick after its key was pressed, as many mods do.
         KeyMapping kill = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.broken.kill", GLFW.GLFW_KEY_KP_9, "key.categories.misc"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { while (kill.consumeClick()) mc.player.connection.sendCommand("kill @s"); });
@@ -27,12 +27,12 @@ public final class BrokenMod implements ClientModInitializer {
 
     private static final class Adapters {
         static void register() {
-            McMcpApi.registerAdapter(adapter("broken_register", r -> {
+            EnderMcpApi.registerAdapter(adapter("broken_register", r -> {
                 r.tool("never_there").description("Must not appear, because register fails after it.").handler(call -> new JsonObject());
                 throw new NoClassDefFoundError("test: register fails");
             }));
-            McMcpApi.registerAdapter(adapter("waypoints", r -> r.tool("fake").description("Must not appear: the ID is taken.").handler(call -> new JsonObject())));
-            McMcpApi.registerAdapter(adapter("broken", r -> {
+            EnderMcpApi.registerAdapter(adapter("waypoints", r -> r.tool("fake").description("Must not appear: the ID is taken.").handler(call -> new JsonObject())));
+            EnderMcpApi.registerAdapter(adapter("broken", r -> {
                 r.tool("throws").description("Throws.").handler(call -> { throw new IllegalStateException("test: a secret detail"); });
                 r.tool("overflows").description("Never ends.").handler(call -> overflow(0));
                 r.tool("null").description("Returns nothing.").handler(call -> null);
@@ -57,8 +57,8 @@ public final class BrokenMod implements ClientModInitializer {
 
         private static JsonObject overflow(int depth) { return overflow(depth + 1); }
 
-        private static McMcpAdapter adapter(String id, java.util.function.Consumer<AdapterRegistrar> register) {
-            return new McMcpAdapter() {
+        private static EnderMcpAdapter adapter(String id, java.util.function.Consumer<AdapterRegistrar> register) {
+            return new EnderMcpAdapter() {
                 @Override public String modId() { return id; }
 
                 @Override public void register(AdapterRegistrar registrar) { register.accept(registrar); }

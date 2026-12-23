@@ -77,7 +77,7 @@ export default async function server(t) {
   await t.step('the panic key works in a screen while the AI holds a key', async () => {
     await t.call('press_key', { key: 'key.inventory', hold_seconds: 9 });
     await until(async () => (await t.status()).open_screen === 'minecraft:inventory');
-    for (const key of ['home', 'end', 'key.mcmcp.resume']) assert.match(await t.fails('press_key', { key }), /safety controls/);
+    for (const key of ['home', 'end', 'key.endermcp.resume']) assert.match(await t.fails('press_key', { key }), /safety controls/);
     await me.press('end');
     await until(async () => (await t.status()).ai_control === 'off', { timeoutMs: 3000 });
     await me.press('escape');

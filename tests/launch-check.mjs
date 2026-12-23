@@ -12,9 +12,9 @@ for (const loader of loaders) {
     const instance = await prepareInstance(loader, { name: 'launch-' + loader });
     const world = await createWorld(instance.dir);
     game = await launch(instance, { world });
-    const init = await waitForLog(game, /mc-mcp starting on (\w+) (\S+)/);
+    const init = await waitForLog(game, /EnderMCP starting on (\w+) (\S+)/);
     if (init[1] !== loader) throw new Error(`Expected ${loader}, mod reported ${init[1]}`);
-    await waitForLog(game, /McMcpTest joined the game/);
+    await waitForLog(game, /EnderMcpTest joined the game/);
     console.log(`PASS ${loader} ${init[2]}: mod loaded, world joined (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
   } catch (e) {
     failed++;

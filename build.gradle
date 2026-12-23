@@ -1,30 +1,44 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.17.21' apply false
+    // Loom's version is in gradle.properties, because newer games need a newer one.
+    id 'net.fabricmc.fabric-loom' apply false
+    id 'net.fabricmc.fabric-loom-remap' apply false
     id 'net.neoforged.moddev' version '2.0.151' apply false
     id 'net.minecraftforge.gradle' version '7.0.42' apply false
+    id 'net.minecraftforge.renamer' version '1.1.8' apply false
 }
 
-// One place to pick up every finished jar: build/release
+evaluationDependsOnChildren()
+
+// One place to pick up every finished jar: build/release/<Minecraft version>. The default version is also in build/release itself.
 tasks.register('collectJars', Sync) {
     description = 'Builds every loader and copies the finished jars to build/release.'
     group = 'build'
-    from project(':fabric').tasks.named('remapJar')
-    from project(':neoforge').tasks.named('jar')
-    from project(':forge').tasks.named('jar')
-    into layout.buildDirectory.dir('release')
-}
-
-// The example adapter is used by the in-game tests only and isn't released.
-tasks.register('collectTestMods', Sync) {
-    from project(':example').tasks.named('remapJar')
-    into layout.buildDirectory.dir('test-mods')
+    subprojects.findAll { it.ext.has('releaseJar') }.each { from it.releaseJar }
+    // A jar for older Java keeps the name it would have without the step that made it so.
+    rename '(.+)-java\\d+\\.jar$', '$1.jar'
+    into layout.buildDirectory.dir("release/${minecraft_version}")
+    if (is_default_minecraft) {
+        def release = layout.buildDirectory.dir('release').get().asFile
+        outputs.upToDateWhen { false }
+        doLast {
+            release.listFiles().findAll { it.name.endsWith('.jar') }.each { it.delete() }
+            new File(release, minecraft_version).listFiles().each { java.nio.file.Files.copy(it.toPath(), new File(release, it.name).toPath()) }
+        }
+    }
 }
 
 tasks.register('buildAll') {
     description = 'Runs all unit tests, builds every loader and collects the jars.'
     group = 'build'
-    dependsOn 'collectJars', 'collectTestMods'
+    dependsOn 'collectJars'
     dependsOn subprojects.collect { it.path + ':build' }
 }
 
-evaluationDependsOnChildren()
+// The example adapter is used by the in-game tests only and isn't released.
+if (findProject(':example')) {
+    tasks.register('collectTestMods', Sync) {
+        from project(':example').tasks.named('remapJar')
+        into layout.buildDirectory.dir('test-mods')
+    }
+    tasks.named('buildAll') { dependsOn 'collectTestMods' }
+}

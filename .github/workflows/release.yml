@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          pattern: mc-mcp-jars*
+          pattern: endermcp-jars*
           path: jars
           merge-multiple: true
       - name: Read the version and its notes
@@ -50,8 +50,8 @@ jobs:
             false) echo "::error::$TAG is published already. Raise mod_version for a new release."; exit 1 ;;
             true)
               gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r old; do gh release delete-asset "$TAG" "$old" --yes; done
-              gh release edit "$TAG" --draft --title "mc-mcp ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA"
+              gh release edit "$TAG" --draft --title "EnderMCP ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA"
               gh release upload "$TAG" jars/*.jar ;;
-            none) gh release create "$TAG" jars/*.jar --draft --title "mc-mcp ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA" ;;
+            none) gh release create "$TAG" jars/*.jar --draft --title "EnderMCP ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA" ;;
           esac
           echo "Draft $TAG is ready: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" >> "$GITHUB_STEP_SUMMARY"

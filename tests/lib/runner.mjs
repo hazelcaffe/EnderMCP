@@ -1,9 +1,11 @@
 // Runs in-game suites: one real game per loader, driven only through MCP and the keyboard and mouse.
+import './headless.mjs'; // first, because it may start everything again
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
+import { QUICK_PLAY, close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
 import { createWorld } from './world.mjs';
+import { mcAtLeast } from './versions.mjs';
 import { connect, readToken, sleep, until, waitForWorld } from './mcp.mjs';
 import { player } from './window.mjs';
 
@@ -127,13 +129,14 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   // Whatever happens, a test game never outlives its run.
   const tooLong = async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); };
   // Until the game starts there may be a wait for memory and downloads.
-  let watchdog = setTimeout(tooLong, (maxMinutes + 10) * 60000);
+  let watchdog = setTimeout(tooLong, (maxMinutes + 35) * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, options, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
-    const byHand = loader === 'forge';
+    // Since 1.21.6 its event buses need no start. The mine suite would notice missing drops.
+    const byHand = loader === 'forge' && !mcAtLeast('1.21.6') || !QUICK_PLAY;
     game = await launch(instance, byHand ? {} : { world });
     clearTimeout(watchdog);
     watchdog = setTimeout(tooLong, maxMinutes * 60000);
@@ -159,7 +162,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   } finally {
     if (game) {
       const log = await game.readLog();
-      const lines = log.split('\n').filter(l => /\[mc-mcp\/?\].*|\tat io\.github\.hazelcaffe|mcmcp.*(Exception|Error)/.test(l) && /ERROR|\tat |Exception/.test(l));
+      const lines = log.split('\n').filter(l => /\[EnderMCP\/?\].*|\tat io\.github\.hazelcaffe|endermcp.*(Exception|Error)/.test(l) && /ERROR|\tat |Exception/.test(l));
       if (lines.length) console.log(`  log of ${loader}:\n    ` + lines.slice(0, 12).map(l => l.slice(0, 300)).join('\n    '));
       await close(game);
     }

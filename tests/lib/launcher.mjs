@@ -1,17 +1,40 @@
 // A small offline launcher for tests. It installs Minecraft and each mod loader under .mc-test/ in this project and
 // runs the finished release jars there. It never reads or writes the real .minecraft folder and never signs in.
 import { spawn, spawnSync } from 'node:child_process';
-import { createWriteStream, existsSync } from 'node:fs';
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createWriteStream, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { download, json, pool } from './net.mjs';
-import { MC, QUILT_LOADER, WORK, jarFor, props } from './versions.mjs';
+import { MC, WORK, jarFor, mcAtLeast, props } from './versions.mjs';
+import { player } from './window.mjs';
 
 const HOME = path.join(WORK, 'home');
 const LIBS = path.join(HOME, 'libraries');
-export const JAVA = process.env.MCMCP_TEST_JAVA
-  ?? (process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', 'java') : 'java');
+/** The game's Java, set by findJava: JAVA_HOME if it is the right version, else the one Mojang's launcher uses, inside .mc-test. */
+let java = process.env.ENDERMCP_TEST_JAVA;
+const RUNTIMES = 'https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
+
+async function findJava({ component, majorVersion } = { component: 'jre-legacy', majorVersion: 8 }) {
+  if (java) return;
+  const home = process.env.JAVA_HOME, release = home && path.join(home, 'release');
+  if (release && existsSync(release) && readFileSync(release, 'utf8').match(/JAVA_VERSION="(?:1\.)?(\d+)/)?.[1] === String(majorVersion)) {
+    java = path.join(home, 'bin', 'java');
+    return;
+  }
+  const platform = { win32: 'windows-x64', linux: 'linux', darwin: process.arch === 'arm64' ? 'mac-os-arm64' : 'mac-os' }[process.platform];
+  const dir = path.join(WORK, 'java', component);
+  if (!existsSync(path.join(dir, '.complete'))) {
+    const runtime = (await json(RUNTIMES))[platform][component][0];
+    const { files } = await json(runtime.manifest.url);
+    await pool(Object.entries(files).filter(([, f]) => f.type === 'file'), 16, async ([name, f]) => {
+      await download(f.downloads.raw.url, path.join(dir, name), f.downloads.raw);
+      if (f.executable && process.platform !== 'win32') await chmod(path.join(dir, name), 0o755);
+    });
+    await writeFile(path.join(dir, '.complete'), runtime.version.name);
+  }
+  java = path.join(dir, ...(process.platform === 'darwin' ? ['jre.bundle', 'Contents', 'Home'] : []), 'bin', 'java');
+}
 
 const mavenPath = name => {
   const [coords, ext = 'jar'] = name.split('@');
@@ -39,6 +62,7 @@ async function vanilla() {
     await download(entry.url, file, { sha1: entry.sha1 });
   }
   const v = JSON.parse(await readFile(file, 'utf8'));
+  await findJava(v.javaVersion);
   await download(v.downloads.client.url, path.join(HOME, 'versions', MC, MC + '.jar'), v.downloads.client);
   const index = path.join(HOME, 'assets', 'indexes', v.assetIndex.id + '.json');
   await download(v.assetIndex.url, index, v.assetIndex);
@@ -51,16 +75,19 @@ async function vanilla() {
   }
 }
 
-async function runInstaller(url, prefix) {
+async function runInstaller(url, id) {
   const versions = path.join(HOME, 'versions');
-  const find = async () => (await readdir(versions)).find(d => d.startsWith(prefix) && existsSync(path.join(versions, d, d + '.json')));
+  const find = async () => {
+    if (!existsSync(path.join(versions, id, id + '.json'))) throw new Error(`The installer made no version ${id}, only ${(await readdir(versions)).join(', ')}`);
+    return id;
+  };
   const jar = path.join(WORK, 'installers', path.basename(url));
   // Written only after success, so an interrupted install is repeated.
   if (existsSync(jar + '.installed')) return find();
   await download(url, jar);
   // The installers insist on a launcher profile file. This one is ours, inside .mc-test.
   await writeFile(path.join(HOME, 'launcher_profiles.json'), JSON.stringify({ profiles: {}, settings: {}, version: 3 }));
-  const r = spawnSync(JAVA, ['-jar', jar, '--installClient', HOME], { cwd: path.dirname(jar), encoding: 'utf8', maxBuffer: 1 << 28 });
+  const r = spawnSync(java, ['-jar', jar, '--installClient', HOME], { cwd: path.dirname(jar), encoding: 'utf8', maxBuffer: 1 << 28 });
   if (r.status !== 0) throw new Error(`Installer failed: ${(r.stdout + r.stderr).slice(-1500)}`);
   await writeFile(jar + '.installed', '');
   return find();
@@ -69,9 +96,9 @@ async function runInstaller(url, prefix) {
 async function installLoader(loader) {
   switch (loader) {
     case 'fabric': return saveVersion(await json(`https://meta.fabricmc.net/v2/versions/loader/${MC}/${props.fabric_loader_version}/profile/json`));
-    case 'quilt': return saveVersion(await json(`https://meta.quiltmc.org/v3/versions/loader/${MC}/${QUILT_LOADER}/profile/json`));
-    case 'neoforge': return runInstaller(`https://maven.neoforged.net/releases/net/neoforged/neoforge/${props.neoforge_version}/neoforge-${props.neoforge_version}-installer.jar`, 'neoforge-');
-    case 'forge': return runInstaller(`https://maven.minecraftforge.net/net/minecraftforge/forge/${MC}-${props.forge_version}/forge-${MC}-${props.forge_version}-installer.jar`, `${MC}-forge-`);
+    case 'quilt': return saveVersion(await json(`https://meta.quiltmc.org/v3/versions/loader/${MC}/${props.quilt_loader_version}/profile/json`));
+    case 'neoforge': return runInstaller(`https://maven.neoforged.net/releases/net/neoforged/neoforge/${props.neoforge_version}/neoforge-${props.neoforge_version}-installer.jar`, `neoforge-${props.neoforge_version}`);
+    case 'forge': return runInstaller(`https://maven.minecraftforge.net/net/minecraftforge/forge/${MC}-${props.forge_version}/forge-${MC}-${props.forge_version}-installer.jar`, `${MC}-forge-${props.forge_version}`);
     default: throw new Error('Unknown loader ' + loader);
   }
 }
@@ -111,13 +138,16 @@ async function classpath(version) {
   return [...files, gameJar];
 }
 
+/** Older games can't open a world from the command line. */
+export const QUICK_PLAY = mcAtLeast('1.20');
+
 const FABRIC_API = () => ({
   url: `https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/${props.fabric_api_version}/fabric-api-${props.fabric_api_version}.jar`,
   file: `fabric-api-${props.fabric_api_version}.jar`,
 });
 
 const OPTIONS = {
-  version: 3955, onboardAccessibility: false, tutorialStep: 'none', skipMultiplayerWarning: true, narrator: 0, joinedFirstServer: true,
+  version: props.data_version, onboardAccessibility: false, tutorialStep: 'none', skipMultiplayerWarning: true, narrator: 0, joinedFirstServer: true,
   soundCategory_master: 0.0, renderDistance: 6, simulationDistance: 5, maxFps: 60, guiScale: 2, enableVsync: false, autoJump: false,
 };
 
@@ -128,9 +158,9 @@ export async function prepareInstance(loader, { name = loader, mods = [], config
   const dir = path.join(WORK, 'instances', name);
   await rm(dir, { recursive: true, force: true });
   await mkdir(path.join(dir, 'mods'), { recursive: true });
-  await mkdir(path.join(dir, 'config', 'mcmcp'), { recursive: true });
+  await mkdir(path.join(dir, 'config', 'endermcp'), { recursive: true });
   await writeFile(path.join(dir, 'options.txt'), Object.entries({ ...OPTIONS, ...options }).map(([k, v]) => `${k}:${v}`).join('\n') + '\n');
-  await writeFile(path.join(dir, 'config', 'mcmcp', 'config.json'), JSON.stringify(config, null, 2));
+  await writeFile(path.join(dir, 'config', 'endermcp', 'config.json'), JSON.stringify(config, null, 2));
   if (withMod) await cp(jarFor(loader), path.join(dir, 'mods', path.basename(jarFor(loader))));
   const extra = [...mods];
   if (loader === 'fabric' || loader === 'quilt') extra.push(FABRIC_API());
@@ -150,8 +180,39 @@ async function waitForMemory(gigabytes = 4, minutes = 5) {
   }
 }
 
+/** All test runs on this computer together open at most this many games. ENDERMCP_MAX_GAMES changes it. */
+const MAX_GAMES = Number(process.env.ENDERMCP_MAX_GAMES ?? 2);
+
+/** Waits for one of the places for a game. A place is a file with the process ID of the run that has it. */
+async function takePlace() {
+  const dir = path.join(WORK, 'places');
+  await mkdir(dir, { recursive: true });
+  for (let i = 0; ; i++) {
+    for (let n = 1; n <= MAX_GAMES; n++) {
+      const file = path.join(dir, String(n));
+      try {
+        writeFileSync(file, String(process.pid), { flag: 'wx' });
+        const free = () => rmSync(file, { force: true });
+        process.on('exit', free);
+        return () => { process.off('exit', free); free(); };
+      } catch (e) {
+        if (e.code !== 'EEXIST' && e.code !== 'EPERM') throw e;
+        try {
+          process.kill(Number(readFileSync(file, 'utf8')) || process.pid, 0); // only asks whether it still runs
+        } catch (gone) {
+          if (gone.code === 'ESRCH') rmSync(file, { force: true });
+        }
+      }
+    }
+    if (i === 0) console.log(`  (waiting, ${MAX_GAMES} games are open already)`);
+    if (i > 900) throw new Error('No place for a game became free in 30 minutes');
+    await new Promise(r => setTimeout(r, 2000));
+  }
+}
+
 /** Starts the game. Returns the process and its log file. */
-export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'McMcpTest' } = {}) {
+export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'EnderMcpTest' } = {}) {
+  const leave = await takePlace();
   await waitForMemory();
   const v = await resolveVersion(instance.versionId);
   const cp_ = await classpath(v);
@@ -160,7 +221,7 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   const vars = {
     auth_player_name: username, version_name: instance.versionId, game_directory: instance.dir, assets_root: path.join(HOME, 'assets'),
     assets_index_name: v.assetIndex.id, auth_uuid: '00000000-0000-3000-8000-000000000001', auth_access_token: '0', clientid: '0', auth_xuid: '0',
-    user_type: 'legacy', version_type: 'release', natives_directory: natives, launcher_name: 'mcmcp-test', launcher_version: '1',
+    user_type: 'legacy', version_type: 'release', natives_directory: natives, launcher_name: 'endermcp-test', launcher_version: '1',
     classpath: cp_.join(path.delimiter), library_directory: LIBS, classpath_separator: path.delimiter,
   };
   const fill = args => args.flatMap(a => typeof a === 'string' ? [a] : allowed(a.rules) ? [a.value].flat() : [])
@@ -168,14 +229,14 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   const args = [
     '-Xmx2G', '-Xms512M', ...jvm, ...fill(v.arguments.jvm), v.mainClass, ...fill(v.arguments.game),
     '--width', String(width), '--height', String(height),
-    ...(world ? ['--quickPlaySingleplayer', world] : []), ...(server ? ['--quickPlayMultiplayer', server] : []),
+    ...(world && QUICK_PLAY ? ['--quickPlaySingleplayer', world] : []), ...(server ? ['--quickPlayMultiplayer', server] : []),
   ];
   const logFile = path.join(instance.dir, 'console.log');
   const log = createWriteStream(logFile);
-  const child = spawn(JAVA, args, { cwd: instance.dir, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(java, args, { cwd: instance.dir, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.pipe(log, { end: false });
   child.stderr.pipe(log, { end: false });
-  const exited = new Promise(res => child.on('exit', code => res(code)));
+  const exited = new Promise(res => child.on('exit', code => { leave(); res(code); }));
   return { child, pid: child.pid, logFile, exited, readLog: () => readFile(logFile, 'utf8').catch(() => '') };
 }
 
@@ -189,7 +250,8 @@ export async function close(game) {
 
 /** Asks the window to close, and returns the exit code or 'still running'. */
 export async function closeNormally(game, timeoutMs = 20000) {
-  spawnSync('taskkill', ['/PID', String(game.child.pid)]);
+  // Not taskkill: on the hidden desktop it doesn't reach the windows of SDL (26.3).
+  await player(game.child.pid).close();
   return Promise.race([game.exited, new Promise(r => setTimeout(() => r('still running'), timeoutMs))]);
 }
 

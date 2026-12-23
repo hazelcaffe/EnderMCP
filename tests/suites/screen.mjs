@@ -1,6 +1,10 @@
 // Screens: reading, slots, widgets, typing, keys, and that pictures and clicks use the same coordinates.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
+import { item, mcAtLeast, rule, stack } from '../lib/versions.mjs';
+
+const LINK = mcAtLeast('1.21.5') ? '{text:"Click here",click_event:{action:"run_command",command:"/kill @s"}}'
+  : `'{"text":"Click here","clickEvent":{"action":"run_command","value":"/kill @s"}}'`;
 
 export default async function screen(t) {
   const y = t.y;
@@ -10,7 +14,7 @@ export default async function screen(t) {
 
   await t.step('items go in and out of a chest', async () => {
     const { x, z } = await t.arena(500, 0, { give: ['cobblestone 64', 'cobblestone 30', 'dirt 5'] });
-    await t.cmd(`setblock ${x + 2} ${y} ${z + 2} chest{Items:[{Slot:3b,id:"minecraft:diamond",count:4}]}`);
+    await t.cmd(`setblock ${x + 2} ${y} ${z + 2} chest{Items:[${stack('diamond', 4).replace('{', '{Slot:3b,')}]}`);
     assert.match(await t.fails('click_slot', { slot: 0 }), /No screen is open/);
     await open(x + 2, z + 2);
     let s = await read();
@@ -34,7 +38,7 @@ export default async function screen(t) {
     assert.equal(await t.count('minecraft:cobblestone'), 24);
   });
   await t.step('click_slot, tooltips and stale screens', async () => {
-    const { x, z } = await t.arena(500, 0, { give: ['diamond_sword[enchantments={levels:{"minecraft:sharpness":3}}]', 'dirt 9'] });
+    const { x, z } = await t.arena(500, 0, { give: [item('diamond_sword', { enchantments: { 'minecraft:sharpness': 3 } }), 'dirt 9'] });
     await t.cmd(`setblock ${x + 2} ${y} ${z + 2} barrel`);
     await open(x + 2, z + 2);
     const s = await read();
@@ -126,7 +130,7 @@ export default async function screen(t) {
     assert.equal((await t.status()).position.z, after.z, 'the key is up again');
   });
   await t.step('signs and books take text, but nothing in them can run commands', async () => {
-    const { x, z } = await t.arena(500, 0, { give: ['oak_sign', `written_book[written_book_content={title:"T",author:"A",pages:['{"text":"Click here","clickEvent":{"action":"run_command","value":"/kill @s"}}']}]`] });
+    const { x, z } = await t.arena(500, 0, { give: ['oak_sign', item('written_book', { book: LINK })] });
     assert.equal((await t.task('place_block', { item: 'oak_sign', x, y, z: z + 2 })).open_screen, 'minecraft:sign_edit');
     assert.equal((await t.status()).open_screen, 'minecraft:sign_edit');
     await t.call('type_text', { text: 'Hello\nyou' });
@@ -170,7 +174,7 @@ export default async function screen(t) {
   });
   await t.step('death screen: the AI can respawn', async () => {
     await t.arena(500, 0);
-    await t.cmd('gamerule doImmediateRespawn false', 'kill @s');
+    await t.cmd(`gamerule ${rule('doImmediateRespawn')} false`, 'kill @s');
     await until(async () => (await t.status()).open_screen === 'minecraft:death_screen');
     assert.match(await t.fails('goto', { x: 0, z: 0 }), /death_screen is open|dead/);
     await sleep(1500);

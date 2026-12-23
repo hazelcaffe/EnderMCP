@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[4,)"
+loaderVersion = "[1,)"
 license = "${mod_license}"
 issueTrackerURL = "${mod_url}/issues"
 
@@ -24,6 +24,6 @@ side = "CLIENT"
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required"
-versionRange = "[${minecraft_version}]"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "CLIENT"

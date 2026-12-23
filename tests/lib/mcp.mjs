@@ -10,7 +10,7 @@ import path from 'node:path';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export async function readToken(instance, timeoutMs = 60000) {
-  const file = path.join(instance.dir, 'config', 'mcmcp', 'token.txt');
+  const file = path.join(instance.dir, 'config', 'endermcp', 'token.txt');
   for (const end = Date.now() + timeoutMs; Date.now() < end; await sleep(200))
     if (existsSync(file)) return (await readFile(file, 'utf8')).trim();
   throw new Error('No token file at ' + file);
@@ -67,7 +67,7 @@ export async function connectThroughBridge(token, port) {
   return new Session(client, 'legacy');
 }
 
-export async function connect(token, { era = 'modern', port = 25599, name = 'mc-mcp tests' } = {}) {
+export async function connect(token, { era = 'modern', port = 25599, name = 'EnderMCP tests' } = {}) {
   const url = new URL(`http://127.0.0.1:${port}/mcp`);
   const options = { requestInit: { headers: { Authorization: `Bearer ${token}` } } };
   const info = { name, version: '1.0.0' };
