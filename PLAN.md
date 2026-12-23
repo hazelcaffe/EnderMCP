@@ -93,6 +93,14 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] Smoke test of every loader on every version that the README lists
 - [ ] The mods above on versions besides 1.21.1
 
+## 11. Website (asked for on 2026-12-23, after the final checks and the release draft)
+
+- [ ] GitHub Pages site, deployed with GitHub Actions: explains the mod, with a download index for all versions and all four loaders
+- [ ] The newest Minecraft versions link to GitHub releases
+- [ ] The other versions link to `https://qwq.sh/u/mc-mcp_mod/...`. The files go to `files/unlisted/mc-mcp_mod/` on the storage that the
+  owner's server `wonderhoy` mounts at `/mnt/storage`. Find out how it does that (WSL, Tailscale, SSH), then mount it on Windows
+- [ ] Ask the owner before making the repo or a release public. Downloads from GitHub don't work for visitors before that
+
 ## Blocked or waiting
 
 - Nothing at the moment.
