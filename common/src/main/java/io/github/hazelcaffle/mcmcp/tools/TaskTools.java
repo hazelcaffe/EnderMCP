@@ -2,6 +2,7 @@ package io.github.hazelcaffle.mcmcp.tools;
 
 import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.game.Ids;
+import io.github.hazelcaffle.mcmcp.game.Screens;
 import io.github.hazelcaffle.mcmcp.mcp.Schema;
 import io.github.hazelcaffle.mcmcp.mcp.ToolResult;
 import io.github.hazelcaffle.mcmcp.path.Goal;
@@ -112,7 +113,10 @@ final class TaskTools {
     static ToolResult run(ToolContext ctx, ToolContext.GameWork<Task> make) throws ToolException {
         TaskRecord r = ctx.onClient(mc -> {
             ctx.mod().playerControl().requireIdle();
-            return ctx.mod().playerControl().start(mc, make.run(mc));
+            Task task = make.run(mc);
+            if (mc.screen != null && !task.usesScreen(mc.screen))
+                throw new ToolException("The screen " + Screens.name(mc.screen) + " is open. Call close_screen first, unless the player is using it.");
+            return ctx.mod().playerControl().start(mc, task);
         });
         return await(ctx, r, FIRST_WAIT);
     }

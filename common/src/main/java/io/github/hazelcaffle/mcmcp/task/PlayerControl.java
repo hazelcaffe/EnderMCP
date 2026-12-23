@@ -124,6 +124,7 @@ public final class PlayerControl {
     public void stop(String reason) {
         if (current != null) end(Minecraft.getInstance(), Status.CANCELLED, reason);
         mod.controls().clear();
+        mod.input().releaseAll(Minecraft.getInstance());
     }
 
     public TaskRecord find(String id) throws ToolException {
