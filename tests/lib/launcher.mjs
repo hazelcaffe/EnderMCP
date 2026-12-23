@@ -229,7 +229,8 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   const fill = args => args.flatMap(a => typeof a === 'string' ? [a] : allowed(a.rules) ? [a.value].flat() : [])
     .map(s => s.replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m));
   const args = [
-    '-Xmx2G', '-Xms512M', ...jvm, ...fill(v.arguments.jvm), v.mainClass, ...fill(v.arguments.game),
+    // Forge 49.0.2 looks for this under the current folder unless told. Version files that set it themselves still win.
+    '-Xmx2G', '-Xms512M', `-DlibraryDirectory=${LIBS}`, ...jvm, ...fill(v.arguments.jvm), v.mainClass, ...fill(v.arguments.game),
     '--width', String(width), '--height', String(height),
     ...(world && QUICK_PLAY ? ['--quickPlaySingleplayer', world] : []), ...(server ? ['--quickPlayMultiplayer', server] : []),
   ];
