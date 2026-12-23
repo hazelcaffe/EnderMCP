@@ -74,6 +74,8 @@ public final class BuildTask extends Task {
     /** Sides where a helping block has been tried. */
     private final Map<BlockPos, Set<Direction>> helped = new HashMap<>();
     private boolean helping;
+    /** Doors that would not come out with the wanted hinge, and how they should have been. */
+    private final Map<BlockPos, Wanted> hinges = new HashMap<>();
     private BlockPos at;
     private Task step;
     private int failures;
@@ -107,14 +109,20 @@ public final class BuildTask extends Task {
         return out;
     }
 
-    /** What is still needed beyond what the player carries, by item ID. */
-    public static Map<String, Integer> missing(Minecraft mc, Map<BlockPos, Wanted> plan) {
+    /**
+     * What is still needed beyond what the player carries, by item ID.
+     *
+     * @param replace whether blocks that are in the way will be broken. If not, nothing is needed there
+     */
+    public static Map<String, Integer> missing(Minecraft mc, Map<BlockPos, Wanted> plan, boolean replace) {
         Map<Item, Integer> need = new HashMap<>();
         for (Map.Entry<BlockPos, Wanted> e : plan.entrySet()) {
             Wanted w = e.getValue();
             if (w.state().isAir() || w.comesWithOther() || w.item() == null) continue;
             BlockState now = mc.level.getBlockState(e.getKey());
-            if (!w.test(now) || w.needsMore(now)) need.merge(w.item(), w.items(), Integer::sum);
+            // A block that is only turned the wrong way comes back when it is broken.
+            if (!now.canBeReplaced() && !w.needsMore(now) && (!replace || now.is(w.state().getBlock()))) continue;
+            if (w.itemsFrom(now) > 0) need.merge(w.item(), w.itemsFrom(now), Integer::sum);
         }
         Map<String, Integer> out = new TreeMap<>();
         need.forEach((item, count) -> {
@@ -124,7 +132,7 @@ public final class BuildTask extends Task {
         return out;
     }
 
-    private Map<String, Integer> missing(Minecraft mc) { return missing(mc, plan); }
+    private Map<String, Integer> missing(Minecraft mc) { return missing(mc, plan, replace); }
 
     private static String list(Map<String, Integer> items) {
         StringBuilder b = new StringBuilder();
@@ -165,11 +173,15 @@ public final class BuildTask extends Task {
                 if (mc.screen != null && step.usesScreen(mc.screen)) mc.player.closeContainer();
                 if (mc.screen != null) mc.setScreen(null);
                 // Something keeps changing it, or it comes out differently every time.
-                if (tries.merge(at, 1, Integer::sum) >= MAX_TRIES + plan.get(at).items() && !isDone(mc, at, plan.get(at))) problems.put(at, "does not come out as planned");
+                if (tries.merge(at, 1, Integer::sum) >= maxTries(plan.get(at)) && !isDone(mc, at, plan.get(at))) problems.put(at, "does not come out as planned");
             } catch (ToolException e) {
                 step.end(mc);
                 if (helping) {
                     helping = false;
+                    step = null;
+                    return null;
+                }
+                if (takeAnyHinge()) {
                     step = null;
                     return null;
                 }
@@ -191,6 +203,7 @@ public final class BuildTask extends Task {
             try {
                 step = step(mc, at, plan.get(at));
             } catch (ToolException e) {
+                if (takeAnyHinge()) return null;
                 skipped.add(at);
                 problems.put(at, e.getMessage());
             }
@@ -201,6 +214,14 @@ public final class BuildTask extends Task {
         skipped.clear();
         progressed = false;
         return null;
+    }
+
+    /** A door with its hinge on the wrong side is better than none. Returns whether that is worth a try. */
+    private boolean takeAnyHinge() {
+        Wanted any = plan.get(at).withAnyHinge();
+        if (any == null || tidying) return false;
+        hinges.put(at, plan.put(at, any));
+        return true;
     }
 
     /** Where there is nothing to place a block against, or only on the wrong side, puts a block there that goes away again later. */
@@ -241,10 +262,10 @@ public final class BuildTask extends Task {
         double bestCost = Double.MAX_VALUE;
         for (Map.Entry<BlockPos, Wanted> e : plan.entrySet()) {
             BlockPos pos = e.getKey();
-            if (skipped.contains(pos) || tries.getOrDefault(pos, 0) >= MAX_TRIES + e.getValue().items()) continue;
+            if (skipped.contains(pos) || tries.getOrDefault(pos, 0) >= maxTries(e.getValue())) continue;
             Wanted w = e.getValue();
-            // Clearing goes from the top down and comes first, building from the bottom up.
-            double cost = (w.state().isAir() ? -100_000 - pos.getY() * 100.0 : pos.getY() * 100.0) + Math.min(99, Math.sqrt(p.distanceToSqr(pos.getCenter())));
+            // Clearing goes from the top down and comes first, building from the bottom up. Doors follow after the walls beside them, which can force the hinge.
+            double cost = (w.state().isAir() ? -100_000 - pos.getY() * 100.0 : pos.getY() * 100.0 + (w.withAnyHinge() != null ? 250 : 0)) + Math.min(99, Math.sqrt(p.distanceToSqr(pos.getCenter())));
             if (cost < bestCost && Worlds.chunk(mc.level, pos.getX() >> 4, pos.getZ() >> 4) != null && !isDone(mc, pos, w) && canDoNow(mc, pos, w)) {
                 best = pos;
                 bestCost = cost;
@@ -253,11 +274,14 @@ public final class BuildTask extends Task {
         return best;
     }
 
+    private static int maxTries(Wanted w) { return MAX_TRIES + w.items() + w.clicks(); }
+
     private boolean canDoNow(Minecraft mc, BlockPos pos, Wanted w) {
         BlockState now = mc.level.getBlockState(pos);
         if (w.state().isAir()) return replace;
         if (w.item() == null || w.comesWithOther()) return false;
         if (w.needsMore(now)) return has(mc, w.item());
+        if (w.needsClick(now)) return true;
         // What came out wrong just now may go again.
         if (!now.canBeReplaced()) return replace || tries.containsKey(pos) || pillars.contains(pos);
         if (!has(mc, w.item()) || !w.state().canSurvive(mc.level, pos)) return false;
@@ -275,6 +299,7 @@ public final class BuildTask extends Task {
             Direction face = now.getBlock() instanceof SlabBlock ? now.getValue(SlabBlock.TYPE) == SlabType.TOP ? Direction.DOWN : Direction.UP : now.getBlock() instanceof SnowLayerBlock ? Direction.UP : null;
             return InteractTask.block(mod, mc, pos, face, w.item(), false, options);
         }
+        if (w.needsClick(now)) return InteractTask.block(mod, mc, pos, null, null, false, options);
         // What came out wrong is needed again.
         if (!now.canBeReplaced()) return breaking(mc, pos, options, tries.containsKey(pos));
         return new PlaceTask(mod, mc, w.item(), pos, null, null, w.first().matcher(), options, 2);
@@ -367,6 +392,8 @@ public final class BuildTask extends Task {
             }
             if (problem != null && list.size() < MAX_LISTED) list.add(Json.obj("position", pos, "block", Describe.id(w.state().getBlock()), "problem", problem));
         }
+        long turned = hinges.entrySet().stream().filter(e -> isDone(mc, e.getKey(), plan.get(e.getKey())) && !e.getValue().test(mc.level.getBlockState(e.getKey()))).count();
+        if (turned > 0) Json.put(o, "note", turned + " doors have their hinge on the other side than planned, because of the blocks next to them");
         if (inTheWay > 0) Json.put(o, "in_the_way", inTheWay);
         if (floating > 0) Json.put(o, "without_support", floating);
         if (!list.isEmpty()) o.add("problems", list);

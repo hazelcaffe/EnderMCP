@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { download, json, pool } from './net.mjs';
 import { MC, QUILT_LOADER, WORK, jarFor, props } from './versions.mjs';
@@ -141,8 +142,17 @@ export async function prepareInstance(loader, { name = loader, mods = [], config
   return { loader, dir, versionId };
 }
 
+/** Several test runs may go on at once. A game that starts without enough memory slows the whole computer down. */
+async function waitForMemory(gigabytes = 4, minutes = 5) {
+  for (let i = 0; os.freemem() < gigabytes * 2 ** 30 && i < minutes * 12; i++) {
+    if (i === 0) console.log(`  (waiting for ${gigabytes} GB of free memory)`);
+    await new Promise(r => setTimeout(r, 5000));
+  }
+}
+
 /** Starts the game. Returns the process and its log file. */
 export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'McMcpTest' } = {}) {
+  await waitForMemory();
   const v = await resolveVersion(instance.versionId);
   const cp_ = await classpath(v);
   const natives = path.join(instance.dir, 'natives');

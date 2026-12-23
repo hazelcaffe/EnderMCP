@@ -38,6 +38,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,6 +70,11 @@ final class ActTools {
         return plan;
     }
 
+    private static Ids.Matcher<BlockState> placed(Wanted w) throws ToolException {
+        if (w.needsClickOnceThere()) throw new ToolException("Things like delay, mode and open can't be chosen while placing. Leave them out, then click the block with interact_block until get_block shows the right value. The build tool does this by itself.");
+        return w.first().matcher();
+    }
+
     static void register(ToolRegistry tools) {
         tools.add(new Tool("follow", "Follow",
                 "Stay near an entity, such as a player or an animal, for some time." + TaskTools.TASK_NOTE,
@@ -98,7 +104,7 @@ final class ActTools {
             SeeTools.requireLoaded(mc.level, args.pos());
             Item item = Ids.item(args.str("item"));
             return new PlaceTask(ctx.mod(), mc, item, args.pos(), side(args, "against"), args.has("sneak") ? args.bool("sneak", false) : null,
-                    args.has("properties") ? Wanted.parse(Block.byItem(item), args.str("properties")).matcher() : null, TaskTools.options(args, false));
+                    args.has("properties") ? placed(Wanted.parse(Block.byItem(item), args.str("properties"))) : null, TaskTools.options(args, false));
         })));
 
         tools.add(new Tool("break_block", "Break block",

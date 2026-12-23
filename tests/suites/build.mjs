@@ -75,6 +75,19 @@ export default async function build(t) {
     // Doing it again finds nothing left to do.
     assert.equal((await done('build', { parts, replace: true })).placed_now, 0);
   });
+  await t.step('build sets what is chosen by clicking: delays, modes, open doors, hinges', async () => {
+    const { x, z } = await t.arena(1400, 0, { give: ['repeater 2', 'comparator', 'oak_trapdoor', 'oak_fence_gate', 'oak_door 2', 'oak_slab 2'] });
+    const wanted = [['repeater', 'delay=3,facing=north'], ['comparator', 'facing=east,mode=subtract'], ['oak_trapdoor', 'facing=south,half=bottom,open=true'], ['oak_fence_gate', 'facing=north,open=true'],
+      ['oak_door', 'facing=south,hinge=right,open=false'], ['oak_door', 'facing=south,hinge=left,open=true'], ['oak_slab', 'type=double']];
+    const r = await done('build', { parts: wanted.map(([id, p], i) => ({ block: `${id}[${p}]`, from: [x - 6 + i * 2, y, z + 4] })) });
+    assert.equal(r.note, undefined, JSON.stringify(r));
+    for (const [i, [id, p]] of wanted.entries()) {
+      const b = await block(x - 6 + i * 2, y, z + 4);
+      assert.equal(b.id, 'minecraft:' + id);
+      for (const [k, v] of p.split(',').map(e => e.split('='))) assert.equal(b[k], v, `${id} ${k}: ${JSON.stringify(b)}`);
+    }
+    assert.match((await failure('place_block', { item: 'repeater', x: x + 1, y, z: z + 1, properties: 'delay=4' })).reason, /interact_block/);
+  });
   await t.step('build climbs when it may, and says what is left when it may not', async () => {
     const { x, z } = await t.arena(1400, 0, { give: ['stone_bricks 20', 'dirt 32'] });
     const parts = [{ block: 'stone_bricks', from: [x + 3, y, z + 3], to: [x + 3, y + 7, z + 3] }];

@@ -25,7 +25,7 @@ export default async function litematica(t) {
     // A small hut with things that must be turned the right way.
     await t.cmd(`fill ${x + 3} ${y} ${z + 3} ${x + 6} ${y + 2} ${z + 6} oak_planks hollow`, `fill ${x + 3} ${y + 3} ${z + 3} ${x + 6} ${y + 3} ${z + 3} cobblestone_stairs[facing=south]`,
       `setblock ${x + 4} ${y} ${z + 3} oak_door[facing=south,half=lower]`, `setblock ${x + 4} ${y + 1} ${z + 3} oak_door[facing=south,half=upper]`,
-      `setblock ${x + 3} ${y + 3} ${z + 6} oak_log[axis=x]`, `setblock ${x + 5} ${y + 1} ${z + 2} wall_torch[facing=north]`);
+      `setblock ${x + 3} ${y + 3} ${z + 6} oak_log[axis=x]`, `setblock ${x + 5} ${y + 1} ${z + 2} wall_torch[facing=north]`, `setblock ${x + 3} ${y} ${z + 2} repeater[facing=north,delay=4]`);
     const r = await t.call('litematica_save', { name: 'hut', x1: x + 3, y1: y, z1: z + 2, x2: x + 6, y2: y + 3, z2: z + 6 });
     assert(r.file === 'hut.litematic' && r.blocks > 40, JSON.stringify(r));
     assert.match(await t.fails('litematica_save', { name: 'hut', x1: x, y1: y, z1: z, x2: x, y2: y, z2: z }), /exists already/);

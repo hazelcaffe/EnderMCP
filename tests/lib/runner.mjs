@@ -102,7 +102,9 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   const done = { loader, passed: [], failed: [] };
   let game;
   // Whatever happens, a test game never outlives its run.
-  const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
+  const tooLong = async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); };
+  // Until the game starts there may be a wait for memory and downloads.
+  let watchdog = setTimeout(tooLong, (maxMinutes + 10) * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
@@ -110,6 +112,8 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
     const byHand = loader === 'forge';
     game = await launch(instance, byHand ? {} : { world });
+    clearTimeout(watchdog);
+    watchdog = setTimeout(tooLong, maxMinutes * 60000);
     await waitForLog(game, /MCP server ready/);
     const token = await readToken(instance);
     const mcp = await connect(token, { port });

@@ -230,7 +230,7 @@ public final class LitematicaAdapter implements McMcpAdapter {
             }
         }
         JsonObject need = new JsonObject(), blocks = new JsonObject();
-        BuildTask.missing(mc, plan).forEach(need::addProperty);
+        BuildTask.missing(mc, plan, true).forEach(need::addProperty);
         total.forEach(blocks::addProperty);
         JsonObject o = describe(p);
         Json.put(o, "right", right);
