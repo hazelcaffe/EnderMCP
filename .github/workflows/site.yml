@@ -1,0 +1,39 @@
+name: Website
+
+# Makes the website from site/ and versions/tested.json. Runs again when a release is published, because its links work from then on.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'tools/site.mjs', 'versions/tested.json', 'versions/also/**', 'gradle.properties', '.github/workflows/site.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  site:
+    # GitHub Pages needs a public repo on the free plan.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: node tools/site.mjs --check
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

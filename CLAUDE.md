@@ -18,6 +18,11 @@ Needs JDK 21. Gradle fetches a Java 25 for ForgeGradle's own tools if there is n
 
 Say that something works on a loader only after running it there.
 
+## Website
+
+`node tools/site.mjs` makes it in `build/site` from `site/`. When a Minecraft version and loader passed in the game, add it to
+`versions/tested.json`: the download index comes from there.
+
 ## Release
 
 Raise `mod_version` in `gradle.properties`, write its section in `CHANGELOG.md`, merge into `main`, then start the `Release`

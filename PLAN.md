@@ -93,12 +93,13 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] Smoke test of every loader on every version that the README lists
 - [ ] The mods above on versions besides 1.21.1
 
-## 11. Website (asked for on 2026-12-23, after the final checks and the release draft)
+## 11. Website (asked for on 2026-12-23)
 
-- [ ] GitHub Pages site, deployed with GitHub Actions: explains the mod, with a download index for all versions and all four loaders
-- [ ] The newest Minecraft versions link to GitHub releases
-- [ ] The other versions link to `https://qwq.sh/u/endermcp_mod/...`. The files go to `files/unlisted/endermcp_mod/` on the storage that the
-  owner's server `wonderhoy` mounts at `/mnt/storage`. Find out how it does that (WSL, Tailscale, SSH), then mount it on Windows
+- [x] The page and its download index: `site/`, made by `tools/site.mjs` from `versions/tested.json`, so a version appears once it passed
+- [ ] Deploy it with `.github/workflows/site.yml`. GitHub Pages needs the repo to be public first
+- [x] 26.1 and newer link to GitHub releases, older ones to `https://dl.qwq.sh/u/endermcp_mod/<version>/`. That is where
+  `files/unlisted` of the owner's storage is public. `qwq.sh/u/` gives a 404
+- [ ] Mount that storage on Windows as the server `wonderhoy` does (rclone, SFTP), and upload the jars
 - [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
   tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it
 
