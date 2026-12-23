@@ -22,7 +22,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Comparator;
@@ -267,13 +270,20 @@ public final class BuildTask extends Task {
 
     private Task step(Minecraft mc, BlockPos pos, Wanted w) throws ToolException {
         BlockState now = mc.level.getBlockState(pos);
-        if (w.needsMore(now)) return InteractTask.block(mod, mc, pos, null, w.item(), false);
-        // Drops are picked up in one go at the end, unless this one is needed again.
-        if (!now.canBeReplaced()) {
-            dropped = dropped == null ? new AABB(pos).inflate(6) : dropped.minmax(new AABB(pos).inflate(6));
-            return new BreakTask(mod, mc, pos, options, tries.containsKey(pos));
+        if (w.needsMore(now)) {
+            // A second slab goes onto the open side of the first, and snow onto snow.
+            Direction face = now.getBlock() instanceof SlabBlock ? now.getValue(SlabBlock.TYPE) == SlabType.TOP ? Direction.DOWN : Direction.UP : now.getBlock() instanceof SnowLayerBlock ? Direction.UP : null;
+            return InteractTask.block(mod, mc, pos, face, w.item(), false, options);
         }
+        // What came out wrong is needed again.
+        if (!now.canBeReplaced()) return breaking(mc, pos, options, tries.containsKey(pos));
         return new PlaceTask(mod, mc, w.item(), pos, null, null, w.first().matcher(), options, 2);
+    }
+
+    /** @param collect whether to pick up the drops at once. Otherwise that happens in one go at the end. */
+    private Task breaking(Minecraft mc, BlockPos pos, PathOptions options, boolean collect) throws ToolException {
+        dropped = dropped == null ? new AABB(pos).inflate(6) : dropped.minmax(new AABB(pos).inflate(6));
+        return new BreakTask(mod, mc, pos, options, collect);
     }
 
     private String done(Minecraft mc) throws ToolException {
@@ -312,9 +322,10 @@ public final class BuildTask extends Task {
             tidying = finished;
             return finished ? finish(mc) : null;
         }
-        step = new BreakTask(mod, mc, at, new PathOptions(false, 0, 3));
+        step = breaking(mc, at, new PathOptions(false, 0, 3), false);
         BlockPos top = at.above();
-        if ((last == null || !last.equals(top)) && !mc.player.blockPosition().equals(top) && mc.level.getBlockState(top).canBeReplaced())
+        // From below a column can be broken without getting on it.
+        if (mc.player.getY() > at.getY() - 0.5 && (last == null || !last.equals(top)) && !mc.player.blockPosition().equals(top) && mc.level.getBlockState(top).canBeReplaced())
             climbing = new Navigator(mod, Goal.near(top, 0), new PathOptions(false, 0, 3));
         return null;
     }
@@ -336,6 +347,9 @@ public final class BuildTask extends Task {
     public JsonObject progress(Minecraft mc) {
         done = countDone(mc);
         JsonObject o = Json.obj("blocks", plan.size(), "right", done, "placed_now", done - alreadyThere);
+        if (climbing != null) Json.put(o, "now", "climbing down");
+        else if (step != null) Json.put(o, "now", (tidying || helping ? "temporary block: " : "") + step.label());
+        else if (collector != null) Json.put(o, "now", "picking up drops");
         JsonArray list = new JsonArray();
         int inTheWay = 0, floating = 0;
         for (Map.Entry<BlockPos, Wanted> e : plan.entrySet()) {
