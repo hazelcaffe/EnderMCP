@@ -231,7 +231,7 @@ official MCP client SDKs. "Yes" means that it ran and passed, not that it compil
 | Content mod: mine and place its blocks, read its screen | Tech Reborn 5.11.19 | Storage Drawers 13.11.4 | Mekanism 10.7.20.86 | Storage Drawers 13.11.4 |
 | JEI adapter, with JEI 19.76.1.484 | yes | yes | yes | yes |
 | Tools added by another mod (the example adapter) | yes | yes | not tested | not tested |
-| Fair mining, without x-ray | yes | FAIRQ | FAIRN | FAIRF |
+| Fair mining, without x-ray | yes | yes | yes | yes |
 | `build` a small house from a plan | yes | not tested | not tested | not tested |
 | Multiplayer: joining another game on the same PC | yes | not tested | not tested | not tested |
 

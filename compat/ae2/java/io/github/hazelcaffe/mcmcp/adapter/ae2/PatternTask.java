@@ -70,7 +70,7 @@ final class PatternTask extends TerminalTask {
                 }
                 Slot mine = Clicks.playerSlots(menu).stream().filter(s -> AEItems.BLANK_PATTERN.is(s.getItem())).findFirst().orElse(null);
                 if (mine == null && ticks == 1) throw new ToolException("there is no blank pattern in the terminal, the network or the inventory. Craft ae2:blank_pattern first");
-                if (ticks == 1) new Clicks(menu).left(mine.index).left(blank.index).left(mine.index).tick(mc);
+                if (ticks == 1) new Clicks(menu).left(mine.index).right(blank.index).left(mine.index).tick(mc);
                 else if (ticks > PATIENCE) throw new ToolException("the blank patterns don't go into the terminal");
             }
             case FILL -> {

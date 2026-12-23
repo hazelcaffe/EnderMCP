@@ -291,8 +291,8 @@ public final class Ae2Adapter implements McMcpAdapter {
         for (GuiEventListener c : screen.children()) {
             if (!(c instanceof AbstractWidget w) || !(c instanceof ITooltip t) || !w.visible) continue;
             String text = String.join(" / ", t.getTooltipMessage().stream().map(l -> l.getString().replace('\n', ' ').strip()).filter(l -> !l.isEmpty()).toList());
-            if (text.isEmpty()) text = w.getMessage().getString();
-            if (!text.isEmpty()) buttons.add(Json.obj("button", Json.untrusted(text), "x", at.x(w.getX() + w.getWidth() / 2.0), "y", at.y(w.getY() + w.getHeight() / 2.0)));
+            // read_screen lists the others with their label.
+            if (!text.isEmpty() && !text.equals(w.getMessage().getString().replace('\n', ' ').strip())) buttons.add(Json.obj("button", Json.untrusted(text), "x", at.x(w.getX() + w.getWidth() / 2.0), "y", at.y(w.getY() + w.getHeight() / 2.0)));
         }
         JsonObject o = Json.obj("icon_buttons", buttons);
         List<Slot> filters = filters(screen.getMenu());
