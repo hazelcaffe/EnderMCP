@@ -1,6 +1,7 @@
 // goto, and how tasks end.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
+import { rule } from '../lib/versions.mjs';
 
 export default async function move(t) {
   const y = t.y;
@@ -101,7 +102,7 @@ export default async function move(t) {
   });
   await t.step('a task ends when the player dies', async () => {
     const { x, z } = await t.arena(200, 0);
-    await t.cmd('gamerule doImmediateRespawn true');
+    await t.cmd(`gamerule ${rule('doImmediateRespawn')} true`);
     const pending = t.call('goto', { x: x + 100, z });
     await sleep(800);
     await t.cmd('kill @s');

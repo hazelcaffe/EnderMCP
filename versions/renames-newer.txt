@@ -59,6 +59,7 @@ getPixelsRGBA -> getPixelsABGR
 /getWindow\(\)\.getWindow\(\)/ -> getWindow().handle()
 /"onPress"/ -> "onButton"
 /InputConstants\.getKey\(key, / -> @Input.getKey(key, 
+/\ba\.mcmcp\$rowHeight\(\)/ -> ((net.minecraft.client.gui.layouts.LayoutElement) row).getHeight()
 .keyPress( -> @Input.keyPress(
 .mcmcp$press( -> @Input.press(
 .mcmcp$type( -> @Input.type(
@@ -68,6 +69,7 @@ getPixelsRGBA -> getPixelsABGR
 /getGameProfile\(\)\.getName\(\)/ -> getGameProfile().name()
 /\bsender\.getName\(\)/ -> sender.name()
 
+/java\.util\.Set<String> VANILLA_CATEGORIES = .*;/ -> java.util.Set<KeyMapping.Category> VANILLA_CATEGORIES = @Input.VANILLA;
 /"key\.categories\." \+ MOD_ID/ -> @Input.category()
 
 [MC >= 1.21.11]
@@ -79,6 +81,8 @@ net.minecraft.Util -> net.minecraft.util.Util
 /\bmc\.level\.dimensionType\(\)\.bedWorks\(\)/ -> @Levels.bedWorks(mc.level, mc.player)
 
 [MC >= 26.1]
+net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper -> net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
+KeyBindingHelper.registerKeyBinding -> KeyMappingHelper.registerKeyMapping
 net.minecraft.world.inventory.ClickType -> net.minecraft.world.inventory.ContainerInput
 ClickType -> ContainerInput
 GuiGraphics -> GuiGraphicsExtractor
@@ -102,6 +106,7 @@ ShareToLanScreen -> WorldOptionsScreen
 
 [MC >= 26.3]
 org.lwjgl.glfw.GLFW -> @GLFW
+/for \(var c : stack\.getComponentsPatch\(\)\.entrySet\(\)\) if \(c\.getValue\(\)\.isPresent\(\) && !TOLD\.contains\(c\.getKey\(\)\)\)/ -> for (var c : stack.getComponentsPatch().split().added()) if (!TOLD.contains(c.type()))
 /\bRecipe\.CODEC\b/ -> Recipe.DIRECT_CODEC
 InputConstants.Type.KEYSYM -> InputConstants.Type.KEYBOARD
 /\bsign\.getFrontText\(\)/ -> sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT)
@@ -110,7 +115,13 @@ InputConstants.Type.KEYSYM -> InputConstants.Type.KEYBOARD
 [MC >= 26.4]
 /\(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick\)/ -> (GuiGraphicsExtractor g)
 /\(g, mouseX, mouseY, partialTick\)/ -> (g)
+/\(\(TooltipAccessor\) (\(\(.*?\.get\(\))\)\.mcmcp\$message\(\)/ -> @Tooltips.message($1)
+# Slots are widgets
+/\bc\)\.mcmcp\$clickSlot\(s, / -> c).mcmcp\$clickSlot(@SlotWidgets.of(c, s), 
+/!\(w instanceof AbstractStringWidget\)/ -> !(w instanceof AbstractStringWidget) && !(w instanceof net.minecraft.client.gui.components.inventory.SlotWidget)
 Mth.clamp -> Math.clamp
+/new Slot\(items, i, 0, 0\)/ -> new Slot(items, i, 0, 0, Slot.Section.INVENTORY)
+/\b(\w+)\.getBucket\(\)/ -> @ItemInfo.bucket($1)
 .xpos( -> @Input.x(
 .ypos( -> @Input.y(
 /\bw\.visible\b/ -> w.isVisible()

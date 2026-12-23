@@ -29,7 +29,7 @@ final class StatusTools {
                         + "Also says whether AI control is allowed right now. Call this first.",
                 Schema.object(), Access.LOOKUP, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> status(mc, ctx)))));
         tools.add(new Tool("get_inventory", "Inventory",
-                "List the items the player carries. Slots: 0-8 hotbar, 9-35 main inventory, 36-39 armor (boots to helmet), 40 offhand. Empty slots are left out.",
+                "List the items the player carries. Slots: 0-8 hotbar, 9-35 main inventory, 36-39 armor (boots to helmet), 40 offhand. Empty slots are left out. An open screen has its own slot numbers, which read_screen tells.",
                 Schema.object(), Access.SEE, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> inventory(mc.player)))));
     }
 

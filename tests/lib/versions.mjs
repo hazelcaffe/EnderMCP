@@ -26,6 +26,14 @@ export function mcAtLeast(version) {
   return true;
 }
 
+/** Game rules got new names in 1.21.11, and some were turned around. */
+const RULES = { doDaylightCycle: 'advance_time', doWeatherCycle: 'advance_weather', doMobSpawning: 'spawn_mobs', doTraderSpawning: 'spawn_wandering_traders', doInsomnia: 'spawn_phantoms',
+  doPatrolSpawning: 'spawn_patrols', spawnRadius: 'respawn_radius', randomTickSpeed: 'random_tick_speed', keepInventory: 'keep_inventory', doImmediateRespawn: 'immediate_respawn' };
+export function rule(name) {
+  if (!(name in RULES)) throw new Error('Add the new name of ' + name);
+  return mcAtLeast('1.21.11') ? 'minecraft:' + RULES[name] : name;
+}
+
 /** A text in item and block data. Written as JSON in a string until 1.21.4. */
 export const text = s => mcAtLeast('1.21.5') ? JSON.stringify(s) : `'${JSON.stringify(s)}'`;
 /** A stack as it is saved in an entity, for /summon item. */

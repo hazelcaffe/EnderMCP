@@ -75,7 +75,11 @@ and Claude finds the right tool and does it. Work happens on the branch `mods-an
 - [x] Xaero's Minimap and World Map: read and add waypoints, go to them
 - [x] VeinMiner: `mine` counts right when whole veins break
 - [x] Cobblemon: party, battles, catching
-- [ ] Fair mining (asked for on 2026-12-23): `mine` with `fair` and the setting `fairMining` search by digging, without x-ray
+- [x] Fair mining (asked for on 2026-12-23): `mine` with `fair` and the setting `fairMining` search by digging, without x-ray.
+  In a natural world it found 12 iron ore in 54 s from a cave, and 4 diamonds in about 4 minutes
+- [x] Release workflow: a tag builds the jars and drafts a release
+- [x] An AI that knows nothing of the mod repaired an AE2 network and set up autocrafting with the tools alone
+- [ ] The same with a Baritone job
 
 Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica only for Fabric.
 
@@ -89,17 +93,14 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] Smoke test of every loader on every version that the README lists
 - [ ] The mods above on versions besides 1.21.1
 
-## Where work stopped (2026-12-23, usage limit)
+## 11. Website (asked for on 2026-12-23, after the final checks and the release draft)
 
-- Fair mining, on Fabric only so far: tunnel, staircase, reasons and trees pass. The step for the setting `fairMining` has not
-  passed yet. Rejoining the world works only sometimes, because the test's Esc press gets lost (`rejoin` in
-  `tests/lib/runner.mjs`). When it worked, `find_blocks` hid the ore; `get_block` and `mine` with the setting are untested.
-  The natural-world run ended before the fixes for the crash and for the target height, so repeat it in a cave.
-- Branch `more-mods` (Xaero, VeinMiner, Estrogen, Axiom) is finished and committed, but not merged into `mods-and-versions`.
-  It changes MineTask too. After the merge: add its suites to `tests/run.mjs` and its rows to the README. Open question: with
-  Axiom, right shift switches the player to spectator, and `press_key` could do that.
-- Branch `ports` (other Minecraft versions) was paused in the middle. `.worktrees/ports` holds uncommitted work: commit what
-  works for 1.21.4 and 1.20.1 first, then go on with 26.4.1.
+- [ ] GitHub Pages site, deployed with GitHub Actions: explains the mod, with a download index for all versions and all four loaders
+- [ ] The newest Minecraft versions link to GitHub releases
+- [ ] The other versions link to `https://qwq.sh/u/mc-mcp_mod/...`. The files go to `files/unlisted/mc-mcp_mod/` on the storage that the
+  owner's server `wonderhoy` mounts at `/mnt/storage`. Find out how it does that (WSL, Tailscale, SSH), then mount it on Windows
+- [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
+  tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it
 
 ## Blocked or waiting
 

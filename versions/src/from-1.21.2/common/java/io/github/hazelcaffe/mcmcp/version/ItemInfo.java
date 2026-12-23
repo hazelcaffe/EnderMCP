@@ -15,6 +15,11 @@ public final class ItemInfo {
     public static Component name(Item item) { return item.getName(item.getDefaultInstance()); }
     public static Component name(EntityType<?> type) { return type.getDescription(); }
 
+    //#if MC >= 26.4
+    //$$ /** A fluid only names its bucket. Air if it has none. */
+    //$$ public static Item bucket(net.minecraft.world.level.material.Fluid fluid) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(fluid.getBucket()); }
+    //#endif
+
     /** Whether eating it does more than fill the hunger bar. */
     public static boolean hasSideEffects(ItemStack food) {
         Consumable eaten = food.get(DataComponents.CONSUMABLE);

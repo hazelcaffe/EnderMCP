@@ -12,6 +12,7 @@ import appeng.blockentity.crafting.CraftingBlockEntity;
 import appeng.blockentity.storage.DriveBlockEntity;
 import appeng.client.gui.me.networktool.NetworkStatusScreen;
 import appeng.core.definitions.AEItems;
+import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.menu.me.networktool.MachineGroup;
 import appeng.menu.me.networktool.NetworkStatus;
 import appeng.menu.me.networktool.NetworkStatusMenu;
@@ -72,6 +73,7 @@ final class NetworkTask extends Task {
             List<BlockPos> found = scan.results();
             if (found.isEmpty()) throw new ToolException("there are no AE2 devices in this area");
             summary(mc, found);
+            Links.describe(mc.level, found, result);
             if (Items.count(mc.player.getInventory(), s -> AEItems.NETWORK_TOOL.is(s)) == 0) {
                 Json.put(result, "note", "Carry an ae2:network_tool to also get power, channel and machine totals of the network.");
                 return "checked " + found.size() + " blocks";
@@ -105,7 +107,7 @@ final class NetworkTask extends Task {
                 }
                 continue;
             }
-            String id = Describe.id(mc.level.getBlockState(pos).getBlock()), wrong = problem(mc.level.getBlockState(pos), e);
+            String id = Describe.id(mc.level.getBlockState(pos).getBlock()), wrong = problem(mc, pos, e);
             counts.merge(id, 1, Integer::sum);
             if (wrong != null && problemCount[0]++ < MAX_LISTED) problems.add(Json.obj("id", id, "position", pos, "problem", wrong));
         }
@@ -141,6 +143,13 @@ final class NetworkTask extends Task {
         return null;
     }
 
+    private static String problem(Minecraft mc, BlockPos pos, BlockEntity e) {
+        String own = problem(mc.level.getBlockState(pos), e);
+        // Some blocks, such as pattern providers, don't show whether they have power. Their cables do.
+        if (own != null || !(e instanceof IInWorldGridNodeHost) || e instanceof DriveBlockEntity || e instanceof IPowerChannelState) return own;
+        return Boolean.FALSE.equals(Links.powered(mc.level, pos)) ? "no power: the cables that it is connected to have none" : null;
+    }
+
     /** Everything the client knows about one block. */
     static JsonObject inspect(Minecraft mc, BlockPos pos) throws ToolException {
         BlockEntity e = mc.level.getBlockEntity(pos);
@@ -166,7 +175,16 @@ final class NetworkTask extends Task {
         Json.put(o, "id", Describe.id(state.getBlock()));
         JsonObject properties = Describe.state(state);
         if (!properties.isEmpty()) o.add("properties", properties);
-        Json.put(o, "problem", problem(state, e));
+        Json.put(o, "problem", problem(mc, pos, e));
+        if (e instanceof IInWorldGridNodeHost) {
+            JsonObject neighbours = new JsonObject();
+            for (Direction d : Direction.values()) {
+                BlockPos next = pos.relative(d);
+                if (mc.level.getBlockEntity(next) != null) neighbours.addProperty(d.getName(), Describe.id(mc.level.getBlockState(next).getBlock()) + (Links.connected(mc.level, pos, d) ? ", connected" : ""));
+            }
+            o.add("next_to", neighbours);
+        }
+        if (e instanceof PatternProviderLogicHost) Json.put(o, "note", "Which patterns are inside is only known while it is open: use interact_block, then read_screen.");
         if (e instanceof AEBaseBlockEntity a) {
             try {
                 Json.put(o, "front", BlockOrientation.get(state).getSide(appeng.api.orientation.RelativeSide.FRONT).getName());

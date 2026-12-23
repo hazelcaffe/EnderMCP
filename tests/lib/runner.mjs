@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { QUICK_PLAY, close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
 import { createWorld } from './world.mjs';
+import { mcAtLeast } from './versions.mjs';
 import { connect, readToken, sleep, until, waitForWorld } from './mcp.mjs';
 import { player } from './window.mjs';
 
@@ -76,10 +77,12 @@ class Test {
     const { width } = await this.me.info(), scale = width / (await this.shot('pause')).width;
     await this.me.click(quit.x * scale, quit.y * scale);
     await until(async () => (await this.status()).open_screen === 'minecraft:title', { timeoutMs: 30000, what: 'title screen' });
-    await openOnlyWorld(this.mcp, this.me);
+    await openOnlyWorld(this.mcp, this.me, this.loader);
     await until(async () => (await this.status()).position, { timeoutMs: 60000, what: 'world joined' });
     await sleep(1500);
     await this.me.press('home');
+    await sleep(1000);
+    if ((await this.status()).open_screen === 'minecraft:pause_menu') await this.call('close_screen');
     await waitForWorld(this.mcp);
   }
 
@@ -96,22 +99,26 @@ class Test {
 }
 
 /** Title screen, Singleplayer, first world in the list. The test options set the GUI scale to 2. */
-async function openOnlyWorld(mcp, me) {
+async function openOnlyWorld(mcp, me, loader) {
   const open = async () => (await mcp.call('get_status')).open_screen;
   await until(async () => await open() === 'minecraft:title', { timeoutMs: 90000 });
   const { width, height } = await me.info();
   const w = width / 2, h = height / 2;
-  for (let i = 0; await open() === 'minecraft:title' && i < 10; i++) {
-    await me.click(w, 2 * (Math.floor(h / 4) + 48 + 10));
-    await sleep(500);
+  // A click can get lost, and a slow screen change can make a click land on the next screen, so go by what is open.
+  for (let i = 0; i < 12; i++) {
+    const screen = await open();
+    if (screen === 'minecraft:title') {
+      // NeoForge moves the buttons up by one row to make room for its own.
+      await me.click(w, 2 * (Math.floor(h / 4) + (loader === 'neoforge' ? 24 : 48) + 10));
+      for (let n = 0; n < 8 && await open() === 'minecraft:title'; n++) await sleep(250);
+    } else if (screen === 'minecraft:select_world') {
+      await me.click(w, 2 * (48 + 22));
+      await sleep(300);
+      if (await open() === 'minecraft:select_world') await me.click(2 * (w / 2 - 79), 2 * (h - 42));
+      await sleep(1000);
+    } else return;
   }
-  await until(async () => await open() === 'minecraft:select_world');
-  for (let i = 0; await open() === 'minecraft:select_world' && i < 10; i++) {
-    await me.click(w, 2 * (48 + 22));
-    await sleep(300);
-    if (await open() === 'minecraft:select_world') await me.click(2 * (w / 2 - 79), 2 * (h - 42));
-    await sleep(700);
-  }
+  throw new Error('The world list does not open. The open screen is ' + await open());
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
@@ -128,7 +135,8 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
-    const byHand = loader === 'forge' || !QUICK_PLAY;
+    // Since 1.21.6 its event buses need no start. The mine suite would notice missing drops.
+    const byHand = loader === 'forge' && !mcAtLeast('1.21.6') || !QUICK_PLAY;
     game = await launch(instance, byHand ? {} : { world });
     clearTimeout(watchdog);
     watchdog = setTimeout(tooLong, maxMinutes * 60000);
@@ -136,7 +144,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const token = await readToken(instance);
     const mcp = await connect(token, { port });
     const me = player(game.pid);
-    if (byHand) await openOnlyWorld(mcp, me);
+    if (byHand) await openOnlyWorld(mcp, me, loader);
     // Some mods show a screen of their own first.
     for (const suite of suites) await suite.opened?.(mcp);
     await waitForWorld(mcp);

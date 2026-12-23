@@ -77,6 +77,8 @@ public final class MineTask extends Task {
     private Collector collector;
     private int mined;
     private int refused;
+    /** Drops that fell where the player can't go. */
+    private int lost;
     private long tick;
     private int nextToLava;
     private Block needsTool;
@@ -175,6 +177,7 @@ public final class MineTask extends Task {
         if (collector != null) {
             if (!collector.tick(mc)) return null;
             boolean full = collector.ranOutOfRoom();
+            lost += collector.unreachable();
             collector = null;
             dropSpots.clear();
             if (full) throw new ToolException("inventory full, mined " + mined + "/" + wanted);
@@ -182,7 +185,8 @@ public final class MineTask extends Task {
         if (mined >= wanted) {
             // Wait until the server has confirmed the last ones, then fetch the drops.
             if (!unconfirmed.isEmpty() || vein.isGoing(CONFIRM_TICKS) || startCollecting(mc)) return null;
-            return "mined " + mined + "/" + wanted + (mined > wanted ? ". Something on this server, such as a vein miner mod, breaks connected blocks together, so it became more than asked for" : "");
+            return "mined " + mined + "/" + wanted + (mined > wanted ? ". Something on this server, such as a vein miner mod, breaks connected blocks together, so it became more than asked for" : "")
+                    + (lost > 0 ? ". " + lost + (lost == 1 ? " drop lies" : " drops lie") + " where the player can't get to, so there is less than that in the inventory" : "");
         }
 
         if (torch != null) {
@@ -283,9 +287,9 @@ public final class MineTask extends Task {
     private Task light(Minecraft mc) {
         LocalPlayer p = mc.player;
         BlockPos feet = p.blockPosition();
-        if (mc.level.getMaxLocalRawBrightness(feet) > 3 || Items.find(p.getInventory(), s -> s.is(TORCH)) < 0) return null;
+        if (mc.level.getMaxLocalRawBrightness(feet) > 7 || Items.find(p.getInventory(), s -> s.is(TORCH)) < 0) return null;
         try {
-            return new PlaceTask(mod, mc, TORCH, feet, Direction.DOWN, null, null, PathOptions.WALK);
+            return new PlaceTask(mod, mc, TORCH, feet, null, null, null, PathOptions.WALK);
         } catch (ToolException e) {
             return null;
         }

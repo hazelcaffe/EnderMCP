@@ -21,6 +21,10 @@ class ClicksTest {
     @BeforeAll static void start() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        //#if MC >= 26.1
+        //$$ // Items get their components when a world loads.
+        //$$ for (Item i : List.of(Items.IRON_INGOT, Items.STICK, Items.DIRT, Items.AIR)) i.builtInRegistryHolder().bindComponents(net.minecraft.core.component.DataComponents.COMMON_ITEM_COMPONENTS);
+        //#endif
     }
 
     private final SimpleContainer items = new SimpleContainer(20);

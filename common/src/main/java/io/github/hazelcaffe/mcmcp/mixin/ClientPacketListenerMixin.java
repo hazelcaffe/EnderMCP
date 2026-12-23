@@ -16,8 +16,16 @@ abstract class ClientPacketListenerMixin {
         if (AiScope.shouldBlockCommand(command)) ci.cancel();
     }
 
+    //#if MC >= 1.21.6
+    //$$ /** Commands from links in chat, signs and books. */
+    //$$ @Inject(method = "sendUnattendedCommand", at = @At("HEAD"), cancellable = true)
+    //$$ private void mcmcp$guardUnattendedCommand(String command, net.minecraft.client.gui.screens.Screen after, CallbackInfo ci) {
+    //$$     if (AiScope.shouldBlockCommand(command)) ci.cancel();
+    //$$ }
+    //#else
     @Inject(method = "sendUnsignedCommand", at = @At("HEAD"), cancellable = true)
     private void mcmcp$guardUnsignedCommand(String command, CallbackInfoReturnable<Boolean> cir) {
         if (AiScope.shouldBlockCommand(command)) cir.setReturnValue(true);
     }
+    //#endif
 }

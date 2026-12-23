@@ -22,7 +22,14 @@ public static class W {
   [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
   [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
-  static bool IsGame(IntPtr h) { var s = new System.Text.StringBuilder(64); GetClassName(h, s, 64); return s.ToString().StartsWith("GLFW"); }
+  // Since 26.3 the window comes from SDL. Other programs use SDL too, so the process has to be Java.
+  static bool IsGame(IntPtr h) {
+    var s = new System.Text.StringBuilder(64); GetClassName(h, s, 64);
+    if (s.ToString().StartsWith("GLFW")) return true;
+    if (!s.ToString().StartsWith("SDL")) return false;
+    uint pid; GetWindowThreadProcessId(h, out pid);
+    try { return System.Diagnostics.Process.GetProcessById((int) pid).ProcessName.StartsWith("java"); } catch (ArgumentException) { return false; }
+  }
   /** Gives the keyboard back to the window that had it before a game opened. The game stays visible. */
   public static void GiveBackFocus() {
     IntPtr now = GetForegroundWindow();
@@ -37,8 +44,8 @@ public static class W {
   }
   public static IntPtr Find(int pid) {
     IntPtr found = IntPtr.Zero;
-    EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new System.Text.StringBuilder(64); GetClassName(h, s, 64);
-      if (p == pid && s.ToString().StartsWith("GLFW") && IsWindowVisible(h)) { found = h; return false; } return true; }, IntPtr.Zero);
+    EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); 
+      if (p == pid && IsWindowVisible(h) && IsGame(h)) { found = h; return false; } return true; }, IntPtr.Zero);
     return found;
   }
 }

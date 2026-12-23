@@ -1,6 +1,7 @@
 // The remaining actions: follow, look, place, use, interact, attack, equip, drop, eat, craft, smelt, sleep.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
+import { rule } from '../lib/versions.mjs';
 
 export default async function act(t) {
   const y = t.y;
@@ -156,10 +157,10 @@ export default async function act(t) {
     assert.equal(r.status, 'failed');
     assert.match(JSON.stringify(r.game_messages_untrusted), /only at night|You can sleep/);
     // The night only ends in a world where time passes.
-    await t.cmd('time set night', 'gamerule doDaylightCycle true');
+    await t.cmd('time set night', `gamerule ${rule('doDaylightCycle')} true`);
     r = await done('sleep', {}, 40000);
     assert.equal(r.reason, 'slept through the night');
     assert.equal((await t.status()).time.phase, 'day');
-    await t.cmd('gamerule doDaylightCycle false');
+    await t.cmd(`gamerule ${rule('doDaylightCycle')} false`);
   });
 }

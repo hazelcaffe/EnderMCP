@@ -101,8 +101,8 @@ if ((java_version as int) < 21) {
 }
 
 def accepts = (minecraft_accepts as String).split(',') as List
-// Mixin 0.8.5, which Forge ships up to 1.20.6, knows no Java level above 18.
-def mixinJava = project.name == 'forge' && mc('< 1.21') ? Math.min(java_version as int, 18) : java_version
+// Forge has the original Mixin, whose newest level is Java 18 up to 1.20.6 and Java 21 after it. It takes newer classes all the same.
+def mixinJava = project.name == 'forge' ? Math.min(mc('< 1.21') ? 18 : 21, java_version as int) : java_version
 def expandProps = [
         mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_author: mod_author,
         mod_license: mod_license, mod_description: mod_description, mod_url: mod_url,

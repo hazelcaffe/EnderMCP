@@ -3,7 +3,11 @@ package io.github.hazelcaffe.mcmcp.game;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.tool.Json;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+//#if MC >= 1.20.5
+import net.minecraft.core.component.DataComponentType;
+//#endif
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
@@ -15,12 +19,20 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
+import java.util.Set;
+
 /** Turns game objects into compact JSON, always by registry ID. */
 public final class Describe {
+    //#if MC >= 1.20.5
+    /** Told in other ways, or not worth telling. */
+    private static final Set<DataComponentType<?>> TOLD = Set.of(DataComponents.DAMAGE, DataComponents.ENCHANTMENTS, DataComponents.CUSTOM_NAME, DataComponents.REPAIR_COST);
+    //#endif
+
     private Describe() {}
 
     public static String id(Item item) { return BuiltInRegistries.ITEM.getKey(item).toString(); }
@@ -42,7 +54,31 @@ public final class Describe {
             o.add("enchantments", list);
         }
         if (stack.has(DataComponents.CUSTOM_NAME)) Json.put(o, "name_untrusted", Json.untrusted(stack.getHoverName().getString()));
+        if (isSpecial(stack)) Json.put(o, "details_untrusted", details(stack));
         return o;
+    }
+
+    /** Whether there is more to it than the kind of item, such as the recipe on a pattern or the effect of a potion. */
+    private static boolean isSpecial(ItemStack stack) {
+        //#if MC >= 1.20.5
+        for (var c : stack.getComponentsPatch().entrySet()) if (c.getValue().isPresent() && !TOLD.contains(c.getKey())) return true;
+        return false;
+        //#else
+        //$$ return io.github.hazelcaffe.mcmcp.version.OldItems.hasDetails(stack);
+        //#endif
+    }
+
+    /** The first lines of the tooltip below the name. */
+    private static String details(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            String all = String.join(" / ", stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).stream()
+                    .skip(1).map(l -> l.getString().strip()).filter(l -> !l.isEmpty()).limit(4).toList());
+            return all.isEmpty() ? null : Json.untrusted(all.length() > 160 ? all.substring(0, 157) + "..." : all);
+        } catch (RuntimeException e) {
+            // Another mod's tooltip failed. The item is still there.
+            return null;
+        }
     }
 
     /** What the AI needs to pick a target: numeric ID, type, position, and what kind of thing it is. */

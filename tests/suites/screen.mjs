@@ -1,7 +1,7 @@
 // Screens: reading, slots, widgets, typing, keys, and that pictures and clicks use the same coordinates.
 import assert from 'node:assert/strict';
 import { sleep, until } from '../lib/runner.mjs';
-import { item, mcAtLeast, stack } from '../lib/versions.mjs';
+import { item, mcAtLeast, rule, stack } from '../lib/versions.mjs';
 
 const LINK = mcAtLeast('1.21.5') ? '{text:"Click here",click_event:{action:"run_command",command:"/kill @s"}}'
   : `'{"text":"Click here","clickEvent":{"action":"run_command","value":"/kill @s"}}'`;
@@ -174,7 +174,7 @@ export default async function screen(t) {
   });
   await t.step('death screen: the AI can respawn', async () => {
     await t.arena(500, 0);
-    await t.cmd('gamerule doImmediateRespawn false', 'kill @s');
+    await t.cmd(`gamerule ${rule('doImmediateRespawn')} false`, 'kill @s');
     await until(async () => (await t.status()).open_screen === 'minecraft:death_screen');
     assert.match(await t.fails('goto', { x: 0, z: 0 }), /death_screen is open|dead/);
     await sleep(1500);

@@ -82,6 +82,9 @@ export default async function ae2(t) {
     assert.deepEqual(planks.outputs, [{ id: 'minecraft:oak_planks', amount: 4 }], JSON.stringify(planks));
     assert.equal(planks.pattern, 'ae2:crafting_pattern');
     await done('ae2_encode_pattern', { recipe: 'minecraft:stick' });
+    const mine = (await t.call('get_inventory')).slots;
+    assert.equal(mine.filter(s => s.item === 'ae2:blank_pattern').reduce((n, s) => n + s.count, 0), 6, 'the other blank patterns are not in the inventory');
+    assert(mine.filter(s => s.item === 'ae2:crafting_pattern').some(s => /Stick/.test(s.details_untrusted)), JSON.stringify(mine));
     await done('interact_block', { x: x + 1, y: y + 1, z: z + 4 });
     await fill('ae2:crafting_pattern');
     await t.call('close_screen');
@@ -145,7 +148,15 @@ export default async function ae2(t) {
     assert.equal(ok.devices['ae2:drive'], 1);
     assert(ok.network.channels_used >= 4 && ok.network.power_capacity_ae > 0 && ok.network.machines.some(m => m.id === 'ae2:drive'), JSON.stringify(ok));
     if (t.verbose) console.log('       ' + JSON.stringify(ok.network));
-    await t.cmd('clear @s ae2:wireless_terminal', `setblock ${x - 3} ${y} ${z + 4} air`);
+    assert.equal(ok.separate_networks, undefined, JSON.stringify(ok));
+    await t.cmd('clear @s ae2:wireless_terminal', `setblock ${x - 2} ${y} ${z + 4} air`);
+    await sleep(1500);
+    const cut = await done('ae2_network', {});
+    assert.equal(cut.separate_networks.length, 2, JSON.stringify(cut));
+    assert.deepEqual(cut.gaps_of_one_block.map(g => g.position), [[x - 2, y, z + 4]], JSON.stringify(cut));
+    assert(cut.separate_networks.some(n => n.has_power === false && n.energy_from === 'nothing'), JSON.stringify(cut));
+    assert.match((await t.call('ae2_inspect', { x: x + 1, y: y + 1, z: z + 4 })).problem, /no power/);
+    await t.cmd(`setblock ${x - 3} ${y} ${z + 4} air`);
     await sleep(1500);
     const bad = await done('ae2_network', {});
     assert(bad.problems.some(p => p.id === 'ae2:drive' && /power/.test(p.problem)), JSON.stringify(bad));

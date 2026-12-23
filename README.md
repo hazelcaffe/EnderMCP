@@ -18,10 +18,10 @@ You need Java 21, which the launchers bring along for 1.21.1. Get the jar for yo
 
 | Loader | Jar | Also needed |
 | --- | --- | --- |
-| Fabric (Loader 0.16 or newer) | `mcmcp-fabric-1.21.1-0.1.0.jar` | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
-| Quilt | `mcmcp-fabric-1.21.1-0.1.0.jar`, the same one | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
-| NeoForge (21.1) | `mcmcp-neoforge-1.21.1-0.1.0.jar` | nothing |
-| Forge (52) | `mcmcp-forge-1.21.1-0.1.0.jar` | nothing |
+| Fabric (Loader 0.16 or newer) | `mcmcp-fabric-1.21.1-0.2.0.jar` | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
+| Quilt | `mcmcp-fabric-1.21.1-0.2.0.jar`, the same one | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
+| NeoForge (21.1) | `mcmcp-neoforge-1.21.1-0.2.0.jar` | nothing |
+| Forge (52) | `mcmcp-forge-1.21.1-0.2.0.jar` | nothing |
 
 In **Prism Launcher**: make or pick a 1.21.1 instance with your loader, then *Edit* > *Mods* > *Add file*.
 
@@ -215,7 +215,7 @@ time, and it ends with a clear reason, such as "stopped: inventory full, mined 2
 
 ## Tested
 
-On 23 December 2026, on Windows 11, with the jars of version 0.1.0. Each test starts the real game and plays it through the
+On 23 December 2026, on Windows 11, with Minecraft 1.21.1. Each test starts the real game and plays it through the
 official MCP client SDKs. "Yes" means that it ran and passed, not that it compiled.
 
 | | Fabric | Quilt | NeoForge | Forge |
@@ -231,8 +231,23 @@ official MCP client SDKs. "Yes" means that it ran and passed, not that it compil
 | Content mod: mine and place its blocks, read its screen | Tech Reborn 5.11.19 | Storage Drawers 13.11.4 | Mekanism 10.7.20.86 | Storage Drawers 13.11.4 |
 | JEI adapter, with JEI 19.76.1.484 | yes | yes | yes | yes |
 | Tools added by another mod (the example adapter) | yes | yes | not tested | not tested |
-| Baritone 1.11.3 (api build) | yes | not tested | not tested | not tested |
+| Fair mining, without x-ray | yes | yes | yes | yes |
+| `build` a small house from a plan | yes | not tested | not tested | not tested |
 | Multiplayer: joining another game on the same PC | yes | not tested | not tested | not tested |
+
+With other mods, each played in the real game. A dash means that the mod has no version for that loader.
+
+| | Fabric | NeoForge | Forge |
+| --- | --- | --- | --- |
+| Baritone 1.11.3 (api build) | yes | yes | yes |
+| Applied Energistics 2 | - | yes | - |
+| Create | - | yes | - |
+| Litematica | yes | - | - |
+| Cobblemon | yes | yes | - |
+| Xaero's Minimap and World Map | yes | yes | not tested |
+| VeinMiner | yes | yes | - |
+| Estrogen | yes | yes, with Create | - |
+| Axiom | yes | - | - |
 
 - **Launchers**: played by hand in Prism Launcher 11.1.1 with Fabric, with the Java 21 that Prism downloads. The official
   launcher wasn't tried. It should get the same Java, Mojang's `java-runtime-delta`.
@@ -252,7 +267,9 @@ official MCP client SDKs. "Yes" means that it ran and passed, not that it compil
 - `craft` can't make items whose recipe is program code, such as fireworks or dyed armor. The AI can still place the
   ingredients with `click_slot`.
 - A few mods draw text without Minecraft's font. `read_screen` can't see that text, but `screenshot` can.
-- Baritone: only its "api" build works (`baritone-api-...jar`), and only for `goto`.
+- Baritone: only its "api" build works (`baritone-api-...jar`).
+- Axiom's editor is for the player only. The AI can't open it.
+- Fair mining needs a pickaxe that gets through stone. It walks around hidden lava and water instead of finding them the hard way.
 - One game per port. If a second game finds the port taken, its server stays off and the label says so.
 
 ## Build
