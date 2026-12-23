@@ -30,9 +30,11 @@ class McVersion {
         }
     }
 
-    /** Folder names for overrides: "1.21.2..1.21.4", "26.1..", "..1.20.6" or a single version. Both ends are included. */
+    /** Folder names for overrides: from-1.21.2, upto-1.20.6, 1.21.2-1.21.4 or a single version. Both ends are included. */
     static boolean inRange(String mc, String range) {
-        def ends = range.contains('..') ? range.split(/\.\./, 2) : [range, range]
-        return (!ends[0] || compare(mc, ends[0]) >= 0) && (!ends[1] || compare(mc, ends[1]) <= 0)
+        if (range.startsWith('from-')) return compare(mc, range - 'from-') >= 0
+        if (range.startsWith('upto-')) return compare(mc, range - 'upto-') <= 0
+        def ends = range.split('-')
+        return compare(mc, ends[0]) >= 0 && compare(mc, ends[-1]) <= 0
     }
 }

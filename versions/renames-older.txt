@@ -1,1 +1,53 @@
-# Names that were different before 1.21.1. Same format as renames-newer.txt.
+# Names that were different before 1.21.1. See renames-newer.txt for the format. Newest sections first.
+
+[MC < 1.21]
+/ResourceLocation\.fromNamespaceAndPath\(/ -> new ResourceLocation(
+net.minecraft.client.gui.screens.options -> net.minecraft.client.gui.screens
+/import net\.minecraft\.world\.item\.crafting\.CraftingInput;/ ->
+CraftingInput.of -> @CraftGrid.of
+
+[MC < 1.20.5]
+net.minecraft.world.level.chunk.status.ChunkStatus -> net.minecraft.world.level.chunk.ChunkStatus
+/import net\.minecraft\.client\.multiplayer\.TransferState;/ ->
+/, TransferState transfer, / -> ,
+/import net\.minecraft\.network\.protocol\.game\.ServerboundChatCommandSignedPacket;/ ->
+/case ServerboundChatCommandSignedPacket p -> .*/ ->
+.blockInteractionRange( -> @Reach.blocks(
+.entityInteractionRange( -> @Reach.entities(
+.canInteractWithBlock( -> @Reach.canInteract(
+/\.getEffect\(\)\.value\(\)/ -> .getEffect()
+/recipe\.getResultItem\(registries\)/ -> recipe.getResultItem((net.minecraft.core.RegistryAccess) registries)
+# Items had NBT instead of components
+isSameItemSameComponents -> isSameItemSameTags
+/import net\.minecraft\.core\.component\.DataComponents;/ ->
+.getEnchantments( -> @OldItems.enchantments(
+getIntValue -> getValue
+/(\w+)\.has\(DataComponents\.CUSTOM_NAME\)/ -> $1.hasCustomHoverName()
+/(\w+)\.has\(DataComponents\.SUSPICIOUS_STEW_EFFECTS\)/ -> $1.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW)
+/(\w+)\.get\(DataComponents\.FOOD\)/ -> $1.getItem().getFoodProperties()
+/\b(f|food|food\([^;]*\))\.nutrition\(\)/ -> $1.getNutrition()
+.saturation( -> @OldItems.saturation(
+/\bf\.effects\(\)/ -> f.getEffects()
+/\.getTooltipLines\(Item\.TooltipContext\.of\(mc\.level\), / -> .getTooltipLines(
+# Attributes
+/\bs\.forEachModifier\(EquipmentSlot\.MAINHAND, / -> s.getAttributeModifiers(EquipmentSlot.MAINHAND).forEach(
+/\battribute\.is\((\w+\.\w+)\)/ -> attribute == $1
+AttributeModifier.Operation.ADD_VALUE -> AttributeModifier.Operation.ADDITION
+/\bm\.amount\(\)/ -> m.getAmount()
+/\bm\.operation\(\)/ -> m.getOperation()
+
+[MC < 1.20.3]
+/list\.getY\(\) \+ list\.getHeight\(\)/ -> a.mcmcp\$bottom()
+/\blist\.getY\(\)/ -> a.mcmcp\$top()
+/Recipe\.CODEC\.encodeStart\(.*\)\.result\(\)\.orElse\(null\)/ -> @RecipeData.of(recipe)
+
+[MC < 1.20.2]
+AbstractReportScreen -> ChatReportScreen
+/ChatReportScreen<\?>/ -> ChatReportScreen
+ClientCommonPacketListenerImpl -> ClientPacketListener
+net.minecraft.world.item.crafting.RecipeHolder -> @RecipeHolder
+/\bmc\.level\.getRecipeManager\(\)/ -> @OldRecipes.of(mc)
+/\bdata\.isRealm\(\)/ -> mc.isConnectedToRealms()
+# Gson 2.10 has no JsonObject.isEmpty()
+/!(\w+)\.isEmpty\(\)\) o\.add\("(properties|gained)"/ -> $1.size() > 0) o.add("$2"
+/CollectTask\.gained\(before, mc\)\.isEmpty\(\)/ -> CollectTask.gained(before, mc).size() == 0

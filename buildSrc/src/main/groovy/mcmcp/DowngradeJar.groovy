@@ -29,6 +29,9 @@ import java.util.zip.ZipOutputStream
 abstract class DowngradeJar extends DefaultTask {
     static final String THEIRS = 'xyz/wagyourtail/jvmdg/', OURS = 'io/github/hazelcaffe/mcmcp/jdk/'
 
+    /** Calls that JvmDowngrader doesn't know. */
+    static final Map<String, String> EXTRA = ['java/util/concurrent/Executors.newThreadPerTaskExecutor': 'J_U_C_Executors']
+
     @InputFile @PathSensitive(PathSensitivity.NONE) abstract RegularFileProperty getInput()
     @Input abstract Property<Integer> getJavaVersion()
     @Classpath abstract ConfigurableFileCollection getDowngrader()
@@ -54,6 +57,7 @@ abstract class DowngradeJar extends DefaultTask {
         }
         def missing = new TreeSet<String>(), queue = new ArrayDeque<String>(), added = new TreeSet<String>()
         def need = { String name -> if (ours.containsKey(name) && added.add(name)) queue << name }
+        def library = new OldLibrary(javaVersion.get())
         def out = output.get().asFile
         out.parentFile.mkdirs()
         out.withOutputStream { stream ->
@@ -68,7 +72,7 @@ abstract class DowngradeJar extends DefaultTask {
             new JarFile(plain).withCloseable { jar ->
                 jar.entries().toList().findAll { !it.directory }.each { e ->
                     def data = jar.getInputStream(e).bytes
-                    write(e.name, e.name.endsWith('.class') ? redirect(data, ours, need, missing) : data)
+                    write(e.name, e.name.endsWith('.class') ? redirect(data, ours, need, missing, library) : data)
                 }
             }
             while (queue) {
@@ -79,14 +83,14 @@ abstract class DowngradeJar extends DefaultTask {
                 write(name + '.class', ours[name])
             }
             zip.finish()
+            library.close()
         }
         if (missing) throw new GradleException("Java ${javaVersion.get()} doesn't have these, so they need a replacement in common/src/jdk/java (see docs/PORTING.md):\n  " + missing.join('\n  '))
     }
 
-    private static byte[] redirect(byte[] data, Map<String, byte[]> ours, Closure need, Set<String> missing) {
-        if (!new String(data, 'ISO-8859-1').contains(THEIRS)) return data
+    static byte[] redirect(byte[] data, Map<String, byte[]> ours, Closure need, Set<String> missing, OldLibrary library) {
         def writer = new ClassWriter(0)
-        new ClassReader(data).accept(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
+        new ClassReader(data).accept(extraCalls(new ClassRemapper(writer, new Remapper(Opcodes.ASM9) {
             @Override String map(String type) {
                 if (!type.startsWith(THEIRS)) return type
                 def name = OURS + type.substring(type.lastIndexOf('/') + 1)
@@ -102,11 +106,31 @@ abstract class DowngradeJar extends DefaultTask {
                 }
                 return name
             }
-        }), 0)
+        }), need, missing, library), 0)
         return writer.toByteArray()
     }
 
-    private static boolean hasMethod(byte[] type, String name, String descriptor) {
+    /** Sends the EXTRA calls to our classes, and checks that every other method of Java's library is there. */
+    static ClassVisitor extraCalls(ClassVisitor next, Closure need, Set<String> missing, OldLibrary library) {
+        new ClassVisitor(Opcodes.ASM9, next) {
+            @Override MethodVisitor visitMethod(int access, String n, String d, String signature, String[] exceptions) {
+                new MethodVisitor(Opcodes.ASM9, super.visitMethod(access, n, d, signature, exceptions)) {
+                    @Override void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+                        def extra = EXTRA["$owner.$name".toString()]
+                        if (extra && opcode == Opcodes.INVOKESTATIC) {
+                            need(OURS + extra)
+                            super.visitMethodInsn(opcode, OURS + extra, name, descriptor, false)
+                            return
+                        }
+                        if (owner.startsWith('java/') && !library.has(owner, name, descriptor)) missing << "$owner.$name$descriptor".toString()
+                        super.visitMethodInsn(opcode, owner, name, descriptor, isInterface)
+                    }
+                }
+            }
+        }
+    }
+
+    static boolean hasMethod(byte[] type, String name, String descriptor) {
         boolean found = false
         new ClassReader(type).accept(new ClassVisitor(Opcodes.ASM9) {
             @Override MethodVisitor visitMethod(int access, String n, String d, String signature, String[] exceptions) {

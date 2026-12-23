@@ -21,7 +21,11 @@ final class ForgeClient {
             e.register(mod.resumeKey());
         });
         IEventBus game = MinecraftForge.EVENT_BUS;
+        //#if MC >= 1.20.5
         game.addListener((TickEvent.ClientTickEvent.Pre e) -> mod.onClientTick());
+        //#else
+        //$$ game.addListener((TickEvent.ClientTickEvent e) -> { if (e.phase == TickEvent.Phase.START) mod.onClientTick(); });
+        //#endif
         game.addListener((GameShuttingDownEvent e) -> mod.onClientStopping());
         game.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> mod.onWorldChange());
         game.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> mod.onWorldChange());

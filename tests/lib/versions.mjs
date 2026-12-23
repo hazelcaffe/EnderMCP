@@ -25,6 +25,23 @@ export function mcAtLeast(version) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
   return true;
 }
+
+/** A text in item and block data. Written as JSON in a string until 1.21.4. */
+export const text = s => mcAtLeast('1.21.5') ? JSON.stringify(s) : `'${JSON.stringify(s)}'`;
+/** A stack as it is saved in an entity, for /summon item. */
+export const stack = (id, count) => mcAtLeast('1.20.5') ? `{id:"minecraft:${id}",count:${count}}` : `{id:"minecraft:${id}",Count:${count}b}`;
+/** An item for /give, with components or, before 1.20.5, NBT. */
+export function item(id, { name, enchantments, book } = {}) {
+  const levels = q => Object.entries(enchantments).map(([k, v]) => q(k, v)).join(',');
+  const parts = mcAtLeast('1.20.5')
+    ? [name && `custom_name=${text(name)}`, enchantments && `enchantments={${levels((k, v) => `"${k}":${v}`)}}`,
+      book && `written_book_content={title:"T",author:"A",pages:[${book}]}`]
+    : [name && `display:{Name:${text(name)}}`, enchantments && `Enchantments:[${levels((k, v) => `{id:"${k}",lvl:${v}s}`)}]`,
+      book && `title:"T",author:"A",pages:[${book}]`];
+  const all = parts.filter(Boolean).join(',');
+  return id + (mcAtLeast('1.20.5') ? `[${all}]` : `{${all}}`);
+}
+
 let jars = path.join(ROOT, 'build', 'release', BUILD);
 /** Copies the jars, so a build during a test run can't change what is tested. */
 export function freezeJars() {

@@ -217,6 +217,9 @@ final class LookupTools {
             for (RecipeHolder<?> h : hits.subList(offset, end)) list.add(Recipes.describe(mc, h, carried, tags));
             JsonObject o = Json.obj("recipes", list, "total", hits.size());
             if (end < hits.size()) Json.put(o, "next_offset", end);
+            //#if MC >= 1.21.2
+            //$$ if (mc.getSingleplayerServer() == null) Json.put(o, "source", "Minecraft and the installed mods. Servers don't send recipes any more, so changes made by this server are unknown.");
+            //#endif
             if (hits.isEmpty()) Json.put(o, "note", "No recipe found. It may come from mining, mobs, trading or a machine without recipes.");
             return o;
         }));

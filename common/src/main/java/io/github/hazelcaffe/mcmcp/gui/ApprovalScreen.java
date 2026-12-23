@@ -66,6 +66,9 @@ public final class ApprovalScreen extends Screen implements ProtectedScreen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        //#if MC < 1.20.2
+        //$$ renderBackground(g);
+        //#endif
         super.render(g, mouseX, mouseY, partialTick);
         int left = (width - boxWidth()) / 2 + 12;
         int y = boxTop + 12;
@@ -82,8 +85,13 @@ public final class ApprovalScreen extends Screen implements ProtectedScreen {
     }
 
     @Override
+    //#if MC >= 1.20.2
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
+    //#else
+    //$$ public void renderBackground(GuiGraphics g) {
+    //$$     super.renderBackground(g);
+    //#endif
         int left = (width - boxWidth()) / 2;
         g.fill(left - 1, boxTop - 1, left + boxWidth() + 1, boxTop + boxHeight + 1, 0xFFFFD166);
         g.fill(left, boxTop, left + boxWidth(), boxTop + boxHeight, 0xFF1B1F27);

@@ -118,7 +118,7 @@ public final class CraftTask extends StationTask {
             height = (all.size() + w - 1) / w;
         }
         List<Ingredient> cells = new ArrayList<>();
-        for (int i = 0; i < w * height; i++) cells.add(i < all.size() && !all.get(i).isEmpty() ? all.get(i) : null);
+        for (int i = 0; i < w * height; i++) cells.add(i < all.size() && all.get(i) != null && !all.get(i).isEmpty() ? all.get(i) : null);
         return new Layout(h, w, height, cells);
     }
 

@@ -1,2 +1,41 @@
-# Names that changed after 1.21.1. "Old -> New" replaces whole words (dots allowed) in the Java sources for versions that match
-# the section above it. Only for names that mean the same thing everywhere; use //#if for the rest. See docs/PORTING.md.
+# Names that changed after 1.21.1. A line [MC >= 1.21.2] starts a section. The rules in it, in this order:
+#   OldName -> NewName               whole words, dots allowed
+#   .method( -> @Class.method(       a.b().method(c) becomes our helper @Class.method(a.b(), c)
+#   /regular expression/ -> $1       the last way out, keep it narrow. A plain dollar sign on the right is \$
+# @Class is a class in the package io.github.hazelcaffe.mcmcp.version, see versions/src. docs/PORTING.md has more.
+
+[MC >= 1.21.2]
+# Registries and tags
+/(BuiltInRegistries\.\w+|\bregistry)\.get\((\w+)\)/ -> $1.getValue($2)
+/\.asLookup\(\)/ ->
+/\bregistry\.getTag\(/ -> registry.get(
+/\bregistry\.getTagNames\(\)\.map\(TagKey::location\)/ -> registry.getTags().map(t -> t.key().location())
+registryOrThrow -> lookupOrThrow
+# Height of the world
+getMinBuildHeight -> getMinY
+.getMaxBuildHeight( -> @Levels.maxBuildHeight(
+getMinSection -> getMinSectionY
+.getMaxSection( -> @Levels.maxSection(
+# Items and food
+.getDescription( -> @ItemInfo.name(
+/!f\.effects\(\)\.isEmpty\(\)/ -> @ItemInfo.hasSideEffects(s)
+AbstractFurnaceBlockEntity.isFuel -> @ItemInfo.isFuel
+/AbstractFurnaceBlockEntity\.getFuel\(\)\.getOrDefault\((\w+)\.getItem\(\), \d+\)/ -> @ItemInfo.burnTicks($1)
+# Recipes: the client no longer gets them from the server
+/\bmc\.level\.getRecipeManager\(\)/ -> @ClientRecipes.of(mc)
+.getResultItem( -> @ClientRecipes.result(
+.getIngredients( -> @ClientRecipes.ingredients(
+.getItems( -> @ClientRecipes.items(
+.getToastSymbol( -> @ClientRecipes.station(
+.canCraftInDimensions( -> @ClientRecipes.fits(
+getCookingTime -> cookingTime
+/\bpair\.getSecond\(\)/ -> pair
+/\bpair\.getFirst\(\)/ -> pair.key()
+net.minecraft.world.entity.player.StackedContents -> net.minecraft.world.entity.player.StackedItemContents
+StackedContents -> StackedItemContents
+/\b(h|holder|recipe)\.id\(\)(?!\.location)/ -> $1.id().location()
+# Drawing and input
+AbstractScrollWidget -> AbstractScrollArea
+getPixelsRGBA -> getPixelsABGR
+/(\w+)\.input\.shiftKeyDown = (\w+);/ -> @Steering.sneak($1, $2);
+/(\w+)\.input\.shiftKeyDown\b/ -> $1.input.keyPresses.shift()

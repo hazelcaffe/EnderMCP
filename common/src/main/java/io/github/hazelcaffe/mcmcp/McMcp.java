@@ -143,6 +143,9 @@ public final class McMcp {
         chat.clear();
         controls.clear();
         reloadLists();
+        //#if MC >= 1.21.2
+        //$$ io.github.hazelcaffe.mcmcp.version.ClientRecipes.prepare(net.minecraft.client.Minecraft.getInstance());
+        //#endif
     }
 
     // ---- server ----

@@ -31,9 +31,9 @@ public final class J_U_List {
         return Collections.unmodifiableList(copy);
     }
 
-    public static <E> E getFirst(List<E> list) { return list.get(first(list)); }
+    public static <E> E getFirst(List<E> list) { return list.get(notEmpty(list) - list.size()); }
     public static <E> E getLast(List<E> list) { return list.get(notEmpty(list) - 1); }
-    public static <E> E removeFirst(List<E> list) { return list.remove(first(list)); }
+    public static <E> E removeFirst(List<E> list) { return list.remove(notEmpty(list) - list.size()); }
     public static <E> E removeLast(List<E> list) { return list.remove(notEmpty(list) - 1); }
     public static <E> void addFirst(List<E> list, E e) { list.add(0, e); }
     public static <E> void addLast(List<E> list, E e) { list.add(e); }

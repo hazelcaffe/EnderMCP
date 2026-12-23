@@ -120,15 +120,17 @@ tasks.named('processResources', ProcessResources) {
         // The mixin list follows the sources that are left for this version.
         def mixins = files(tasks.named('preprocessJava'))
         inputs.files(mixins)
-        def target = layout.buildDirectory.file("resources/main/${mod_id}.mixins.json")
+        // Loom writes this line by itself. forge/build.gradle makes the file.
+        def refmap = project.name == 'forge' && mc('< 1.20.6') ? "${mod_id}.refmap.json".toString() : null
+        def listFile = "${mod_id}.mixins.json"
         doLast {
-            def file = target.get().asFile
-            if (!file.file) return
+            def file = new File(destinationDir, listFile) // ForgeGradle moves this folder
             def json = new groovy.json.JsonSlurper().parse(file)
             def names = []
             mixins.singleFile.eachFileRecurse { f -> if (f.name.endsWith('.java') && f.text =~ /(?m)^@Mixin\b/) names << f }
             def folder = new File(mixins.singleFile, json.package.replace('.', '/')).toPath()
             json.client = names.collect { folder.relativize(it.toPath()).toString().replace('\\', '.').replace('/', '.') - '.java' }.sort()
+            if (refmap) json.refmap = refmap
             file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
         }
     }

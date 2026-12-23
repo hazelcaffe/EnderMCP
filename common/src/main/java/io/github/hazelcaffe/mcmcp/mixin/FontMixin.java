@@ -21,8 +21,13 @@ abstract class FontMixin {
         if (TextCapture.isRecording()) TextCapture.add((Font) (Object) this, text, x, y, pose);
     }
 
+    //#if MC >= 1.21.2
+    //$$ @Inject(method = "drawInternal(Lnet/minecraft/util/FormattedCharSequence;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;IIZ)I", at = @At("HEAD"), require = 0)
+    //$$ private void mcmcp$sequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, Matrix4f pose, MultiBufferSource buffer, Font.DisplayMode mode, int background, int light, boolean inverse, CallbackInfoReturnable<Integer> cir) {
+    //#else
     @Inject(method = "drawInternal(Lnet/minecraft/util/FormattedCharSequence;FFIZLorg/joml/Matrix4f;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/gui/Font$DisplayMode;II)I", at = @At("HEAD"), require = 0)
     private void mcmcp$sequence(FormattedCharSequence text, float x, float y, int color, boolean shadow, Matrix4f pose, MultiBufferSource buffer, Font.DisplayMode mode, int background, int light, CallbackInfoReturnable<Integer> cir) {
+    //#endif
         if (!TextCapture.isRecording()) return;
         StringBuilder sb = new StringBuilder();
         text.accept((index, style, codePoint) -> {

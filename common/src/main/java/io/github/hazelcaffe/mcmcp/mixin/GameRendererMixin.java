@@ -3,7 +3,6 @@ package io.github.hazelcaffe.mcmcp.mixin;
 import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.game.TextCapture;
 import io.github.hazelcaffe.mcmcp.gui.Hud;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Final;
@@ -22,16 +21,20 @@ abstract class GameRendererMixin {
      * that replace its drawing method, such as Mekanism.
      */
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;", ordinal = 0))
-    private void mcmcp$startText(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
+    private void mcmcp$startText(CallbackInfo ci) {
         if (minecraft.screen != null) TextCapture.enterScreen();
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;handleDelayedNarration()V"))
-    private void mcmcp$endText(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) { TextCapture.leaveScreen(); }
+    private void mcmcp$endText(CallbackInfo ci) { TextCapture.leaveScreen(); }
 
     /** After screens and toasts, so the label is always visible, also in screenshots. */
+    //#if MC >= 1.21.2
+    //$$ @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;flush()V", ordinal = 1, shift = At.Shift.AFTER))
+    //#else
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;flush()V", shift = At.Shift.AFTER))
-    private void mcmcp$hud(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
+    //#endif
+    private void mcmcp$hud(CallbackInfo ci) {
         TextCapture.leaveScreen();
         if (!McMcp.isReady()) return;
         Hud.render(minecraft);

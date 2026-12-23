@@ -19,12 +19,30 @@ repositories {
     maven fg.minecraftLibsMaven
 }
 
+def forge = minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation forge
 }
 
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
 }
 
-ext.releaseJar = tasks.named('jar')
+if (mc('>= 1.20.6')) {
+    ext.releaseJar = tasks.named('jar')
+} else {
+    // Older Forge runs with other names (SRG), so the jar is renamed, and mixins need a table of their targets (refmap).
+    apply plugin: 'net.minecraftforge.renamer'
+    dependencies { annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor" }
+    renamer.mappings.from forge.toSrgFile
+    renamer.enableMixinRefmaps {
+        config "${mod_id}.mixins.json"
+        refMap = "${mod_id}.refmap.json"
+    }
+    tasks.named('jar', Jar) { archiveClassifier = 'unobfuscated' }
+    ext.releaseJar = renamer.classes(tasks.named('jar', Jar)) {
+        archiveClassifier = ''
+        mappings renamer.mixin.generatedMappings // all names, and those of the @Shadow members in our mixins
+        if (project.tasks.findByName('downgradeJar')) input = project.tasks.named('downgradeJar').flatMap { it.output }
+    }
+}

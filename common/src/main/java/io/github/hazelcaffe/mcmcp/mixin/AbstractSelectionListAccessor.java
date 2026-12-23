@@ -10,4 +10,8 @@ public interface AbstractSelectionListAccessor {
     @Invoker("getRowTop") int mcmcp$rowTop(int index);
 
     @Accessor("itemHeight") int mcmcp$rowHeight();
+    //#if MC < 1.20.3
+    //$$ @Accessor("y0") int mcmcp$top();
+    //$$ @Accessor("y1") int mcmcp$bottom();
+    //#endif
 }
