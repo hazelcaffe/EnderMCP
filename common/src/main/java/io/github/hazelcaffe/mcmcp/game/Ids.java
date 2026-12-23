@@ -44,7 +44,7 @@ public final class Ids {
     }
 
     /** Accepts {@code minecraft:stone}, {@code stone} and sloppy forms such as {@code Iron Ore}. */
-    static ResourceLocation parse(String text) throws ToolException {
+    public static ResourceLocation parse(String text) throws ToolException {
         ResourceLocation id = ResourceLocation.tryParse(text.trim().toLowerCase(Locale.ROOT).replace(' ', '_'));
         if (id == null) throw new ToolException("'" + text + "' is not a valid ID. IDs look like minecraft:iron_ore.");
         return id;

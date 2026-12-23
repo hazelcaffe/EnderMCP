@@ -95,14 +95,14 @@ async function openOnlyWorld(mcp, me) {
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), name = 'test-' + loader, maxMinutes = Math.max(5, ...suites.map(s => s.minutes ?? 0)) } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), options = Object.assign({}, ...suites.map(s => s.options?.(loader))), name = 'test-' + loader, maxMinutes = Math.max(5, ...suites.map(s => s.minutes ?? 0)) } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;
   // Whatever happens, a test game never outlives its run.
   const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
   try {
-    const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
+    const instance = await prepareInstance(loader, { name, mods, options, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
@@ -113,6 +113,8 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const mcp = await connect(token, { port });
     const me = player(game.pid);
     if (byHand) await openOnlyWorld(mcp, me);
+    // Some mods show a screen of their own first.
+    for (const suite of suites) await suite.opened?.(mcp);
     await waitForWorld(mcp);
     await me.aside();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });

@@ -47,6 +47,7 @@ import java.util.concurrent.TimeoutException;
 
 /** Tools that read and use whatever screen is open. */
 final class ScreenTools {
+    private static final java.util.Set<String> VANILLA_CATEGORIES = java.util.Set.of(KeyMapping.CATEGORY_MOVEMENT, KeyMapping.CATEGORY_MISC, KeyMapping.CATEGORY_MULTIPLAYER, KeyMapping.CATEGORY_GAMEPLAY, KeyMapping.CATEGORY_INVENTORY, KeyMapping.CATEGORY_INTERFACE, KeyMapping.CATEGORY_CREATIVE);
     /** How long to wait after an input, so the result shows its effect. */
     private static final long SETTLE_MS = 200;
     private static final String SAME_SCREEN = "The screen_id from read_screen. If given, nothing happens when another screen is open by now.";
@@ -400,7 +401,27 @@ final class ScreenTools {
         // Key bindings are handled a tick later, so this is only known now.
         String late = ctx.onClient(mc -> AiScope.takeBlockedLate());
         if (late != null) throw new ToolException("mc-mcp blocked " + late + ".");
+        String shared = ctx.onClient(mc -> mc.screen == null ? sharedWith(mc, args.str("key")) : null);
+        if (shared != null) Json.put(o, "note", "The player also uses this key for " + shared + ". If nothing happened, only that got it. Then ask the player to change one of the two in the controls menu.");
+        // Some mods, such as Curios, only listen to their keys while the player is looking at the game.
+        else if (ctx.onClient(mc -> mc.screen == null && !mc.isWindowActive() && isOfMod(mc, args.str("key"))))
+            Json.put(o, "note", "The game window is in the background, and a few mods ignore their keys then. If nothing happened, look for a button in the inventory screen, or ask the player to press the key.");
         return ToolResult.json(o);
+    }
+
+    /** Another binding on the same key. Without NeoForge or Forge, Minecraft gives a key to only one of them. */
+    private static String sharedWith(Minecraft mc, String name) {
+        for (KeyMapping k : mc.options.keyMappings) {
+            if (!k.getName().equalsIgnoreCase(name.trim())) continue;
+            for (KeyMapping other : mc.options.keyMappings) if (other != k && k.same(other)) return other.getName();
+        }
+        return null;
+    }
+
+    private static boolean isOfMod(Minecraft mc, String key) {
+        for (KeyMapping k : mc.options.keyMappings)
+            if (k.getName().equalsIgnoreCase(key.trim())) return !VANILLA_CATEGORIES.contains(k.getCategory());
+        return false;
     }
 
     // ---- pointer ----

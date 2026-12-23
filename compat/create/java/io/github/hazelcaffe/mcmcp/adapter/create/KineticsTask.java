@@ -72,6 +72,12 @@ final class KineticsTask extends Task {
             list.add(o);
         }
         result.add("networks", list);
+        JsonArray slow = new JsonArray();
+        for (List<KineticBlockEntity> n : networks.values())
+            for (KineticBlockEntity k : n)
+                if (slow.size() < MAX_LISTED && k.getSpeed() != 0 && !k.isSpeedRequirementFulfilled())
+                    slow.add(Json.obj("id", id(k), "position", k.getBlockPos(), "rpm", Math.abs(k.getSpeed()), "needs_rpm", CreateAdapter.neededRpm(k)));
+        if (!slow.isEmpty()) result.add("too_slow_to_work", slow);
         JsonArray still = new JsonArray();
         for (KineticBlockEntity k : loose) if (still.size() < MAX_LISTED) still.add(Json.obj("id", id(k), "position", k.getBlockPos(), "relay", k instanceof SimpleKineticBlockEntity || k.getBlockState().getBlock() instanceof EncasedCogwheelBlock ? true : null));
         if (!still.isEmpty()) {
