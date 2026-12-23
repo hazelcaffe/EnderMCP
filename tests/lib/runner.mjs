@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { QUICK_PLAY, close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
 import { createWorld } from './world.mjs';
+import { mcAtLeast } from './versions.mjs';
 import { connect, readToken, sleep, until, waitForWorld } from './mcp.mjs';
 import { player } from './window.mjs';
 
@@ -127,7 +128,8 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
-    const byHand = loader === 'forge' || !QUICK_PLAY;
+    // Since 1.21.6 its event buses need no start. The mine suite would notice missing drops.
+    const byHand = loader === 'forge' && !mcAtLeast('1.21.6') || !QUICK_PLAY;
     game = await launch(instance, byHand ? {} : { world });
     clearTimeout(watchdog);
     watchdog = setTimeout(tooLong, maxMinutes * 60000);

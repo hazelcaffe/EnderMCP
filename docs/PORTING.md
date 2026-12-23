@@ -61,17 +61,23 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 1.21 | `ResourceLocation.fromNamespaceAndPath`, `DeltaTracker`, `CraftingInput`, options screens in their own package |
 | 1.21.2 | The server no longer sends recipes: `ClientRecipes` asks the own server or reads Minecraft's data. `ClientInput`, registries' `getValue` |
 | 1.21.5 | Texts in commands are plain data, not JSON in a string. Screenshots arrive some frames later |
-| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional |
-| 1.21.9 | `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
-| 1.21.11 | `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
-| 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks |
+| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional. Commands from links go through `sendUnattendedCommand`. Forge has one event bus per event |
+| 1.21.9 | Rows of a list have their own height. `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
+| 1.21.11 | Game rules have new names. `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
+| 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks. A world keeps its generator, game rules, weather and clock in files of their own (`tests/lib/world.mjs`). Items have no components before a world loads |
 | 26.2 | Screens belong to `mc.gui`. `ShareToLanScreen` became `WorldOptionsScreen` |
-| 26.3 | SDL instead of GLFW: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
+| 26.3 | Links are opened by `Blaze3D`. SDL instead of GLFW, also for the window that the tests look for: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
+| 26.4 | Every slot of a container screen is a widget and gets the clicks. Tooltips have a title and several texts, a fluid only names its bucket |
 
-Up to 1.21.4 this was run in the game. The later rows come from Mojang's mappings and from porting 26.4.1, which isn't finished.
+1.20.1, 1.21.1, 1.21.4 and 26.4.1 were run in the game. Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
+- Since 26.3 (SDL) the window ignores mouse messages that are only posted to it, keys still work. So the tests can't click as the person there, which the
+  approval steps of `server` need.
+- Forge has Mixin 0.8.7, which knows no level above `JAVA_21`. `mixin_java` in `mcmcp.base.gradle` takes care of it, and newer class files work.
+- Names in mixins are strings, so a wrong one compiles and only fails when the game starts, or silently with `require = 0`. After porting, compare every
+  `@Inject`, `@Invoker` and `@Accessor` with `javap -p -s` of the game's jar, types too. The ones in `ClientPacketListenerMixin` and `UtilOsMixin` are safety guards.
 - Gradle needs Java 25 and fetches it by itself. Loom 1.18 and later can't run on less, and 1.17 can't read 26.4.1.
 - ForgeGradle needs several minutes for the first setup of each version.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
