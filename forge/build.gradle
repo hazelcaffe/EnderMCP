@@ -1,0 +1,28 @@
+plugins {
+    id 'mcmcp.loader'
+    id 'net.minecraftforge.gradle'
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    runs {
+        register('client') {
+            workingDir = layout.projectDirectory.dir('runs/client')
+            args '--mixin.config', "${mod_id}.mixins.json", '--username', 'McMcpDev'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+tasks.named('jar', Jar) {
+    manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
+}

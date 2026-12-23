@@ -1,0 +1,18 @@
+plugins {
+    id 'mcmcp.loader'
+    id 'net.neoforged.moddev'
+}
+
+neoForge {
+    version = neoforge_version
+    runs {
+        client {
+            client()
+            gameDirectory = file('runs/client')
+            programArguments.addAll '--username', 'McMcpDev'
+        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}

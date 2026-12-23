@@ -1,0 +1,24 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.17.21' apply false
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+    id 'net.minecraftforge.gradle' version '7.0.42' apply false
+}
+
+// One place to pick up every finished jar: build/release
+tasks.register('collectJars', Sync) {
+    description = 'Builds every loader and copies the finished jars to build/release.'
+    group = 'build'
+    from project(':fabric').tasks.named('remapJar')
+    from project(':neoforge').tasks.named('jar')
+    from project(':forge').tasks.named('jar')
+    into layout.buildDirectory.dir('release')
+}
+
+tasks.register('buildAll') {
+    description = 'Runs all unit tests, builds every loader and collects the jars.'
+    group = 'build'
+    dependsOn 'collectJars'
+    dependsOn subprojects.collect { it.path + ':build' }
+}
+
+evaluationDependsOnChildren()

@@ -1,0 +1,23 @@
+plugins {
+    id 'mcmcp.base'
+    id 'net.neoforged.moddev'
+}
+
+// Plain Minecraft with Mojang mappings and no loader. Loader classes can't be used by accident.
+neoForge {
+    neoFormVersion = neoform_version
+    // Lets unit tests use Minecraft's libraries, such as Gson.
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+dependencies {
+    compileOnly 'org.spongepowered:mixin:0.8.5'
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging { events 'failed', 'skipped'; exceptionFormat = 'full' }
+}

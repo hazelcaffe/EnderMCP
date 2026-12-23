@@ -1,0 +1,10 @@
+// A loader module compiles the common sources itself, so each jar is complete and
+// every loader checks the shared code against its own patched Minecraft.
+plugins { id 'mcmcp.base' }
+
+def commonMain = project(':common').file('src/main')
+
+sourceSets.main {
+    java.srcDir new File(commonMain, 'java')
+    resources.srcDir new File(commonMain, 'resources')
+}
