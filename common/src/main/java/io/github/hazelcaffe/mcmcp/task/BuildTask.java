@@ -3,6 +3,7 @@ package io.github.hazelcaffe.mcmcp.task;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.McMcp;
+import io.github.hazelcaffe.mcmcp.act.Collector;
 import io.github.hazelcaffe.mcmcp.act.Items;
 import io.github.hazelcaffe.mcmcp.act.Navigator;
 import io.github.hazelcaffe.mcmcp.act.Placement;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -40,6 +42,7 @@ import java.util.TreeMap;
 public final class BuildTask extends Task {
     public static final int MAX_BLOCKS = 20_000;
     private static final Direction[] HELPER_SIDES = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, Direction.UP};
+    private static final int MAX_SWEEP_TICKS = 20 * 60;
     private static final int MAX_TRIES = 3;
     private static final int MAX_LISTED = 8;
     /** After so many failures in a row it is not just an awkward corner any more. */
@@ -58,6 +61,10 @@ public final class BuildTask extends Task {
     private boolean tidying;
     private boolean finished;
     private Navigator climbing;
+    /** Where drops may lie. */
+    private AABB dropped;
+    private Collector collector;
+    private int sweeping;
     /** Tried again after coming down. */
     private final Set<BlockPos> again = new HashSet<>();
     /** Sides where a helping block has been tried. */
@@ -260,7 +267,11 @@ public final class BuildTask extends Task {
     private Task step(Minecraft mc, BlockPos pos, Wanted w) throws ToolException {
         BlockState now = mc.level.getBlockState(pos);
         if (w.needsMore(now)) return InteractTask.block(mod, mc, pos, null, w.item(), false);
-        if (!now.canBeReplaced()) return new BreakTask(mod, mc, pos, options);
+        // Drops are picked up in one go at the end, unless this one is needed again.
+        if (!now.canBeReplaced()) {
+            dropped = dropped == null ? new AABB(pos).inflate(6) : dropped.minmax(new AABB(pos).inflate(6));
+            return new BreakTask(mod, mc, pos, options, tries.containsKey(pos));
+        }
         return new PlaceTask(mod, mc, w.item(), pos, null, null, w.first().matcher(), options, 2);
     }
 
@@ -294,7 +305,7 @@ public final class BuildTask extends Task {
         at = pillars.stream().filter(p -> !plan.containsKey(p) && !mc.level.getBlockState(p).canBeReplaced()).max(Comparator.comparingInt(BlockPos::getY)).orElse(null);
         if (at == null) {
             pillars.clear();
-            tidying = false;
+            tidying = finished;
             return finished ? finish(mc) : null;
         }
         step = new BreakTask(mod, mc, at, new PathOptions(false, 0, 3));
@@ -305,6 +316,10 @@ public final class BuildTask extends Task {
     }
 
     private String finish(Minecraft mc) throws ToolException {
+        if (dropped != null && ++sweeping < MAX_SWEEP_TICKS) {
+            if (collector == null) collector = new Collector(mod, e -> dropped.contains(e.position()), PathOptions.WALK);
+            if (!collector.tick(mc)) return null;
+        }
         done = countDone(mc);
         if (done == plan.size()) return "finished. All " + done + " blocks are right";
         Map<String, Integer> missing = missing(mc);

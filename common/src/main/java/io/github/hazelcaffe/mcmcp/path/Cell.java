@@ -34,6 +34,8 @@ public record Cell(int flags, float bottom, float top, float digTicks) {
     public static final int UNKNOWN = 1 << 12;
     /** Stepping in would take the player to another dimension. */
     public static final int PORTAL = 1 << 13;
+    /** Can be walked through, but no block can be placed there: torches, rails, buttons. */
+    public static final int FILLED = 1 << 14;
 
     public static final float NEVER = Float.POSITIVE_INFINITY;
     public static final Cell AIR = new Cell(0, 0, 0, 0);

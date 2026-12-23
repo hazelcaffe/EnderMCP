@@ -1,7 +1,9 @@
 package io.github.hazelcaffe.mcmcp.adapter.cobblemon;
 
+import com.cobblemon.mod.common.Cobblemon;
 import com.cobblemon.mod.common.CobblemonNetwork;
 import com.cobblemon.mod.common.battles.BattleFormat;
+import com.cobblemon.mod.common.battles.FleeAttemptActionResponse;
 import com.cobblemon.mod.common.battles.ShowdownActionResponse;
 import com.cobblemon.mod.common.client.CobblemonClient;
 import com.cobblemon.mod.common.client.battle.ClientBattle;
@@ -14,6 +16,8 @@ import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.act.Aim;
 import io.github.hazelcaffe.mcmcp.act.Approach;
+import io.github.hazelcaffe.mcmcp.act.Navigator;
+import io.github.hazelcaffe.mcmcp.path.Goal;
 import io.github.hazelcaffe.mcmcp.path.PathOptions;
 import io.github.hazelcaffe.mcmcp.task.Task;
 import io.github.hazelcaffe.mcmcp.tool.Json;
@@ -38,9 +42,13 @@ final class BattleTask extends Task {
     private Approach approach;
     private int waited = -1;
     private boolean sawBattle;
+    /** The wild Pokémon to run from. */
+    private final PokemonEntity foe;
+    private Navigator away;
 
-    private BattleTask(McMcp mod, String label, PokemonEntity wild, int slot, SingleActionRequest request, ShowdownActionResponse response) {
+    private BattleTask(McMcp mod, String label, PokemonEntity wild, int slot, SingleActionRequest request, ShowdownActionResponse response, PokemonEntity foe) {
         super(mod);
+        this.foe = foe;
         this.label = label;
         this.wild = wild;
         this.slot = slot;
@@ -49,9 +57,12 @@ final class BattleTask extends Task {
         this.logBefore = request == null ? 0 : State.log().size();
     }
 
-    static BattleTask start(McMcp mod, PokemonEntity wild, int slot) { return new BattleTask(mod, "starting a battle", wild, slot, null, null); }
+    static BattleTask start(McMcp mod, PokemonEntity wild, int slot) { return new BattleTask(mod, "starting a battle", wild, slot, null, null, null); }
 
-    static BattleTask turn(McMcp mod, String what, SingleActionRequest request, ShowdownActionResponse response) { return new BattleTask(mod, what, null, -1, request, response); }
+    static BattleTask turn(McMcp mod, String what, SingleActionRequest request, ShowdownActionResponse response) { return new BattleTask(mod, what, null, -1, request, response, null); }
+
+    /** The battle with a wild Pokémon ends once the player has walked away far enough. */
+    static BattleTask run(McMcp mod, PokemonEntity foe, SingleActionRequest request) { return new BattleTask(mod, "running from a battle", null, -1, request, new FleeAttemptActionResponse(), foe); }
 
     @Override public String label() { return label; }
 
@@ -66,6 +77,7 @@ final class BattleTask extends Task {
         if (waited < 0) return begin(mc, battle);
         mod.controls().take();
         waited++;
+        if (foe != null && battle != null) return walkAway(mc, battle);
         if (battle != null) {
             sawBattle = true;
             if (waited > 5 && battle.getMustChoose()) return request == null ? "the battle has begun" : "the turn is over. Choose again";
@@ -101,6 +113,25 @@ final class BattleTask extends Task {
         // The same message that the key for sending out a Pokémon sends when the player looks at a wild one.
         CobblemonNetwork.sendToServer(new BattleChallengePacket(wild.getId(), own.getUuid(), BattleFormat.Companion.getGEN_9_SINGLES()));
         waited = 0;
+        return null;
+    }
+
+    private String walkAway(Minecraft mc, ClientBattle battle) throws ToolException {
+        battle.setMinimised(true);
+        if (mc.screen instanceof BattleGUI) mc.setScreen(null);
+        if (waited > TURN_TICKS) throw new ToolException("could not get away far enough. Walk away with goto, or fight on");
+        if (away != null && !away.tick(mc)) return null;
+        double distance = Cobblemon.INSTANCE.getConfig().getDefaultFleeDistance() + 4;
+        if (away != null && foe.distanceTo(mc.player) >= distance) return null;
+        // It may follow, so look again from here.
+        Vec3 from = foe.position();
+        away = new Navigator(mod, new Goal() {
+            private double left(int x, int y, int z) { return distance - from.distanceTo(new Vec3(x + 0.5, y, z + 0.5)); }
+
+            @Override public boolean isReached(int x, int y, int z) { return left(x, y, z) <= 0; }
+
+            @Override public double estimate(int x, int y, int z) { return Math.max(0, left(x, y, z)) * 3.6; }
+        }, PathOptions.WALK);
         return null;
     }
 

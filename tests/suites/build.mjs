@@ -16,13 +16,15 @@ export default async function build(t) {
   const block = async (x, y, z) => { const b = await t.call('get_block', { x, y, z }); return { id: b.block, ...b.properties }; };
 
   await t.step('place_block turns blocks the way they are wanted', async () => {
-    const { x, z } = await t.arena(1400, 0, { give: ['furnace 2', 'oak_stairs 3', 'oak_log 2', 'oak_slab', 'observer 2', 'oak_trapdoor', 'stone', 'lever'] });
+    const { x, z } = await t.arena(1400, 0, { give: ['furnace 2', 'oak_stairs 3', 'oak_log 2', 'oak_slab', 'observer 3', 'oak_trapdoor', 'stone', 'lever'] });
     let dx = -4;
-    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['observer', 'facing=up'], ['observer', 'facing=west']]) {
+    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['observer', 'facing=down'], ['observer', 'facing=west']]) {
       const r = await done('place_block', { item, x: x + dx, y, z: z + 4, properties });
       for (const p of properties.split(',')) assert.equal(r.properties[p.split('=')[0]], p.split('=')[1], JSON.stringify(r));
       dx += 1;
     }
+    // Facing up takes a look up, which is only possible against something above.
+    assert.match((await failure('place_block', { item: 'observer', x: x + 6, y, z: z + 6, properties: 'facing=up' })).reason, /\bup\b/);
     // A log only lies down against something at its end.
     assert.match((await failure('place_block', { item: 'oak_log', x: x - 6, y, z: z + 6, properties: 'axis=z' })).reason, /north or south/);
     await t.cmd(`setblock ${x - 6} ${y} ${z + 7} stone`);

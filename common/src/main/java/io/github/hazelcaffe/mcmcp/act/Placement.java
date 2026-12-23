@@ -85,7 +85,9 @@ public record Placement(BlockPos neighbour, Direction face, Vec3 point, boolean 
         boolean sneaking = p.input.shiftKeyDown;
         try {
             p.setBoundingBox(box.move(0, 1000, 0));
-            for (int sneak = 0; sneak < 2; sneak++) for (int y = 0; y < 360; y += 90) for (int x = -60; x <= 60; x += 60) for (double up = 0.25; up < 1; up += 0.5) {
+            for (int sneak = 0; sneak < 2; sneak++) for (int y = 0; y < 360; y += 30) for (int x = -60; x <= 60; x += 30) for (double up = 0.25; up < 1; up += 0.5) {
+                // Nobody can look away from the side they click.
+                if (Vec3.directionFromRotation(x, y).dot(Vec3.atLowerCornerOf(side.getNormal())) < 0.05) continue;
                 p.input.shiftKeyDown = sneak == 1;
                 p.setYRot(y);
                 p.setXRot(x);

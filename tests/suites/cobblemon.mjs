@@ -65,16 +65,15 @@ export default async function cobblemon(t) {
       else b = await done('cobblemon_battle_turn', { action: 'move', move: b.battle.yours[0].species.endsWith('blastoise') ? 'water gun' : b.battle.moves[0].move });
     }
     assert(!b.battle && b.log.some(l => /fainted/.test(l)), JSON.stringify(b));
-    assert.equal((await t.call('get_state', {})).open_screen ?? null, null);
+    assert.equal((await t.call('get_status')).open_screen ?? null, null);
   });
   await t.step('cobblemon: runs from a battle', async () => {
     const { x, z } = await t.arena(2000, 0, { size: 14 });
     await t.cmd('healpokemon');
     const foe = await wild(x + 4, z + 5, 'rattata level=3');
     await done('cobblemon_start_battle', { entity_id: foe.entity_id, slot: 2 });
-    let b;
-    for (let i = 0; i < 6; i++) if (!(b = await done('cobblemon_battle_turn', { action: 'run' })).battle) break;
-    assert(!b.battle, JSON.stringify(b));
+    const b = await done('cobblemon_battle_turn', { action: 'run' });
+    assert(!b.battle && !(await status()).battle, JSON.stringify(b));
   });
   await t.step('cobblemon: catches Pokémon by throwing balls, in and out of battle', async () => {
     const { x, z } = await t.arena(2000, 0, { size: 14 });

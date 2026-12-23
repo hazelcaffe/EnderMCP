@@ -78,7 +78,7 @@ public final class PlaceTask extends Task {
             if (Placement.canClick(mc, pos.relative(d))) return;
             helpful.add(d.getName());
         }
-        if (!helpful.isEmpty()) throw new ToolException("Nothing next to " + pos.toShortString() + " lets it come out with " + wanted.label() + ". For that it is placed against a block to the " + String.join(" or ", helpful) + ", so put one there first. It can go away afterwards.");
+        if (!helpful.isEmpty()) throw new ToolException("Nothing next to " + pos.toShortString() + " lets it come out with " + wanted.label() + ". That takes a click on a block on one of these sides of it, so put one there first: " + String.join(" or ", helpful) + ". It can go away afterwards.");
     }
 
     private boolean isInTheWay(LocalPlayer p) {

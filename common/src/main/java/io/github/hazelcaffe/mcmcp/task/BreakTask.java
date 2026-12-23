@@ -26,14 +26,19 @@ public final class BreakTask extends Task {
     private final BlockPos pos;
     private final BlockState before;
     private final PathOptions options;
+    private final boolean collect;
     private final Map<Item, Integer> carried;
     private Approach approach;
     private Breaker breaker;
     private Collector collector;
     private int gone;
 
-    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException {
+    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException { this(mod, mc, pos, options, true); }
+
+    /** @param collect whether to wait for the drops and pick them up */
+    BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options, boolean collect) throws ToolException {
         super(mod);
+        this.collect = collect;
         this.pos = pos;
         this.options = options;
         this.carried = Items.totals(mc.player.getInventory());
@@ -60,7 +65,9 @@ public final class BreakTask extends Task {
             breaker = null;
             return null;
         }
-        if (breaker.tick(mc)) collector = new Collector(mod, e -> e.blockPosition().closerThan(pos, 5), options);
+        if (!breaker.tick(mc)) return null;
+        if (!collect) return "broke " + Describe.id(before.getBlock());
+        collector = new Collector(mod, e -> e.blockPosition().closerThan(pos, 5), options);
         return null;
     }
 

@@ -164,6 +164,13 @@ class PathSearchTest {
         assertEquals(2, p.stream().filter(s -> s.kind() == Kind.PILLAR).count());
     }
 
+    @Test void walksThroughTorchesButDoesNotPillarThere() {
+        assertEquals(2, path(new GridWorld("###", "StG", "..."), PathOptions.WALK).size());
+        // The only free spot for climbing is next to the torch.
+        String[] map = {"#####", "StB##", "t.B##", "..BG#", ".....", "....."};
+        noPath(new GridWorld(map), new PathOptions(false, 5, 3));
+    }
+
     @Test void walksToTheEdgeOfWhatIsLoaded() {
         PathSearch.Result r = find(new GridWorld("########??", "S.......??", "........??"), PathOptions.WALK, Goal.near(new BlockPos(500, 1, 0), 1));
         assertFalse(r.complete());

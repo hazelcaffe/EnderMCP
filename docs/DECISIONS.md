@@ -192,6 +192,36 @@ address must be allowed as well.
 - **JEI** was chosen as the real adapter. It is on every loader, and it knows the recipes of machines from almost any mod,
   which helps more than an adapter for one machine mod.
 
+### Adapters for popular mods are in `compat/`
+
+- Each is a folder of sources that is compiled into a loader's jar only if the mod exists for that loader and Minecraft
+  version. `compat/adapters.json` names the mods, `tests/mods.lock.json` pins their versions, so the build and the tests
+  use the same ones.
+- The mods come from Modrinth's Maven and are compile-only. Nothing of them is in this repository or in our jars, whatever
+  their licence. `BuiltInAdapters` loads an adapter by name only when its mod is there.
+- An adapter does what a player could do: it clicks slots, value boxes and blocks through the normal paths. Where a mod's own
+  screen or key sends a packet, the adapter calls the mod's code for it, with the mod's own checks for distance and view.
+- Mods whose knowledge is in a guide or in ponder scenes get a `_guide` tool, because the AI's own knowledge of them is often
+  for another version.
+
+### One hint per mod, not one long manual
+
+Claude Code cuts server instructions and tool descriptions at 2 KB. So each adapter gives one sentence there, and the rest is
+in the results of its tools: what to do next, and what went wrong.
+
+## Building
+
+### Blocks are placed by predicting the click
+
+`place_block` with `properties` and `build` ask Minecraft's own placement code what a click from a spot would give, and search
+for a spot and a point where it gives what is wanted. That also works for blocks of mods. The click waits one tick after
+the last turn of the head, because the server uses the direction it heard of at the end of the tick.
+
+### Climbing blocks go away again
+
+`build` with `allow_pillar` may climb on dirt or cobblestone, and puts a helping block where there is nothing to place against.
+It remembers these blocks and takes them away at the end, or sooner when the player is stuck on top of them.
+
 ## Testing
 
 ### The finished jars in real games
