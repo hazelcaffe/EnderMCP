@@ -23,6 +23,9 @@ isSameItemSameComponents -> isSameItemSameTags
 /import net\.minecraft\.core\.component\.DataComponents;/ ->
 .getEnchantments( -> @OldItems.enchantments(
 getIntValue -> getValue
+# Recipes: codecs read through RegistryOps, and there is one list of all of them
+/(\w+)\.createSerializationContext\(JsonOps\.INSTANCE\)/ -> net.minecraft.resources.RegistryOps.create(JsonOps.INSTANCE, $1)
+/getRecipeManager\(\)\.getOrderedRecipes\(\)/ -> getRecipeManager().getRecipes()
 /(\w+)\.has\(DataComponents\.CUSTOM_NAME\)/ -> $1.hasCustomHoverName()
 /(\w+)\.has\(DataComponents\.SUSPICIOUS_STEW_EFFECTS\)/ -> $1.is(net.minecraft.world.item.Items.SUSPICIOUS_STEW)
 /(\w+)\.get\(DataComponents\.FOOD\)/ -> $1.getItem().getFoodProperties()

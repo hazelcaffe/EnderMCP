@@ -1,0 +1,38 @@
+# NeoForge up to 1.20.4 reads this name. Later ones read neoforge.mods.toml.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+issueTrackerURL = "${mod_url}/issues"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+displayURL = "${mod_url}"
+authors = "${mod_author}"
+description = "${mod_description}"
+
+[[mixins]]
+config = "${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+##if MC < 1.20.4
+mandatory = true
+##else
+#$$ type = "required"
+##endif
+versionRange = "[${neoforge_min},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+##if MC < 1.20.4
+mandatory = true
+##else
+#$$ type = "required"
+##endif
+versionRange = "${minecraft_range}"
+ordering = "NONE"
+side = "CLIENT"
