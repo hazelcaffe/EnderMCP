@@ -18,6 +18,12 @@ Needs JDK 21. Gradle fetches a Java 25 for ForgeGradle's own tools if there is n
 
 Say that something works on a loader only after running it there.
 
+## Release
+
+Raise `mod_version` in `gradle.properties`, write its section in `CHANGELOG.md`, merge into `main`, then start the `Release`
+workflow (`gh workflow run release.yml`) or push a tag such as `v0.2.0`. It builds the jars and makes a draft. Only the owner
+publishes it.
+
 ## Layout
 
 - `common/`: nearly everything, compiled against plain Minecraft. Each loader compiles the same sources again.
@@ -26,7 +32,7 @@ Say that something works on a loader only after running it there.
   - `task/` long actions and `PlayerControl`, which runs one at a time. `act/` walking, aiming, digging, clicking.
     `path/` the pathfinder, no Minecraft client classes
   - `game/` reading the game, screens, screenshots, input. `mixin/` all version-specific hooks. `gui/` HUD and prompt
-  - `api/` public API for other mods. `adapter/` runs adapters, and holds the JEI one
+  - `api/` public API for other mods. `adapter/` runs adapters, and holds the JEI one. Those for other mods are in `compat/`
 - `fabric/`, `neoforge/`, `forge/`: entry point, events, key bindings, `Platform`. Quilt uses the Fabric jar
 - `example/`: the mod from `docs/ADAPTERS.md`, plus a deliberately broken one for tests
 
