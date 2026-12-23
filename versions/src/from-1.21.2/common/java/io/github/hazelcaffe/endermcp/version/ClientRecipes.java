@@ -113,7 +113,11 @@ public final class ClientRecipes {
         return cells;
     }
 
+    //#if MC >= 1.21.4
     public static ItemStack[] items(Ingredient ingredient) { return ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new); }
+    //#else
+    //$$ public static ItemStack[] items(Ingredient ingredient) { return ingredient.items().stream().map(ItemStack::new).toArray(ItemStack[]::new); }
+    //#endif
 
     public static ItemStack result(Recipe<?> recipe, HolderLookup.Provider registries) { return show(recipe, d -> d.result()); }
 
