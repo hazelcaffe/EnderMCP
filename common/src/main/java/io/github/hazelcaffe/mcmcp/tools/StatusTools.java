@@ -48,7 +48,7 @@ final class StatusTools {
         BlockPos pos = p.blockPosition();
         var level = mc.level;
         Json.put(o, "world", mc.hasSingleplayerServer() ? "singleplayer" : "multiplayer");
-        if (mc.isPaused()) Json.put(o, "game_paused", "The pause menu is open, so nothing moves. Call close_screen to continue.");
+        if (mc.isPaused()) Json.put(o, "game_paused", "The open screen pauses the game, so nothing moves. Call close_screen to continue.");
         Json.put(o, "position", Json.obj("x", p.getX(), "y", p.getY(), "z", p.getZ(), "block", pos));
         Json.put(o, "facing", Json.obj("direction", p.getDirection().getName(), "yaw", net.minecraft.util.Mth.wrapDegrees(p.getYRot()), "pitch", p.getXRot()));
         Json.put(o, "dimension", level.dimension().location().toString());

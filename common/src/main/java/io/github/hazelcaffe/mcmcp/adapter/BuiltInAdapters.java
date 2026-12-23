@@ -18,7 +18,7 @@ public final class BuiltInAdapters {
      * exists for its loader and Minecraft version.
      */
     private static final Map<String, String> COMPAT = Map.of("ae2", "ae2.Ae2Adapter", "create", "create.CreateAdapter", "litematica", "litematica.LitematicaAdapter",
-            "cobblemon", "cobblemon.CobblemonAdapter");
+            "cobblemon", "cobblemon.CobblemonAdapter", "xaerominimap", "xaerominimap.XaeroAdapter");
 
     public static void add(Platform platform) {
         COMPAT.forEach((mod, name) -> {
