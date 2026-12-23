@@ -6,6 +6,7 @@ import io.github.hazelcaffe.mcmcp.game.ChatLog;
 import io.github.hazelcaffe.mcmcp.game.Screens;
 import io.github.hazelcaffe.mcmcp.mcp.Schema;
 import io.github.hazelcaffe.mcmcp.mcp.ToolResult;
+import io.github.hazelcaffe.mcmcp.safety.AiScope;
 import io.github.hazelcaffe.mcmcp.safety.CommandAllowlist;
 import io.github.hazelcaffe.mcmcp.tool.Args;
 import io.github.hazelcaffe.mcmcp.tool.Json;
@@ -52,11 +53,19 @@ final class CommandTools {
 
         String name = command.split(" ", 2)[0];
         boolean offered = ctx.onClient(mc -> mc.player.connection.getCommands().getRoot().getChild(name) != null);
-        long before = ctx.onClient(mc -> {
-            long id = ctx.mod().chat().lastId();
-            mc.player.connection.sendCommand(command);
-            return id;
-        });
+        Long before = null;
+        // Right after press_key every command is still held back, this one too. That is over a few ticks later.
+        for (long end = System.currentTimeMillis() + ToolContext.DEFAULT_TIMEOUT_MS; before == null; ) {
+            before = ctx.onClient(mc -> {
+                if (AiScope.isOpen()) return null;
+                long id = ctx.mod().chat().lastId();
+                mc.player.connection.sendCommand(command);
+                return id;
+            });
+            if (before != null) break;
+            if (System.currentTimeMillis() > end) throw new ToolException("A key press is still being handled, so the command was not run. Try again in a moment.");
+            pause("The command was not run.");
+        }
         JsonArray feedback = new JsonArray();
         for (ChatLog.Entry e : collectFeedback(ctx.mod().chat(), before)) feedback.add(Json.untrusted(e.text()));
         JsonObject out = Json.obj("sent", "/" + command, "feedback_untrusted", feedback);
@@ -99,13 +108,17 @@ final class CommandTools {
             boolean any = lastId > after;
             if (any ? now - lastChange >= QUIET_MS : now - start >= FIRST_FEEDBACK_MS) break;
             if (now - start >= MAX_FEEDBACK_MS) break;
-            try {
-                Thread.sleep(25);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new ToolException("The request was interrupted. The command was already sent.");
-            }
+            pause("The command was already sent.");
         }
         return chat.after(after, 30);
+    }
+
+    private static void pause(String ifInterrupted) throws ToolException {
+        try {
+            Thread.sleep(25);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ToolException("The request was interrupted. " + ifInterrupted);
+        }
     }
 }
