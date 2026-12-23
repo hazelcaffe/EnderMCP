@@ -1,0 +1,14 @@
+{
+  "name": "mc-mcp-tests",
+  "private": true,
+  "type": "module",
+  "description": "Drives mc-mcp in a real Minecraft client through the official MCP SDKs.",
+  "scripts": {
+    "scenarios": "node scenarios.mjs",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/sdk": "1.32.3"
+  }
+}
