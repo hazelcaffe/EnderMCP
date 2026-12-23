@@ -30,7 +30,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /** Walks along one path, with the same inputs a player has: looking, moving, jumping, sneaking and clicking. */
-final class Walker {
+public final class Walker {
     enum Status { WALKING, ARRIVED, BLOCKED }
 
     private static final int STUCK_TICKS = 45;
@@ -251,6 +251,7 @@ final class Walker {
         if (Aim.at(p, point) && Aim.isOn(mc, door, null) && clickWait == 0) {
             Aim.use(mc);
             clickWait = 4;
+            if (options.onPillar() != null) options.onPillar().accept(from.asLong());
             forgetDoor();
         }
         return true;
@@ -264,7 +265,7 @@ final class Walker {
     // ---- pillar ----
 
     /** A plain full block that is fine to leave behind. */
-    static boolean isFiller(ItemStack s) {
+    public static boolean isFiller(ItemStack s) {
         if (!(s.getItem() instanceof BlockItem item)) return false;
         Block b = item.getBlock();
         BlockState state = b.defaultBlockState();

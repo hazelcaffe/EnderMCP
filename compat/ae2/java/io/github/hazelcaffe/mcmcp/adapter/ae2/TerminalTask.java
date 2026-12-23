@@ -21,6 +21,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -63,6 +65,20 @@ abstract class TerminalTask extends StationTask {
         }
         return found;
     }
+
+    /** With a network tool or wrench in the hand, a click would use that instead of opening the terminal. */
+    @Override
+    protected boolean prepare(Minecraft mc) {
+        var inventory = mc.player.getInventory();
+        if (isHarmless(mc.player.getMainHandItem())) return true;
+        for (int i = 0; i < 9; i++) if (isHarmless(inventory.getItem(i))) {
+            inventory.selected = i;
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean isHarmless(ItemStack s) { return s.isEmpty() || s.getItem() instanceof BlockItem || Describe.id(s.getItem()).startsWith("minecraft:"); }
 
     /** AE2 has a key for this, which works from any slot. */
     @Override

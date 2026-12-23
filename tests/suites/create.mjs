@@ -32,9 +32,9 @@ export default async function create(t) {
     const { x, z } = await t.arena(1300, 0, { give: ['create:creative_motor', 'create:mechanical_press', 'create:depot', 'iron_ingot 3', 'create:goggles', 'create:wrench'] });
     await t.cmd(`fill ${x - 1} ${y} ${z + 4} ${x - 1} ${y + 2} ${z + 4} stone`, `fill ${x} ${y} ${z + 5} ${x} ${y + 1} ${z + 5} stone`);
     await done('place_block', { item: 'create:depot', x, y, z: z + 4 });
-    const press = await done('place_block', { item: 'create:mechanical_press', x, y: y + 2, z: z + 4 });
-    assert.match(press.properties.facing, /north|south/, JSON.stringify(press));
-    const motor = await done('place_block', { item: 'create:creative_motor', x, y: y + 2, z: z + 5 });
+    const press = await done('place_block', { item: 'create:mechanical_press', x, y: y + 2, z: z + 4, properties: 'facing=north' });
+    assert.equal(press.properties.facing, 'north', JSON.stringify(press));
+    const motor = await done('place_block', { item: 'create:creative_motor', x, y: y + 2, z: z + 5, properties: 'facing=north' });
     assert.equal(motor.properties.facing, 'north', JSON.stringify(motor));
     const before = await t.call('create_inspect', { x, y: y + 2, z: z + 5 });
     assert(before.boxes[0].dial && before.boxes[0].max === 256 && before.boxes[0].rows.length === 2, JSON.stringify(before));
@@ -55,25 +55,21 @@ export default async function create(t) {
     await t.shot('create-press');
   });
   await t.step('create: connects two shafts with a belt that carries items', async () => {
-    const { x, z } = await t.arena(1300, 0, { give: ['create:shaft 2', 'create:belt_connector', 'create:creative_motor', 'create:wrench', 'iron_ingot'] });
+    const { x, z } = await t.arena(1300, 0, { give: ['create:shaft 2', 'create:belt_connector', 'create:creative_motor', 'iron_ingot'] });
     for (const dx of [-2, 2]) {
-      let r = await done('place_block', { item: 'create:shaft', x: x + dx, y, z: z + 4 });
-      for (let i = 0; i < 3 && r.properties.axis !== 'z'; i++) {
-        await done('interact_block', { x: x + dx, y, z: z + 4, item: 'create:wrench', ...(i && { face: 'north' }) });
-        r = await t.call('get_block', { x: x + dx, y, z: z + 4 });
-      }
+      const r = await done('place_block', { item: 'create:shaft', x: x + dx, y, z: z + 4, properties: 'axis=z' });
       assert.equal(r.properties.axis, 'z', JSON.stringify(r));
     }
     await done('interact_block', { x: x - 2, y, z: z + 4, item: 'create:belt_connector' });
     await done('interact_block', { x: x + 2, y, z: z + 4, item: 'create:belt_connector' });
     for (let dx = -2; dx <= 2; dx++) assert.equal((await t.call('get_block', { x: x + dx, y, z: z + 4 })).block, 'create:belt', `${dx}`);
-    const motor = await done('place_block', { item: 'create:creative_motor', x: x + 2, y, z: z + 5 });
+    const motor = await done('place_block', { item: 'create:creative_motor', x: x + 2, y, z: z + 5, properties: 'facing=north' });
     assert.equal(motor.properties.facing, 'north', JSON.stringify(motor));
     await done('create_set_value', { x: x + 2, y, z: z + 5, value: '32' });
     const net = await done('create_kinetics', {});
     assert(net.networks.length === 1 && net.networks[0].rpm === 32 && net.networks[0].blocks['create:belt'] === 5 && net.networks[0].driven_by[0].id === 'create:creative_motor' && !net.networks[0].problem, JSON.stringify(net));
     await done('interact_block', { x, y, z: z + 4, item: 'iron_ingot' });
-    await until(async () => (await t.call('find_entities', { types: ['item'], radius: 16 })).entities.some(e => e.item.item === 'minecraft:iron_ingot'), { what: 'the ingot falls off the end of the belt' });
+    await until(async () => JSON.stringify(await t.call('get_entities', { category: 'item', radius: 16 })).includes('minecraft:iron_ingot'), { what: 'the ingot falls off the end of the belt' });
   });
   await t.step('create: sets a filter and its amount', async () => {
     const { x, z } = await t.arena(1300, 0, { give: ['chest', 'create:brass_funnel', 'iron_ingot'] });
@@ -99,7 +95,7 @@ export default async function create(t) {
     assert.match((await t.call('create_inspect', { x, y: y + 1, z: z + 5 })).problem, /overstressed/);
     const all = await done('create_kinetics', {});
     assert(all.not_turning.some(b => b.id === 'create:shaft'), JSON.stringify(all));
-    await done('mine_block', { x, y: y + 1, z: z + 5 });
+    await done('break_block', { x, y: y + 1, z: z + 5 });
     await until(async () => !/overstressed/.test(await problem()), { what: 'it turns again with fewer machines' });
     assert(Math.abs((await t.call('create_inspect', { x, y: y + 1, z: z + 4 })).rpm) > 0);
   });

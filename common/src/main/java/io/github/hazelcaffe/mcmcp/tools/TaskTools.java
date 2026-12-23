@@ -92,7 +92,7 @@ public final class TaskTools {
         }))));
     }
 
-    private static Schema digging(Schema s, boolean digs) {
+    static Schema digging(Schema s, boolean digs) {
         return s.prop("allow_dig", Schema.bool("May dig through natural blocks such as stone and dirt to get there. Never breaks things that look built, and never next to water or lava.").defaults(digs))
                 .prop("allow_pillar", Schema.bool("May climb by placing dirt or cobblestone from the inventory below the feet. The blocks stay there.").defaults(false));
     }

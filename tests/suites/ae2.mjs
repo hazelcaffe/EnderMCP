@@ -149,6 +149,7 @@ export default async function ae2(t) {
     await sleep(1500);
     const bad = await done('ae2_network', {});
     assert(bad.problems.some(p => p.id === 'ae2:drive' && /power/.test(p.problem)), JSON.stringify(bad));
+    assert.equal((await t.status()).open_screen, undefined, 'a screen is still open');
     assert.match((await fails('ae2_storage', {})).reason, /no connection/);
   });
 }

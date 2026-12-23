@@ -29,6 +29,7 @@ afterEvaluate {
         def mods = about.mods.collect { lock["${it}@${minecraft_version}-${project.name}".toString()] }
         if (mods.any { it == null }) return
         sourceSets.main.java.srcDir rootProject.file("compat/${name}/java")
+        about.libraries?.each { dependencies.add('compileOnly', it) }
         [about.mods, mods].transpose().each { slug, mod ->
             def notation = "maven.modrinth:${slug}:${mod.version}"
             dependencies.add(scope, notation) { transitive = false }

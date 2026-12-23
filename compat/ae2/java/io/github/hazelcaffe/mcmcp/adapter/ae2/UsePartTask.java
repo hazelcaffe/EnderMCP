@@ -2,6 +2,7 @@ package io.github.hazelcaffe.mcmcp.adapter.ae2;
 
 import appeng.api.parts.IPart;
 import appeng.api.parts.IPartHost;
+import appeng.items.materials.UpgradeCardItem;
 import appeng.parts.BusCollisionHelper;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.McMcp;
@@ -48,7 +49,8 @@ final class UsePartTask extends Task {
         this.pos = pos;
         this.side = side;
         this.item = item;
-        this.sneak = sneak;
+        // Cards only go in while sneaking.
+        this.sneak = sneak || item instanceof UpgradeCardItem;
         IPart part = part(mc);
         if (part == null) throw new ToolException("There is no part " + (side == null ? "in the center of " : "on the side " + side.getName() + " of ") + pos.toShortString() + ". ae2_inspect lists the parts of a block.");
         this.what = Describe.id(part.getPartItem().asItem()) + " at " + pos.toShortString();

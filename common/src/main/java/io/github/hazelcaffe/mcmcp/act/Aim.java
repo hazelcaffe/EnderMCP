@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Turns the player's head and clicks. A click always goes through Minecraft's own crosshair, so nothing can be used or
@@ -52,7 +53,10 @@ public final class Aim {
      *
      * @param face only this side of the block, or null for any
      */
-    public static Vec3 visiblePoint(LocalPlayer p, Vec3 eye, BlockPos pos, Direction face, double reach) {
+    public static Vec3 visiblePoint(LocalPlayer p, Vec3 eye, BlockPos pos, Direction face, double reach) { return visiblePoint(p, eye, pos, face, reach, null); }
+
+    /** @param wanted which points will do, or null for all */
+    public static Vec3 visiblePoint(LocalPlayer p, Vec3 eye, BlockPos pos, Direction face, double reach, Predicate<Vec3> wanted) {
         Level level = p.level();
         if (new AABB(pos).distanceToSqr(eye) > reach * reach) return null;
         var shape = level.getBlockState(pos).getShape(level, pos);
@@ -72,6 +76,7 @@ public final class Aim {
         points.sort(Comparator.comparingDouble(eye::distanceToSqr));
         for (Vec3 point : points) {
             if (point.distanceToSqr(eye) > reach * reach) break;
+            if (wanted != null && !wanted.test(point)) continue;
             Vec3 through = point.add(point.subtract(eye).normalize().scale(0.05));
             BlockHitResult hit = level.clip(new ClipContext(eye, through, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, p));
             if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(pos) && (face == null || hit.getDirection() == face)) return point;

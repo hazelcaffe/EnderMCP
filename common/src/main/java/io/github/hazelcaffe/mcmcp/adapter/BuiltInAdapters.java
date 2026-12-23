@@ -17,7 +17,8 @@ public final class BuiltInAdapters {
      * Adapters in compat/, by mod ID. They are compiled against the mod itself, so a jar only has the ones whose mod
      * exists for its loader and Minecraft version.
      */
-    private static final Map<String, String> COMPAT = Map.of("ae2", "ae2.Ae2Adapter", "create", "create.CreateAdapter");
+    private static final Map<String, String> COMPAT = Map.of("ae2", "ae2.Ae2Adapter", "create", "create.CreateAdapter", "litematica", "litematica.LitematicaAdapter",
+            "cobblemon", "cobblemon.CobblemonAdapter");
 
     public static void add(Platform platform) {
         COMPAT.forEach((mod, name) -> {
