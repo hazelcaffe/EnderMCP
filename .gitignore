@@ -45,3 +45,6 @@ tests/results/
 .settings/
 Thumbs.db
 .DS_Store
+
+# Extra checkouts for parallel work
+.worktrees/

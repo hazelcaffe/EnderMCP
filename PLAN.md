@@ -59,6 +59,40 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 - [x] README, `docs/ADAPTERS.md`
 - [x] Draft release `v0.1.0` with jars (publishing it is up to the owner)
 
+## 9. Popular mods (asked for on 2026-12-23, first on 1.21.1)
+
+The goal: the user tells Claude something like "use Baritone to dig a tunnel" or "make my AE2 network craft 64 processors",
+and Claude finds the right tool and does it. Work happens on the branch `mods-and-versions`.
+
+- [x] Adapter API: adapters can offer tasks and a short hint for the AI. Instructions and tool texts stay below 2 KB each,
+  because Claude Code cuts them there
+- [x] Baritone: run its commands (mine, build, farm, explore, follow, tunnel) as tasks. Fabric, NeoForge and Forge
+- [x] AE2: search the network, take, put, autocraft, crafting status, device state, guide pages
+- [x] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
+- [x] Create: Estrogen: its items, machines and recipes work
+- [x] Litematica: placements, materials, build them
+- [x] Axiom: works next to mc-mcp, and the AI can edit with it
+- [x] Xaero's Minimap and World Map: read and add waypoints, go to them
+- [x] VeinMiner: `mine` counts right when whole veins break
+- [x] Cobblemon: party, battles, catching
+- [x] Fair mining (asked for on 2026-12-23): `mine` with `fair` and the setting `fairMining` search by digging, without x-ray.
+  In a natural world it found 12 iron ore in 54 s from a cave, and 4 diamonds in about 4 minutes
+- [x] Release workflow: a tag builds the jars and drafts a release
+- [x] An AI that knows nothing of the mod repaired an AE2 network and set up autocrafting with the tools alone
+- [ ] The same with a Baritone job
+
+Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica only for Fabric.
+
+## 10. Other Minecraft versions
+
+- [ ] One source tree for all versions, a build and CI per version
+- [ ] 1.21 to 1.21.11
+- [ ] 26.1 to 26.4.1
+- [ ] 1.20 to 1.20.6
+- [ ] Older, as far back as possible: 1.19.x, 1.18.x, 1.17.1, 1.16.5, then see what older ones would take
+- [ ] Smoke test of every loader on every version that the README lists
+- [ ] The mods above on versions besides 1.21.1
+
 ## Blocked or waiting
 
 - Nothing at the moment.

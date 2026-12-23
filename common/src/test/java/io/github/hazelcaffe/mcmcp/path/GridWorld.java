@@ -27,6 +27,7 @@ final class GridWorld implements PathWorld {
             Map.entry('D', new Cell(Cell.SOLID | Cell.DOOR | Cell.DOOR_BY_HAND | Cell.DOOR_ALONG_X, 0, 1, Cell.NEVER)),
             Map.entry('d', new Cell(Cell.SOLID | Cell.DOOR | Cell.DOOR_BY_HAND | Cell.DOOR_ALONG_X | Cell.DOOR_OPEN, 0, 1, Cell.NEVER)),
             Map.entry('I', new Cell(Cell.SOLID | Cell.DOOR | Cell.DOOR_ALONG_X, 0, 1, Cell.NEVER)),
+            Map.entry('t', new Cell(Cell.FILLED, 0, 0, Cell.NEVER)),
             Map.entry('?', Cell.OUTSIDE));
 
     private static final Cell WALL = KEY.get('B');

@@ -5,7 +5,9 @@ import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.act.Aim;
 import io.github.hazelcaffe.mcmcp.act.Approach;
 import io.github.hazelcaffe.mcmcp.act.Items;
+import io.github.hazelcaffe.mcmcp.act.Placement;
 import io.github.hazelcaffe.mcmcp.game.Describe;
+import io.github.hazelcaffe.mcmcp.game.Ids.Matcher;
 import io.github.hazelcaffe.mcmcp.game.Screens;
 import io.github.hazelcaffe.mcmcp.path.PathOptions;
 import io.github.hazelcaffe.mcmcp.tool.Json;
@@ -21,66 +23,70 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Places one block by clicking a side of a neighbour, as a player does. */
 public final class PlaceTask extends Task {
     /** How long to watch the new block, as a server may take it back. */
     private static final int CONFIRM_TICKS = 6;
     private static final int MAX_CLICKS = 3;
+    private static final int MAX_TURNING = 100;
 
-    private record Spot(BlockPos neighbour, Direction face, Vec3 point) {}
-
+    private final Placement.Wish wish;
+    private final Matcher<BlockState> wanted;
     private final BlockItem item;
     private final BlockPos pos;
-    private final Direction against;
     private final BlockState before;
     private final PathOptions options;
+    private final int confirmTicks;
     private Approach approach;
     private int sneaked;
+    private int turning;
     private int clicks;
     private int waited = -1;
 
-    /** @param against the direction of the neighbour to click, seen from the new block, or null for any */
-    public PlaceTask(McMcp mod, Minecraft mc, Item item, BlockPos pos, Direction against, PathOptions options) throws ToolException {
+    /**
+     * @param against the direction of the neighbour to click, seen from the new block, or null for any
+     * @param sneak whether to sneak, or null to do it where the neighbour could be used instead
+     * @param wanted what the new block must be like, such as which way it faces, or null for anything
+     */
+    public PlaceTask(McMcp mod, Minecraft mc, Item item, BlockPos pos, Direction against, Boolean sneak, Matcher<BlockState> wanted, PathOptions options) throws ToolException {
+        this(mod, mc, item, pos, against, sneak, wanted, options, CONFIRM_TICKS);
+    }
+
+    PlaceTask(McMcp mod, Minecraft mc, Item item, BlockPos pos, Direction against, Boolean sneak, Matcher<BlockState> wanted, PathOptions options, int confirmTicks) throws ToolException {
         super(mod);
-        if (!(item instanceof BlockItem block)) throw new ToolException(Describe.id(item) + " is not a block. For buckets, seeds and tools use interact_block with this item.");
+        if (!(item instanceof BlockItem block)) throw new ToolException(Describe.id(item) + " is not a block. For buckets, seeds and tools use interact_block with this item. Parts of AE2 need ae2_place_part.");
         this.item = block;
         this.pos = pos;
-        this.against = against;
-        this.options = options;
+        this.wanted = wanted;
+        this.wish = new Placement.Wish(block, pos, against, sneak, wanted);
+        this.options = options.keeping(pos);
+        this.confirmTicks = confirmTicks;
         this.before = mc.level.getBlockState(pos);
-        if (!before.canBeReplaced()) throw new ToolException("There is already " + Describe.id(before.getBlock()) + " at " + pos.toShortString() + ". Mine it first, or choose another position.");
+        if (!before.canBeReplaced()) throw new ToolException("There is already " + Describe.id(before.getBlock()) + " at " + pos.toShortString() + ". Remove it first with break_block, or choose another position.");
         if (Items.find(mc.player.getInventory(), s -> s.is(item)) < 0) throw new ToolException("You don't carry " + Describe.id(item) + ".");
         boolean any = false;
-        for (Direction d : Direction.values()) if ((against == null || d == against) && canClick(mc, pos.relative(d))) any = true;
+        for (Direction d : Direction.values()) if ((against == null || d == against) && Placement.canClick(mc, pos.relative(d))) any = true;
         if (!any) throw new ToolException(against == null ? "Nothing next to " + pos.toShortString() + " to place it against. Place another block there first."
                 : "There is nothing to place it against on the side '" + against.getName() + "'.");
-    }
-
-    private static boolean canClick(Minecraft mc, BlockPos neighbour) {
-        BlockState s = mc.level.getBlockState(neighbour);
-        return !s.canBeReplaced() && !s.getShape(mc.level, neighbour).isEmpty();
-    }
-
-    private Spot spot(LocalPlayer p, Vec3 eye, double reach) {
-        Minecraft mc = Minecraft.getInstance();
-        // The floor first: that is what a player would do, and it gives the usual orientation.
+        if (wanted == null) return;
+        // A log only lies down against a wall, for example.
+        List<String> helpful = new ArrayList<>();
         for (Direction d : Direction.values()) {
-            if (against != null && d != against || !canClick(mc, pos.relative(d))) continue;
-            Vec3 point = Aim.visiblePoint(p, eye, pos.relative(d), d.getOpposite(), reach);
-            if (point != null) return new Spot(pos.relative(d), d.getOpposite(), point);
+            if (against != null && d != against || !Placement.wouldHelp(mc.player, wish, d)) continue;
+            if (Placement.canClick(mc, pos.relative(d))) return;
+            helpful.add(d.getName());
         }
-        return null;
+        if (!helpful.isEmpty()) throw new ToolException("Nothing next to " + pos.toShortString() + " lets it come out with " + wanted.label() + ". That takes a click on a block on one of these sides of it, so put one there first: " + String.join(" or ", helpful) + ". It can go away afterwards.");
     }
 
     private boolean isInTheWay(LocalPlayer p) {
         return p.getBoundingBox().intersects(new AABB(pos)) && !item.getBlock().defaultBlockState().getCollisionShape(p.level(), pos).isEmpty();
     }
 
-    private Vec3 sight(LocalPlayer p) {
-        if (isInTheWay(p)) return null;
-        Spot s = spot(p, p.getEyePosition(), p.blockInteractionRange() - 0.05);
-        return s == null ? null : s.point;
-    }
+    private Placement click(LocalPlayer p) { return isInTheWay(p) ? null : Placement.find(p, p.position(), wish, p.blockInteractionRange() - 0.05); }
 
     @Override public String label() { return "placing " + Describe.id(item) + " at " + pos.toShortString(); }
 
@@ -94,7 +100,8 @@ public final class PlaceTask extends Task {
         BlockState now = mc.level.getBlockState(pos);
         if (waited >= 0) {
             waited++;
-            if (now != before && waited >= CONFIRM_TICKS) return "placed " + Describe.id(now.getBlock());
+            if (now != before && waited >= confirmTicks)
+                return "placed " + Describe.id(now.getBlock()) + (wanted == null || wanted.test(now) ? "" : ", but it did not come out as " + wanted.label() + ". See its properties");
             if (now == before && waited > CONFIRM_TICKS * 2) {
                 if (clicks >= MAX_CLICKS)
                     throw new ToolException(Describe.id(item) + " can't be placed at " + pos.toShortString() + ". Someone may stand in the way, the block may need other ground, or the server protects this area");
@@ -103,9 +110,14 @@ public final class PlaceTask extends Task {
             return null;
         }
         if (approach == null) {
-            approach = Approach.spot(mod, "the place at " + pos.toShortString(), this::sight, Approach.seeing(p, pos, eye -> {
-                BlockPos feet = BlockPos.containing(eye.x, eye.y - p.getEyeHeight() + 0.01, eye.z);
-                return !feet.equals(pos) && !feet.above().equals(pos) && spot(p, eye, p.blockInteractionRange() - 0.5) != null;
+            String what = wanted == null ? "the place at " + pos.toShortString() : "a spot from which " + Describe.id(item) + " can be placed with " + wanted.label();
+            approach = Approach.spot(mod, what, q -> {
+                Placement click = click(q);
+                return click == null ? null : click.point();
+            }, Approach.seeing(p, pos, eye -> {
+                Vec3 feet = eye.subtract(0, Aim.eyeHeight(p, false), 0);
+                BlockPos at = BlockPos.containing(feet.x, feet.y + 0.01, feet.z);
+                return !at.equals(pos) && !at.above().equals(pos) && Placement.find(p, feet, wish, p.blockInteractionRange() - 0.5) != null;
             }), options);
         }
         if (approach.tick(mc) == null) {
@@ -117,24 +129,25 @@ public final class PlaceTask extends Task {
             if (slot < 0) throw new ToolException("no " + Describe.id(item) + " left");
             Items.hold(mc, slot);
         }
-        Spot s = spot(p, p.getEyePosition(), p.blockInteractionRange() - 0.05);
-        if (s == null) return null;
+        Placement click = click(p);
+        if (click == null) return null;
         // Sneaking keeps chests, doors and other blocks with a function from being used instead.
-        if (hasFunction(mc, s.neighbour)) {
+        if (click.sneak()) {
             mod.controls().sneak();
             if (sneaked++ < 3) return null;
         }
-        if (!Aim.at(p, s.point) || !Aim.isOn(mc, s.neighbour, s.face)) return null;
+        // The way a block faces depends on where the server thinks the player looks.
+        boolean steady = wanted == null || turning > 10 ? Aim.at(p, click.point()) : Aim.steadyAt(p, click.point(), 0.5f);
+        turning++;
+        if (!steady || !Aim.isOn(mc, click.neighbour(), click.face())) {
+            if (turning > MAX_TURNING) throw new ToolException("can't aim at the block next to " + pos.toShortString() + ". Something is in the way");
+            return null;
+        }
+        turning = 0;
         Aim.use(mc);
         clicks++;
         waited = 0;
         return null;
-    }
-
-    private static boolean hasFunction(Minecraft mc, BlockPos at) {
-        BlockState s = mc.level.getBlockState(at);
-        return s.hasBlockEntity() || s.getMenuProvider(mc.level, at) != null || !Describe.id(s.getBlock()).startsWith("minecraft:")
-                || s.getCollisionShape(mc.level, at).isEmpty() || !s.isCollisionShapeFullBlock(mc.level, at);
     }
 
     @Override

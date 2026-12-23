@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const WORK = path.join(ROOT, '.mc-test');
+// MCMCP_TEST_DIR lets several checkouts share the downloaded games.
+export const WORK = process.env.MCMCP_TEST_DIR ?? path.join(ROOT, '.mc-test');
 
 /** Versions come from gradle.properties, so tests can't drift from the build. */
 export const props = Object.fromEntries(readFileSync(path.join(ROOT, 'gradle.properties'), 'utf8')

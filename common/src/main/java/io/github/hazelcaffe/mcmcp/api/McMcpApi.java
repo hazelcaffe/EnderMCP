@@ -5,7 +5,7 @@ import io.github.hazelcaffe.mcmcp.adapter.Adapters;
 /** The entry point for other mods. Everything in this package is public API. Nothing outside of it is. */
 public final class McMcpApi {
     /** Goes up when something in this package changes in a way that could break an adapter. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     private McMcpApi() {}
 

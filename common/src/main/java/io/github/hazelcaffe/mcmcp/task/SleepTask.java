@@ -72,7 +72,7 @@ public final class SleepTask extends Task {
             BlockPos target = bed;
             var p = mc.player;
             approach = Approach.spot(mod, "the bed at " + bed.toShortString(), q -> isClose(q.position(), target) ? Aim.visiblePoint(q, target, null) : null,
-                    Approach.seeing(p, target, eye -> isClose(eye.subtract(0, p.getEyeHeight(), 0), target) && Aim.visiblePoint(p, eye, target, null, 4) != null), PathOptions.WALK);
+                    Approach.seeing(p, target, eye -> isClose(eye.subtract(0, Aim.eyeHeight(p, false), 0), target) && Aim.visiblePoint(p, eye, target, null, 4) != null), PathOptions.WALK);
         }
         Vec3 point = approach.tick(mc);
         if (point == null) return null;

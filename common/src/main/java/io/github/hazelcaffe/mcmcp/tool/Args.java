@@ -39,6 +39,12 @@ public record Args(JsonObject json) {
         return out;
     }
 
+    public List<Integer> integers(String key) {
+        List<Integer> out = new ArrayList<>();
+        if (has(key)) for (JsonElement e : json.getAsJsonArray(key)) out.add(e.getAsBigDecimal().intValue());
+        return out;
+    }
+
     /** Reads x, y and z. */
     public BlockPos pos() { return new BlockPos(integer("x"), integer("y"), integer("z")); }
 

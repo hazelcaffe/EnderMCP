@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { MC } from './versions.mjs';
+
 // Mods for the in-game tests, downloaded into .mc-test and never part of this repository.
 export const MODS = {
   'techreborn-fabric': { file: 'TechReborn-5.11.19.jar', url: 'https://cdn.modrinth.com/data/3eMENr4V/versions/CNwZZ4FD/TechReborn-5.11.19.jar', sha512: '7afde34c9769c7ccb053e8666833ead92cee615655fa187f5301eceac8b56f4d8602340afd2983c2f403ff6b1105f5bc639163b134e11eb64e25c331a224c7cd' },
@@ -11,6 +14,21 @@ export const MODS = {
   'config-fabric': { file: 'mezz_config-1.21.1-fabric-0.7.6.jar', url: 'https://cdn.modrinth.com/data/7tEfOcA7/versions/PX8ilsBA/mezz_config-1.21.1-fabric-0.7.6.jar', sha512: '282826b74c87e2e6d5d15ae56de8d38f10474f16d42c20e437ccbcc1690fd5394fc655e6fad7c9c813089661a40e3417290bae192e22cfea4d6c0de6326cf7cf' },
   'config-neoforge': { file: 'mezz_config-1.21.1-neoforge-0.7.6-standalone.jar', url: 'https://cdn.modrinth.com/data/7tEfOcA7/versions/SRjy4ICI/mezz_config-1.21.1-neoforge-0.7.6-standalone.jar', sha512: '66c19ab4325f1e1291ec9e1c8b3c8b66c6f8deac45084eba4d2b8a4b9d1e22e4365da68963e489cf66a6fc9a8c8858b2eb09ef0ab8c18bd9ccd5d507dbd10396' },
   'config-forge': { file: 'mezz_config-1.21.1-forge-0.7.6.jar', url: 'https://cdn.modrinth.com/data/7tEfOcA7/versions/tA95CO6H/mezz_config-1.21.1-forge-0.7.6.jar', sha512: 'f53dc0e80aa9280d69f776b08ec7936929a69e47c0ce58d0d7da9cecef2e21b1b4ca31f820fcb6089097b17ea41d184dfa6ea50b59f5051989616637159cb1f4' },
-  // LGPL-3.0, from its GitHub releases. Only downloaded for the test, never shipped.
-  'baritone-fabric': { file: 'baritone-api-fabric-1.11.3.jar', url: 'https://github.com/cabaletta/baritone/releases/download/v1.11.3/baritone-api-fabric-1.11.3.jar', sha512: '9ac64c2015ee55f286890fa1c297c5758f716fe92651f714833966b0d24718f734217803499e5a39100fafbc3ce73a6f7a5f739dc35d54cdd7ff67a5e58d8fdc' },
 };
+
+const LOCK = JSON.parse(readFileSync(new URL('../mods.lock.json', import.meta.url), 'utf8'));
+
+/** Mods from mods.lock.json by slug, with everything they require. Quilt takes Fabric's. */
+export function locked(loader, ...slugs) {
+  const on = `@${MC}-${loader === 'quilt' ? 'fabric' : loader}`, all = new Map();
+  const add = key => {
+    if (all.has(key)) return;
+    const m = LOCK[key];
+    if (!m) throw new Error(`${key} is not in mods.lock.json. Run resolve-mods.mjs`);
+    all.set(key, m);
+    m.deps.forEach(add);
+  };
+  slugs.forEach(x => add(x + on));
+  // The launcher adds Fabric API by itself.
+  return [...all].filter(([k]) => !k.startsWith('fabric-api@')).map(([, m]) => m);
+}

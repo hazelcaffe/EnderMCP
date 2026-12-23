@@ -2,7 +2,7 @@ package io.github.hazelcaffe.mcmcp;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.hazelcaffe.mcmcp.adapter.Adapters;
-import io.github.hazelcaffe.mcmcp.adapter.jei.JeiAdapter;
+import io.github.hazelcaffe.mcmcp.adapter.BuiltInAdapters;
 import io.github.hazelcaffe.mcmcp.config.Config;
 import io.github.hazelcaffe.mcmcp.game.ChatLog;
 import io.github.hazelcaffe.mcmcp.game.ClientThread;
@@ -148,12 +148,12 @@ public final class McMcp {
     // ---- server ----
 
     private void startServer() {
-        if (platform.isModLoaded("jei")) Adapters.addBuiltIn("jei", () -> new JeiAdapter());
+        BuiltInAdapters.add(platform);
         Adapters.load(tools);
         tools.freeze();
         if (token == null) return;
         try {
-            McpProtocol protocol = new McpProtocol("mc-mcp", version(), Instructions.TEXT, tools);
+            McpProtocol protocol = new McpProtocol("mc-mcp", version(), Instructions.with(Adapters.hints()), tools);
             server = new McpHttpServer(config.port, protocol, token::matches, new HashSet<>(config.allowedOrigins),
                     e -> LOG.error("Unexpected error in the MCP server", e));
             server.start();

@@ -4,9 +4,12 @@ import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.act.Items;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.Ids;
+import io.github.hazelcaffe.mcmcp.game.Wanted;
 import io.github.hazelcaffe.mcmcp.mcp.Schema;
 import io.github.hazelcaffe.mcmcp.mcp.ToolResult;
 import io.github.hazelcaffe.mcmcp.task.AttackTask;
+import io.github.hazelcaffe.mcmcp.task.BreakTask;
+import io.github.hazelcaffe.mcmcp.task.BuildTask;
 import io.github.hazelcaffe.mcmcp.task.CraftTask;
 import io.github.hazelcaffe.mcmcp.task.EatTask;
 import io.github.hazelcaffe.mcmcp.task.FollowTask;
@@ -34,9 +37,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 /** Tools that use, place, craft, fight and handle items. */
@@ -44,6 +52,28 @@ final class ActTools {
     private static final String[] SIDES = {"down", "up", "north", "south", "west", "east"};
 
     private ActTools() {}
+
+    private static Map<BlockPos, Wanted> plan(List<Args> parts) throws ToolException {
+        Map<BlockPos, Wanted> plan = new LinkedHashMap<>();
+        for (Args part : parts) {
+            Wanted wanted = Wanted.parse(part.str("block"));
+            List<Integer> from = part.integers("from"), to = part.has("to") ? part.integers("to") : from;
+            BoundingBox box = BoundingBox.fromCorners(new BlockPos(from.get(0), from.get(1), from.get(2)), new BlockPos(to.get(0), to.get(1), to.get(2)));
+            if ((long) box.getXSpan() * box.getYSpan() * box.getZSpan() > 10L * BuildTask.MAX_BLOCKS) throw new ToolException("A part is too big. Build at most " + BuildTask.MAX_BLOCKS + " blocks at a time.");
+            String shape = part.str("shape", "full");
+            BlockPos.betweenClosedStream(box).forEach(p -> {
+                boolean wall = p.getX() == box.minX() || p.getX() == box.maxX() || p.getZ() == box.minZ() || p.getZ() == box.maxZ();
+                if (shape.equals("full") || wall || shape.equals("shell") && (p.getY() == box.minY() || p.getY() == box.maxY())) plan.put(p.immutable(), wanted);
+            });
+            if (plan.size() > 10 * BuildTask.MAX_BLOCKS) throw new ToolException("This is too big. Build at most " + BuildTask.MAX_BLOCKS + " blocks at a time.");
+        }
+        return plan;
+    }
+
+    private static Ids.Matcher<BlockState> placed(Wanted w) throws ToolException {
+        if (w.needsClickOnceThere()) throw new ToolException("Things like delay, mode and open can't be chosen while placing. Leave them out, then click the block with interact_block until get_block shows the right value. The build tool does this by itself.");
+        return w.first().matcher();
+    }
 
     static void register(ToolRegistry tools) {
         tools.add(new Tool("follow", "Follow",
@@ -67,11 +97,36 @@ final class ActTools {
         tools.add(new Tool("place_block", "Place block",
                 "Place a block from the inventory at an empty position. Goes there if needed. The new block must touch an existing one." + TaskTools.TASK_NOTE,
                 SeeTools.position(Schema.object().require("item", Schema.string("Block item ID.").length(1, 200)))
-                        .prop("against", Schema.string("Which neighbour to click, seen from the new block. down puts a torch on the floor, north puts it on a wall to the north. Logs, slabs, stairs and ladders depend on it too.").oneOf(SIDES)),
+                        .prop("against", Schema.string("Which neighbour to click, seen from the new block. down puts a torch on the floor, north puts it on a wall to the north. Logs, slabs, stairs and ladders depend on it too.").oneOf(SIDES))
+                        .prop("properties", Schema.string("How the block must come out, such as facing=north,half=top. Finds the place to stand and the spot to click for it. get_block shows the properties of a kind of block.").length(1, 200))
+                        .prop("sneak", Schema.bool("Sneak while placing. Default: only next to blocks that a click would open.")),
                 Access.ACT, (args, ctx) -> TaskTools.run(ctx, mc -> {
             SeeTools.requireLoaded(mc.level, args.pos());
-            return new PlaceTask(ctx.mod(), mc, Ids.item(args.str("item")), args.pos(), side(args, "against"), TaskTools.options(args, false));
+            Item item = Ids.item(args.str("item"));
+            return new PlaceTask(ctx.mod(), mc, item, args.pos(), side(args, "against"), args.has("sneak") ? args.bool("sneak", false) : null,
+                    args.has("properties") ? placed(Wanted.parse(Block.byItem(item), args.str("properties"))) : null, TaskTools.options(args, false));
         })));
+
+        tools.add(new Tool("break_block", "Break block",
+                "Break the block at one position with the best tool, and pick up what it drops. To gather a number of blocks of a kind, use mine." + TaskTools.TASK_NOTE,
+                TaskTools.digging(SeeTools.position(Schema.object()), false),
+                Access.ACT, (args, ctx) -> TaskTools.run(ctx, mc -> {
+            SeeTools.requireLoaded(mc.level, args.pos());
+            return new BreakTask(ctx.mod(), mc, args.pos(), TaskTools.options(args, false));
+        })));
+
+        tools.add(new Tool("build", "Build",
+                "Build something out of many blocks, with the items in the inventory. Give it as boxes: walls, floors, single blocks. Later parts replace earlier ones where they overlap, and air leaves holes such as doorways. "
+                        + "Places every block the right way round, from the bottom up. Says what is missing before it starts. Set allow_pillar for anything higher than the player reaches; it takes the climbing blocks away again." + TaskTools.TASK_NOTE,
+                TaskTools.digging(Schema.object()
+                        .require("parts", Schema.array(Schema.object()
+                                .require("block", Schema.string("Block ID, with properties where they matter, such as oak_stairs[facing=north] or oak_door[facing=south]. air for a hole.").length(1, 200))
+                                .require("from", Schema.array(Schema.integer("").range(-30_000_000, 30_000_000), "One corner, or the only block: [x, y, z].").items(3, 3))
+                                .prop("to", Schema.array(Schema.integer("").range(-30_000_000, 30_000_000), "The opposite corner, included.").items(3, 3))
+                                .prop("shape", Schema.string("walls leaves out floor, ceiling and inside. shell leaves out only the inside.").oneOf("full", "walls", "shell").defaults("full")), "The boxes.").items(1, 200))
+                        .prop("replace", Schema.bool("Also break blocks that are in the way, and what is where air should be.").defaults(false))
+                        .prop("partial", Schema.bool("Start even if material is missing, and build as much as possible.").defaults(false)), false),
+                Access.ACT, (args, ctx) -> TaskTools.run(ctx, mc -> new BuildTask(ctx.mod(), mc, "a plan", plan(args.objects("parts")), args.bool("replace", false), args.bool("partial", false), TaskTools.options(args, false)))));
 
         tools.add(new Tool("use_item", "Use item",
                 "Right-click with an item in the hand, where the player looks: throw an ender pearl, cast or reel in a fishing rod, use a bucket on water, draw a bow. Give a position to look there first; this turns but doesn't walk. "

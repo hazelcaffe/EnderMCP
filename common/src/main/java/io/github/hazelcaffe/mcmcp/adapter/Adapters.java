@@ -1,13 +1,16 @@
 package io.github.hazelcaffe.mcmcp.adapter;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.api.AdapterException;
 import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.mcmcp.api.AdapterTask;
 import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
 import io.github.hazelcaffe.mcmcp.api.Param;
 import io.github.hazelcaffe.mcmcp.api.ScreenReader;
+import io.github.hazelcaffe.mcmcp.api.TaskHandler;
 import io.github.hazelcaffe.mcmcp.api.ToolBuilder;
 import io.github.hazelcaffe.mcmcp.api.ToolCall;
 import io.github.hazelcaffe.mcmcp.api.ToolHandler;
@@ -15,16 +18,20 @@ import io.github.hazelcaffe.mcmcp.game.ScreenView;
 import io.github.hazelcaffe.mcmcp.mcp.Schema;
 import io.github.hazelcaffe.mcmcp.mcp.ToolResult;
 import io.github.hazelcaffe.mcmcp.safety.AiScope;
+import io.github.hazelcaffe.mcmcp.task.Task;
 import io.github.hazelcaffe.mcmcp.tool.Args;
 import io.github.hazelcaffe.mcmcp.tool.Tool;
 import io.github.hazelcaffe.mcmcp.tool.ToolException;
 import io.github.hazelcaffe.mcmcp.tool.ToolRegistry;
+import io.github.hazelcaffe.mcmcp.tools.TaskTools;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Runs the code of other mods' adapters so that nothing they do wrong can break the game or the other tools. */
@@ -32,12 +39,15 @@ public final class Adapters {
     /** A slow handler freezes the game, so its author should hear about it. */
     private static final long SLOW_NANOS = 100_000_000;
     private static final int MAX_RESULT = 100_000;
+    private static final int MAX_HINT = 200;
 
     private record Reader(String modId, ScreenReader reader) {}
 
     private static final List<McMcpAdapter> WAITING = new ArrayList<>();
     private static final List<Reader> READERS = new ArrayList<>();
     private static final Set<String> COMPLAINED = new HashSet<>();
+    private static final Map<String, String> HINTS = new LinkedHashMap<>();
+    private static final Map<String, String> RESERVED_KEYS = new LinkedHashMap<>();
     private static boolean closed;
 
     private Adapters() {}
@@ -72,6 +82,8 @@ public final class Adapters {
                 for (Tool t : c.tools) if (tools.has(t.name())) throw new IllegalStateException("there is already a tool called " + t.name());
                 for (Tool t : c.tools) tools.add(t);
                 READERS.addAll(c.readers);
+                if (c.hint != null) HINTS.put(id, c.hint);
+                RESERVED_KEYS.putAll(c.keys);
                 McMcp.LOG.info("Adapter for {} added {} tools and {} screen readers", id, c.tools.size(), c.readers.size());
             } catch (Throwable t) {
                 if (isFatal(t)) throw t;
@@ -80,6 +92,12 @@ public final class Adapters {
         }
         WAITING.clear();
     }
+
+    /** What the adapters want the AI to know, by mod ID. */
+    public static synchronized Map<String, String> hints() { return new LinkedHashMap<>(HINTS); }
+
+    /** Keys that only the player may press, with the reason. */
+    public static synchronized Map<String, String> reservedKeys() { return new LinkedHashMap<>(RESERVED_KEYS); }
 
     /** Running out of memory isn't the adapter's fault alone and can't be handled here. */
     private static boolean isFatal(Throwable t) { return t instanceof VirtualMachineError && !(t instanceof StackOverflowError); }
@@ -115,6 +133,8 @@ public final class Adapters {
         private final List<Tool> tools = new ArrayList<>();
         private final List<Reader> readers = new ArrayList<>();
         private int open;
+        private final Map<String, String> keys = new LinkedHashMap<>();
+        private String hint;
 
         Collector(String modId) { this.modId = modId; }
 
@@ -124,6 +144,13 @@ public final class Adapters {
         }
 
         @Override public void screenReader(ScreenReader reader) { readers.add(new Reader(modId, java.util.Objects.requireNonNull(reader))); }
+
+        @Override public void reserveKey(String key, String reason) { keys.put(java.util.Objects.requireNonNull(key), java.util.Objects.requireNonNull(reason)); }
+
+        @Override public void hint(String hint) {
+            if (hint.isBlank() || hint.length() > MAX_HINT) throw new IllegalArgumentException("a hint needs 1 to " + MAX_HINT + " characters");
+            this.hint = hint.strip().replace('\n', ' ');
+        }
 
         void finish() { if (open > 0) throw new IllegalStateException(open + " tools have no handler"); }
     }
@@ -157,15 +184,105 @@ public final class Adapters {
         }
 
         @Override public void handler(ToolHandler handler) {
-            if (description == null || description.isBlank()) throw new IllegalStateException(name + " needs a description");
             java.util.Objects.requireNonNull(handler);
-            if (owner.tools.stream().anyMatch(t -> t.name().equals(name))) throw new IllegalStateException("there are two tools called " + name);
-            owner.open--;
-            owner.tools.add(new Tool(name, name.replace('_', ' '), description + " (Added by the mod " + owner.modId + ".)", schema,
-                    readOnly ? Tool.Access.SEE : Tool.Access.ACT, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> {
+            add(readOnly ? Tool.Access.SEE : Tool.Access.ACT, "", (args, ctx) -> ToolResult.json(ctx.onClient(mc -> {
                 if (!readOnly) ctx.mod().playerControl().requireIdle();
                 return run(name, handler, new Call(mc, args));
-            }))));
+            })));
+        }
+
+        @Override public void task(TaskHandler handler) {
+            java.util.Objects.requireNonNull(handler);
+            if (readOnly) throw new IllegalStateException(name + " is a task, so it can't be read-only");
+            add(Tool.Access.ACT, TaskTools.TASK_NOTE, (args, ctx) -> TaskTools.run(ctx, mc -> {
+                AdapterTask[] task = {null};
+                run(name, call -> {
+                    task[0] = java.util.Objects.requireNonNull(handler.start(call), "no task");
+                    return JsonNull.INSTANCE;
+                }, new Call(mc, args));
+                return task[0] instanceof BuiltInTask b ? b.task() : new Wrapped(ctx.mod(), name, task[0]);
+            }));
+        }
+
+        private void add(Tool.Access access, String note, Tool.Handler handler) {
+            if (description == null || description.isBlank()) throw new IllegalStateException(name + " needs a description");
+            if (owner.tools.stream().anyMatch(t -> t.name().equals(name))) throw new IllegalStateException("there are two tools called " + name);
+            owner.open--;
+            owner.tools.add(new Tool(name, name.replace('_', ' '), description + note + " (Added by the mod " + owner.modId + ".)", schema, access, handler));
+        }
+    }
+
+    /** Lets this mod's own adapters use its tasks, which can walk and click. */
+    public record BuiltInTask(Task task) implements AdapterTask {
+        @Override public String label() { return task.label(); }
+
+        @Override public String tick(Minecraft minecraft) { throw new IllegalStateException(); }
+    }
+
+    /** Runs another mod's task so that its mistakes end only the task. */
+    private static final class Wrapped extends Task {
+        private final String tool;
+        private final String label;
+        private final AdapterTask task;
+
+        Wrapped(McMcp mod, String tool, AdapterTask task) throws ToolException {
+            super(mod);
+            this.tool = tool;
+            this.task = task;
+            String text = guard(task::label);
+            this.label = text == null ? tool : text;
+        }
+
+        private interface Part<T> {
+            T get() throws Exception;
+        }
+
+        private <T> T guard(Part<T> part) throws ToolException {
+            try {
+                return part.get();
+            } catch (AdapterException e) {
+                throw new ToolException(e.getMessage() == null ? "The task failed without saying why" : e.getMessage());
+            } catch (Throwable t) {
+                if (isFatal(t)) throw (Error) t;
+                complain(tool, t);
+                throw new ToolException("the mod behind " + tool + " failed (" + t.getClass().getSimpleName() + "). This isn't something you did wrong. Use other tools instead");
+            }
+        }
+
+        @Override public String label() { return label; }
+
+        @Override public String tick(Minecraft mc) throws ToolException { return guard(() -> task.tick(mc)); }
+
+        @Override public JsonObject progress(Minecraft mc) {
+            try {
+                JsonObject o = guard(() -> task.progress(mc));
+                return o != null && o.toString().length() <= MAX_RESULT ? o : new JsonObject();
+            } catch (ToolException e) {
+                return new JsonObject();
+            }
+        }
+
+        @Override public boolean usesScreen(Screen screen) {
+            try {
+                return guard(() -> task.usesScreen(screen));
+            } catch (ToolException e) {
+                return false;
+            }
+        }
+
+        @Override public void waiting(Minecraft mc) { quietly(() -> task.waiting(mc)); }
+
+        @Override public void end(Minecraft mc) { quietly(() -> task.end(mc)); }
+
+        private void quietly(Runnable part) {
+            try {
+                guard(() -> {
+                    part.run();
+                    return null;
+                });
+            } catch (ToolException e) {
+                // Logged already.
+            }
         }
     }
 
@@ -177,6 +294,9 @@ public final class Adapters {
             blocked = AiScope.run(() -> result[0] = handler.run(call));
         } catch (AdapterException e) {
             throw new ToolException(e.getMessage() == null ? "The tool failed without saying why." : e.getMessage());
+        } catch (ToolException e) {
+            // From this mod's own adapters.
+            throw e;
         } catch (Throwable t) {
             if (isFatal(t)) throw (Error) t;
             complain(name, t);

@@ -16,4 +16,10 @@ public interface ToolBuilder {
 
     /** Finishes the definition. The handler runs on the client thread, so it must be quick. */
     void handler(ToolHandler handler);
+
+    /**
+     * Finishes the definition of a tool that takes longer than a moment, instead of {@link #handler}. The AI gets the
+     * result if the task ends within a few seconds, and otherwise a task ID to ask about it.
+     */
+    void task(TaskHandler handler);
 }

@@ -30,6 +30,8 @@ public final class Config {
     public List<String> allowedOrigins = new ArrayList<>();
     /** Longest side of screenshots, in pixels. Also the coordinate system of click_at and read_screen. */
     public int screenshotMaxSize = 1024;
+    /** Never use knowledge of blocks that the player can't see: mine searches by digging, and find_blocks lists only what is in sight. */
+    public boolean fairMining = false;
     /** Use Baritone for walking if it is installed. */
     public boolean useBaritone = false;
 

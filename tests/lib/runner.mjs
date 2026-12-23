@@ -9,7 +9,9 @@ import { player } from './window.mjs';
 
 /** Commands the tests need to set up the world. They are on the allowlist of the test instances only. */
 const SETUP_COMMANDS = ['time set *', 'setblock **', 'fill **', 'give **', 'tp **', 'summon **', 'kill **', 'clear **', 'effect **', 'data **',
-  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival', 'gamemode creative', 'experience **'];
+  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival', 'gamemode creative', 'experience **',
+  // Cobblemon
+  'spawnpokemonat **', 'givepokemon **', 'clearparty **', 'healpokemon'];
 
 export const results = path.resolve(import.meta.dirname, '..', 'results');
 
@@ -63,6 +65,25 @@ class Test {
     return (await this.call('get_inventory')).slots.filter(s => s.item === item).reduce((n, s) => n + s.count, 0);
   }
 
+  /** Leaves the world and joins it again, as a person does with the mouse. */
+  async rejoin() {
+    // While an AI is connected, the game doesn't pause without focus, and tests don't take the focus. After End it does.
+    await this.me.press('end');
+    await sleep(1000);
+    if ((await this.status()).open_screen !== 'minecraft:pause_menu') await this.me.press('escape');
+    const quit = await until(async () => (await this.call('read_screen')).widgets?.find(w => /Save and Quit/.test(w.label_untrusted ?? '')), { what: 'pause menu' });
+    const { width } = await this.me.info(), scale = width / (await this.shot('pause')).width;
+    await this.me.click(quit.x * scale, quit.y * scale);
+    await until(async () => (await this.status()).open_screen === 'minecraft:title', { timeoutMs: 30000, what: 'title screen' });
+    await openOnlyWorld(this.mcp, this.me, this.loader);
+    await until(async () => (await this.status()).position, { timeoutMs: 60000, what: 'world joined' });
+    await sleep(1500);
+    await this.me.press('home');
+    await sleep(1000);
+    if ((await this.status()).open_screen === 'minecraft:pause_menu') await this.call('close_screen');
+    await waitForWorld(this.mcp);
+  }
+
   /** Saves a screenshot in results/ and returns its size. */
   async shot(name) {
     const r = await this.mcp.raw('screenshot');
@@ -76,45 +97,55 @@ class Test {
 }
 
 /** Title screen, Singleplayer, first world in the list. The test options set the GUI scale to 2. */
-async function openOnlyWorld(mcp, me) {
+async function openOnlyWorld(mcp, me, loader) {
   const open = async () => (await mcp.call('get_status')).open_screen;
   await until(async () => await open() === 'minecraft:title', { timeoutMs: 90000 });
   const { width, height } = await me.info();
   const w = width / 2, h = height / 2;
-  for (let i = 0; await open() === 'minecraft:title' && i < 10; i++) {
-    await me.click(w, 2 * (Math.floor(h / 4) + 48 + 10));
-    await sleep(500);
+  // A click can get lost, and a slow screen change can make a click land on the next screen, so go by what is open.
+  for (let i = 0; i < 12; i++) {
+    const screen = await open();
+    if (screen === 'minecraft:title') {
+      // NeoForge moves the buttons up by one row to make room for its own.
+      await me.click(w, 2 * (Math.floor(h / 4) + (loader === 'neoforge' ? 24 : 48) + 10));
+      for (let n = 0; n < 8 && await open() === 'minecraft:title'; n++) await sleep(250);
+    } else if (screen === 'minecraft:select_world') {
+      await me.click(w, 2 * (48 + 22));
+      await sleep(300);
+      if (await open() === 'minecraft:select_world') await me.click(2 * (w / 2 - 79), 2 * (h - 42));
+      await sleep(1000);
+    } else return;
   }
-  await until(async () => await open() === 'minecraft:select_world');
-  for (let i = 0; await open() === 'minecraft:select_world' && i < 10; i++) {
-    await me.click(w, 2 * (48 + 22));
-    await sleep(300);
-    if (await open() === 'minecraft:select_world') await me.click(2 * (w / 2 - 79), 2 * (h - 42));
-    await sleep(700);
-  }
+  throw new Error('The world list does not open. The open screen is ' + await open());
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), name = 'test-' + loader, maxMinutes = Math.max(5, ...suites.map(s => s.minutes ?? 0)) } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), options = Object.assign({}, ...suites.map(s => s.options?.(loader))), name = 'test-' + loader, maxMinutes = Math.max(5, ...suites.map(s => s.minutes ?? 0)) } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;
   // Whatever happens, a test game never outlives its run.
-  const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
+  const tooLong = async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); };
+  // Until the game starts there may be a wait for memory and downloads.
+  let watchdog = setTimeout(tooLong, (maxMinutes + 10) * 60000);
   try {
-    const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
+    const instance = await prepareInstance(loader, { name, mods, options, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
     const byHand = loader === 'forge';
     game = await launch(instance, byHand ? {} : { world });
+    clearTimeout(watchdog);
+    watchdog = setTimeout(tooLong, maxMinutes * 60000);
     await waitForLog(game, /MCP server ready/);
     const token = await readToken(instance);
     const mcp = await connect(token, { port });
     const me = player(game.pid);
-    if (byHand) await openOnlyWorld(mcp, me);
+    if (byHand) await openOnlyWorld(mcp, me, loader);
+    // Some mods show a screen of their own first.
+    for (const suite of suites) await suite.opened?.(mcp);
     await waitForWorld(mcp);
-    await me.toBack();
+    await me.aside();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });
     done.passed = t.passed;
     done.failed = t.failed;

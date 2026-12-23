@@ -1,8 +1,10 @@
 # Adapters
 
-An adapter teaches mc-mcp about your mod. It can do two things:
+An adapter teaches mc-mcp about your mod. It can do three things:
 
 - **Tools**: add MCP tools of your own, such as `yourmod_open_map`.
+- **Reserved keys**: keys of your mod that `press_key` must refuse, because the player should decide.
+- **A hint**: one sentence that the AI reads as soon as it connects, so it knows that your tools exist and when to use them.
 - **Screen readers**: explain screens that `read_screen` can't understand by itself, such as ones drawn by hand.
 
 You often don't need one. Blocks, items, entities, tags, recipes, and screens made of slots and widgets work without any
@@ -14,7 +16,7 @@ Add the mc-mcp jar for your loader to the compile classpath only. Don't bundle i
 
 ```groovy
 dependencies {
-    modCompileOnly files('libs/mcmcp-fabric-1.21.1-0.1.0.jar')
+    modCompileOnly files('libs/mcmcp-fabric-1.21.1-0.2.0.jar')
 }
 ```
 
@@ -230,10 +232,14 @@ contains this as well:
 - **Actions**: a tool without `readOnly()` is refused while AI control is off and while a task is running. During the call,
   commands, chat messages and links that your code sends are blocked. This protects the player's approval prompt, so
   don't offer a way around it.
+- **Long actions**: finish the tool with `task(...)` instead of `handler(...)` and return an
+  [`AdapterTask`](../common/src/main/java/io/github/hazelcaffe/mcmcp/api/AdapterTask.java). It is asked on every tick until
+  it says how it ended. The AI can watch and cancel it like any other task, and the panic key stops it.
 - **Read-only tools** still work while the player has paused the AI. Use `readOnly()` only if nothing changes.
 - **Untrusted text**: if you return text that other players can write, end the field name with `_untrusted`.
 - **Size**: results over 100,000 characters are refused.
 - **Descriptions** are written for an AI. Say what the tool does, when to use it and what it returns.
 
 A larger example is mc-mcp's own [JEI adapter](../common/src/main/java/io/github/hazelcaffe/mcmcp/adapter/jei/JeiAdapter.java),
-which uses the same API.
+which uses the same API. The adapters in [`compat/`](../compat) do too, for Applied Energistics 2, Create, Litematica and
+others. They also use parts of mc-mcp outside of the API, which other mods shouldn't.
