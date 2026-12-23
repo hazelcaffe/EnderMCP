@@ -2,6 +2,7 @@
   "ae2": { "mods": ["ae2"] },
   "create": { "mods": ["create"], "nested": true },
   "xaerominimap": { "mods": ["xaeros-minimap"], "nested": true },
+  "axiom": { "mods": ["axiom"], "nested": "only" },
   "litematica": { "mods": ["litematica", "malilib"] },
   "cobblemon": { "mods": ["cobblemon"], "libraries": ["org.jetbrains.kotlin:kotlin-stdlib:2.2.20"] }
 }

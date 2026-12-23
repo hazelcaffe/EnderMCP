@@ -32,13 +32,15 @@ afterEvaluate {
         about.libraries?.each { dependencies.add('compileOnly', it) }
         [about.mods, mods].transpose().each { slug, mod ->
             def notation = "maven.modrinth:${slug}:${mod.version}"
-            dependencies.add(scope, notation) { transitive = false }
+            // "only": the interface for other mods is a library of its own, and the mod itself isn't needed.
+            if (about.nested != 'only') dependencies.add(scope, notation) { transitive = false }
             if (!about.nested) return
             // Libraries that the mod carries inside its own jar.
             def jar = configurations.detachedConfiguration(dependencies.create(notation) { transitive = false }).singleFile
             def target = layout.buildDirectory.dir("nested/${name}").get().asFile
             copy { from(zipTree(jar)) { include 'META-INF/jarjar/*.jar', 'META-INF/jars/*.jar' }; eachFile { path = it.name }; includeEmptyDirs = false; into target }
-            dependencies.add('compileOnly', fileTree(target))
+            // On Fabric they have to be remapped like the mod itself.
+            dependencies.add(scope, fileTree(target))
         }
     }
 }
