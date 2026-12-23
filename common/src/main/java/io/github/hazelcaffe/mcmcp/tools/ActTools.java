@@ -67,10 +67,11 @@ final class ActTools {
         tools.add(new Tool("place_block", "Place block",
                 "Place a block from the inventory at an empty position. Goes there if needed. The new block must touch an existing one." + TaskTools.TASK_NOTE,
                 SeeTools.position(Schema.object().require("item", Schema.string("Block item ID.").length(1, 200)))
-                        .prop("against", Schema.string("Which neighbour to click, seen from the new block. down puts a torch on the floor, north puts it on a wall to the north. Logs, slabs, stairs and ladders depend on it too.").oneOf(SIDES)),
+                        .prop("against", Schema.string("Which neighbour to click, seen from the new block. down puts a torch on the floor, north puts it on a wall to the north. Logs, slabs, stairs and ladders depend on it too.").oneOf(SIDES))
+                        .prop("sneak", Schema.bool("Sneak while placing. Default: only next to blocks that a click would open. Sneaking turns some modded blocks the other way.")),
                 Access.ACT, (args, ctx) -> TaskTools.run(ctx, mc -> {
             SeeTools.requireLoaded(mc.level, args.pos());
-            return new PlaceTask(ctx.mod(), mc, Ids.item(args.str("item")), args.pos(), side(args, "against"), TaskTools.options(args, false));
+            return new PlaceTask(ctx.mod(), mc, Ids.item(args.str("item")), args.pos(), side(args, "against"), args.has("sneak") ? args.bool("sneak", false) : null, TaskTools.options(args, false));
         })));
 
         tools.add(new Tool("use_item", "Use item",

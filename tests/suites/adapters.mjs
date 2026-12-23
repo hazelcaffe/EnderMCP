@@ -4,6 +4,7 @@ import path from 'node:path';
 import { ROOT } from '../lib/versions.mjs';
 import { until } from '../lib/runner.mjs';
 
+adapters.loaders = ['fabric', 'quilt'];
 adapters.mods = () => [{ path: path.join(ROOT, 'build', 'test-mods', 'waypoints-example-1.0.0.jar') }];
 
 export default async function adapters(t) {

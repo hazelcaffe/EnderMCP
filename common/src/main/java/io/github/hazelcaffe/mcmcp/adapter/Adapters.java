@@ -286,6 +286,9 @@ public final class Adapters {
             blocked = AiScope.run(() -> result[0] = handler.run(call));
         } catch (AdapterException e) {
             throw new ToolException(e.getMessage() == null ? "The tool failed without saying why." : e.getMessage());
+        } catch (ToolException e) {
+            // From this mod's own adapters.
+            throw e;
         } catch (Throwable t) {
             if (isFatal(t)) throw (Error) t;
             complain(name, t);

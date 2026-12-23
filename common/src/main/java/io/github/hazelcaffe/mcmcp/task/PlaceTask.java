@@ -34,18 +34,23 @@ public final class PlaceTask extends Task {
     private final Direction against;
     private final BlockState before;
     private final PathOptions options;
+    private final Boolean sneak;
     private Approach approach;
     private int sneaked;
     private int clicks;
     private int waited = -1;
 
-    /** @param against the direction of the neighbour to click, seen from the new block, or null for any */
-    public PlaceTask(McMcp mod, Minecraft mc, Item item, BlockPos pos, Direction against, PathOptions options) throws ToolException {
+    /**
+     * @param against the direction of the neighbour to click, seen from the new block, or null for any
+     * @param sneak whether to sneak, or null to do it where the neighbour could be used instead
+     */
+    public PlaceTask(McMcp mod, Minecraft mc, Item item, BlockPos pos, Direction against, Boolean sneak, PathOptions options) throws ToolException {
         super(mod);
-        if (!(item instanceof BlockItem block)) throw new ToolException(Describe.id(item) + " is not a block. For buckets, seeds and tools use interact_block with this item.");
+        if (!(item instanceof BlockItem block)) throw new ToolException(Describe.id(item) + " is not a block. For buckets, seeds and tools use interact_block with this item. Parts of AE2 need ae2_place_part.");
         this.item = block;
         this.pos = pos;
         this.against = against;
+        this.sneak = sneak;
         this.options = options;
         this.before = mc.level.getBlockState(pos);
         if (!before.canBeReplaced()) throw new ToolException("There is already " + Describe.id(before.getBlock()) + " at " + pos.toShortString() + ". Mine it first, or choose another position.");
@@ -120,7 +125,7 @@ public final class PlaceTask extends Task {
         Spot s = spot(p, p.getEyePosition(), p.blockInteractionRange() - 0.05);
         if (s == null) return null;
         // Sneaking keeps chests, doors and other blocks with a function from being used instead.
-        if (hasFunction(mc, s.neighbour)) {
+        if (sneak == null ? hasFunction(mc, s.neighbour) : sneak) {
             mod.controls().sneak();
             if (sneaked++ < 3) return null;
         }

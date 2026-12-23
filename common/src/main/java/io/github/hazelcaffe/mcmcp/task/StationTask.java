@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Work in the menu of a block such as a crafting table or furnace: finds one nearby, opens it, works, closes it. */
-abstract class StationTask extends Task {
+public abstract class StationTask extends Task {
     private static final int OPEN_TICKS = 40;
 
     /** Where the player said the station is, or null to look for one. */
@@ -34,8 +35,10 @@ abstract class StationTask extends Task {
     private boolean opened;
     private AbstractContainerMenu menu;
     private String problem;
+    private boolean lookedInInventory;
+    private int gone;
 
-    StationTask(McMcp mod, BlockPos given, int radius) {
+    protected StationTask(McMcp mod, BlockPos given, int radius) {
         super(mod);
         this.given = given;
         this.radius = radius;
@@ -46,7 +49,22 @@ abstract class StationTask extends Task {
 
     protected abstract boolean isStation(BlockState state);
 
+    /** Whether this block really is one, for stations that the block state alone doesn't tell. */
+    protected boolean isStationAt(Minecraft mc, BlockPos pos) { return true; }
+
+    /** The side of the block to click, or null for any. */
+    protected Direction face(Minecraft mc, BlockPos pos) { return null; }
+
+    /** Opens one that the player carries. Returns false if there is none. */
+    protected boolean openCarried(Minecraft mc) { return false; }
+
     protected abstract boolean accepts(AbstractContainerMenu menu);
+
+    /** Gets ready to click, such as by taking a tool in hand. Returns true when done. */
+    protected boolean prepare(Minecraft mc) throws ToolException { return true; }
+
+    /** How long the task may be without a menu, for stations that go from one menu to the next. */
+    protected int menuGap() { return 0; }
 
     /** One tick of work in the open menu. */
     protected abstract String work(Minecraft mc, AbstractContainerMenu menu) throws ToolException;
@@ -56,9 +74,13 @@ abstract class StationTask extends Task {
     @Override
     public final String tick(Minecraft mc) throws ToolException {
         AbstractContainerMenu now = mc.player.containerMenu;
-        if (menu != null && now != menu) throw new ToolException("the " + stationName() + " screen was closed");
+        if (menu != null && now != menu && !(menuGap() > 0 && accepts(now))) {
+            if (now == mc.player.inventoryMenu && gone++ < menuGap()) return null;
+            throw new ToolException("the " + stationName() + " screen was closed");
+        }
         if (accepts(now)) {
             menu = now;
+            gone = 0;
             return work(mc, now);
         }
         open(mc);
@@ -75,8 +97,17 @@ abstract class StationTask extends Task {
             if (clicks >= 2) next(mc, "it did not open. Something may block it, or the server doesn't allow it");
             return;
         }
+        if (!lookedInInventory) {
+            lookedInInventory = true;
+            if (given == null && openCarried(mc)) {
+                sinceClick = 0;
+                opened = true;
+                return;
+            }
+        }
         if (pos == null && !choose(mc)) return;
-        if (approach == null) approach = Approach.block(mod, mc.player, pos, null, Describe.id(mc.level.getBlockState(pos).getBlock()) + " at " + pos.toShortString(), PathOptions.WALK);
+        Direction face = face(mc, pos);
+        if (approach == null) approach = Approach.block(mod, mc.player, pos, face, Describe.id(mc.level.getBlockState(pos).getBlock()) + " at " + pos.toShortString(), PathOptions.WALK);
         Vec3 point;
         try {
             point = approach.tick(mc);
@@ -86,7 +117,7 @@ abstract class StationTask extends Task {
         }
         if (point == null) return;
         mod.controls().take();
-        if (!Aim.at(mc.player, point) || !Aim.isOn(mc, pos, null)) return;
+        if (!prepare(mc) || !Aim.at(mc.player, point) || !Aim.isOn(mc, pos, face)) return;
         // Held items such as a bucket would be used instead of opening the block if the player sneaked. They don't here.
         Aim.use(mc);
         clicks++;
@@ -96,9 +127,12 @@ abstract class StationTask extends Task {
 
     private boolean choose(Minecraft mc) throws ToolException {
         if (candidates == null) {
-            if (given != null) candidates = new ArrayList<>(List.of(given));
+            if (given != null) {
+                if (!isStation(mc.level.getBlockState(given)) || !isStationAt(mc, given)) throw new ToolException("there is no " + stationName() + " at " + given.toShortString());
+                candidates = new ArrayList<>(List.of(given));
+            }
             else {
-                if (scan == null) scan = new BlockScan(mc.level, mc.player.blockPosition(), radius, 4, this::isStation, p -> true);
+                if (scan == null) scan = new BlockScan(mc.level, mc.player.blockPosition(), radius, 4, this::isStation, p -> isStationAt(mc, p));
                 if (!scan.run(BlockScan.SLICE_NANOS)) return false;
                 candidates = new ArrayList<>(scan.results());
             }

@@ -6,6 +6,7 @@ import { locked } from '../lib/mods.mjs';
 import * as n from '../lib/nbt.mjs';
 import { sleep, until } from '../lib/runner.mjs';
 
+baritone.loaders = ['fabric', 'neoforge', 'forge'];
 baritone.mods = loader => locked(loader, 'baritone');
 baritone.config = { useBaritone: true };
 baritone.minutes = 8;

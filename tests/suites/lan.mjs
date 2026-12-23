@@ -7,6 +7,7 @@ import { player } from '../lib/window.mjs';
 import { ROOT } from '../lib/versions.mjs';
 import { until } from '../lib/runner.mjs';
 
+lan.loaders = ['fabric'];
 lan.mods = () => [{ path: path.join(ROOT, 'build', 'test-mods', 'waypoints-example-1.0.0.jar') }];
 
 export default async function lan(t) {
