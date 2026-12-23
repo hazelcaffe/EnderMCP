@@ -1,0 +1,22 @@
+// The example from docs/ADAPTERS.md as a small Fabric mod, so it is compiled by every build and tried in the game.
+plugins {
+    id 'java'
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+version = '1.0.0'
+base.archivesName = 'waypoints-example'
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    compileOnly project(path: ':fabric', configuration: 'namedElements')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}

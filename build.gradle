@@ -14,10 +14,16 @@ tasks.register('collectJars', Sync) {
     into layout.buildDirectory.dir('release')
 }
 
+// The example adapter is used by the in-game tests only and isn't released.
+tasks.register('collectTestMods', Sync) {
+    from project(':example').tasks.named('remapJar')
+    into layout.buildDirectory.dir('test-mods')
+}
+
 tasks.register('buildAll') {
     description = 'Runs all unit tests, builds every loader and collects the jars.'
     group = 'build'
-    dependsOn 'collectJars'
+    dependsOn 'collectJars', 'collectTestMods'
     dependsOn subprojects.collect { it.path + ':build' }
 }
 

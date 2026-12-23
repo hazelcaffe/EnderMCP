@@ -14,4 +14,4 @@ plugins {
 
 rootProject.name = 'mc-mcp'
 
-include 'common', 'fabric', 'neoforge', 'forge'
+include 'common', 'fabric', 'neoforge', 'forge', 'example'

@@ -8,7 +8,10 @@
   "contact": { "homepage": "${mod_url}", "sources": "${mod_url}", "issues": "${mod_url}/issues" },
   "license": "${mod_license}",
   "environment": "client",
-  "entrypoints": { "client": ["io.github.hazelcaffle.mcmcp.fabric.McMcpFabric"] },
+  "entrypoints": { 
+    "client": ["io.github.hazelcaffle.mcmcp.fabric.McMcpFabric"],
+    "jei_mod_plugin": ["io.github.hazelcaffle.mcmcp.adapter.jei.McMcpJeiPlugin"]
+  },
   "mixins": ["${mod_id}.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_min}",
