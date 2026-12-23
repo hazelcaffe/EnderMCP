@@ -3,6 +3,7 @@ package io.github.hazelcaffle.mcmcp.tools;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.game.ChatLog;
+import io.github.hazelcaffle.mcmcp.game.Screens;
 import io.github.hazelcaffle.mcmcp.mcp.Schema;
 import io.github.hazelcaffle.mcmcp.mcp.ToolResult;
 import io.github.hazelcaffle.mcmcp.safety.CommandAllowlist;
@@ -44,7 +45,7 @@ final class CommandTools {
             throw new ToolException(e.getMessage());
         }
         ctx.onClient(mc -> {
-            if (mc.isPaused()) throw new ToolException("The pause menu is open, so the game can't run commands. Call close_screen first.");
+            Screens.requireRunning(mc);
             return null;
         });
         if (!ctx.mod().commands().allows(command)) askPlayer(command, ctx);

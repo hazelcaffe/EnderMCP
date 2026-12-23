@@ -40,6 +40,7 @@ final class StatusTools {
         // On a server the player hasn't allowed, say nothing about the world.
         if (ctx.mod().gate().worldProblem(mc) != null) {
             Json.put(o, "in_world", mc.level != null);
+            if (mc.level == null && mc.screen != null) Json.put(o, "open_screen", Screens.name(mc.screen));
             return o;
         }
         LocalPlayer p = mc.player;
@@ -91,7 +92,7 @@ final class StatusTools {
                 if (i < Inventory.INVENTORY_SIZE) free++;
                 continue;
             }
-            JsonObject s = Json.obj("slot", i);
+            JsonObject s = Json.obj("slot", i, "worn", i < Inventory.INVENTORY_SIZE ? null : i == Inventory.SLOT_OFFHAND ? "offhand" : i < 40 ? new String[]{"feet", "legs", "chest", "head"}[i - 36] : "other");
             Describe.stack(stack).entrySet().forEach(e -> s.add(e.getKey(), e.getValue()));
             slots.add(s);
         }

@@ -11,6 +11,8 @@ public final class Tools {
         SeeTools.register(registry);
         LookupTools.register(registry);
         TaskTools.registerActions(registry);
+        ActTools.register(registry);
+        ScreenTools.register(registry);
         CommandTools.register(registry);
         TaskTools.registerControl(registry);
     }

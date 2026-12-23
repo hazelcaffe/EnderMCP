@@ -1,11 +1,15 @@
 package io.github.hazelcaffle.mcmcp;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.hazelcaffle.mcmcp.adapter.Adapters;
+import io.github.hazelcaffle.mcmcp.adapter.jei.JeiAdapter;
 import io.github.hazelcaffle.mcmcp.config.Config;
 import io.github.hazelcaffle.mcmcp.game.ChatLog;
 import io.github.hazelcaffle.mcmcp.game.ClientThread;
 import io.github.hazelcaffle.mcmcp.game.Controls;
 import io.github.hazelcaffle.mcmcp.game.FrameCapture;
+import io.github.hazelcaffle.mcmcp.game.ScreenInput;
+import io.github.hazelcaffle.mcmcp.game.TextCapture;
 import io.github.hazelcaffle.mcmcp.task.PlayerControl;
 import io.github.hazelcaffle.mcmcp.mcp.McpHttpServer;
 import io.github.hazelcaffle.mcmcp.mcp.McpProtocol;
@@ -58,6 +62,8 @@ public final class McMcp {
     private final Approvals approvals = new Approvals();
     private final ChatLog chat = new ChatLog();
     private final FrameCapture frames = new FrameCapture();
+    private final TextCapture text = new TextCapture();
+    private final ScreenInput input = new ScreenInput();
     private final ToolRegistry tools = new ToolRegistry(this);
     private final KeyMapping panicKey = key("panic", GLFW.GLFW_KEY_END);
     private final KeyMapping resumeKey = key("resume", GLFW.GLFW_KEY_HOME);
@@ -113,6 +119,7 @@ public final class McMcp {
         if (panicKey.consumeClick()) panic();
         if (resumeKey.consumeClick()) resume();
         AiScope.tick();
+        input.tick(mc);
         clientThread.runQueued();
         playerControl.tick(mc);
     }
@@ -138,6 +145,8 @@ public final class McMcp {
     // ---- server ----
 
     private void startServer() {
+        if (platform.isModLoaded("jei")) Adapters.addBuiltIn("jei", () -> new JeiAdapter());
+        Adapters.load(tools);
         tools.freeze();
         if (token == null) return;
         try {
@@ -197,6 +206,19 @@ public final class McMcp {
         return close;
     }
 
+    // ---- what the AI has seen ----
+
+    private record View(Screen screen, int width, int height, double guiScale) {
+        static View of(Minecraft mc) { return new View(mc.screen, mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.getWindow().getGuiScale()); }
+    }
+
+    private View lastView;
+
+    /** Remembers which screen a screenshot or read_screen showed, so click_at can't hit something else. */
+    public void seen(Minecraft mc) { lastView = View.of(mc); }
+
+    public boolean isAsSeen(Minecraft mc) { return View.of(mc).equals(lastView); }
+
     // ---- panic ----
 
     /** Stops everything at once and keeps the AI from acting until the player resumes. */
@@ -236,6 +258,10 @@ public final class McMcp {
     public ChatLog chat() { return chat; }
 
     public FrameCapture frames() { return frames; }
+
+    public TextCapture text() { return text; }
+
+    public ScreenInput input() { return input; }
 
     public ToolRegistry tools() { return tools; }
 

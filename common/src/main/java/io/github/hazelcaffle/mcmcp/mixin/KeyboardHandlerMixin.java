@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Sees the panic key the moment it is pressed, whatever screen is open. The resume key also works over the pause menu,
@@ -28,4 +29,11 @@ abstract class KeyboardHandlerMixin {
         if (mod.panicKey().matches(key, scanCode)) mod.panic();
         else if (minecraft.screen instanceof PauseScreen && mod.resumeKey().matches(key, scanCode)) mod.resume();
     }
+
+    /** The clipboard can hold passwords, so the AI can neither paste it into the game nor overwrite it. */
+    @Inject(method = "getClipboard", at = @At("HEAD"), cancellable = true)
+    private void mcmcp$noPaste(CallbackInfoReturnable<String> cir) { if (AiScope.isOpen()) cir.setReturnValue(""); }
+
+    @Inject(method = "setClipboard", at = @At("HEAD"), cancellable = true)
+    private void mcmcp$noCopy(String text, CallbackInfo ci) { if (AiScope.isOpen()) ci.cancel(); }
 }

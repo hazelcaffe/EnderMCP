@@ -235,6 +235,7 @@ final class SeeTools {
             FrameCapture.Frame frame = future.get(5, TimeUnit.SECONDS);
             JsonObject info = ctx.onClient(mc -> {
                 ScreenView view = ScreenView.of(mc, max);
+                ctx.mod().seen(mc);
                 JsonObject o = Json.obj("width", view.width(), "height", view.height());
                 if (mc.screen != null) Json.put(o, "open_screen", Screens.name(mc.screen));
                 return o;

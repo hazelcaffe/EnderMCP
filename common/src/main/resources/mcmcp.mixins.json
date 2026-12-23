@@ -4,16 +4,23 @@
   "package": "io.github.hazelcaffle.mcmcp.mixin",
   "compatibilityLevel": "JAVA_${java_version}",
   "client": [
+    "AbstractContainerScreenAccessor",
+    "AbstractSelectionListAccessor",
     "ChatListenerMixin",
     "ClientCommonPacketListenerImplMixin",
     "ClientPacketListenerMixin",
     "ConnectScreenMixin",
+    "FontMixin",
     "GameRendererMixin",
+    "KeyboardHandlerAccessor",
     "KeyboardHandlerMixin",
     "KeyboardInputMixin",
     "MinecraftAccessor",
     "MinecraftMixin",
+    "MouseHandlerAccessor",
     "MultiPlayerGameModeMixin",
+    "ScreenMixin",
+    "TooltipAccessor",
     "UtilOsMixin"
   ],
   "injectors": { "defaultRequire": 1 }
