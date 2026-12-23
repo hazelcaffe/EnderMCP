@@ -7,6 +7,7 @@ import io.github.hazelcaffe.mcmcp.act.Approach;
 import io.github.hazelcaffe.mcmcp.act.Breaker;
 import io.github.hazelcaffe.mcmcp.act.Collector;
 import io.github.hazelcaffe.mcmcp.act.Items;
+import io.github.hazelcaffe.mcmcp.act.Vein;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.path.PathOptions;
 import io.github.hazelcaffe.mcmcp.tool.Json;
@@ -17,7 +18,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Breaks the block at one position and picks up what it drops. */
 public final class BreakTask extends Task {
@@ -26,14 +29,21 @@ public final class BreakTask extends Task {
     private final BlockPos pos;
     private final BlockState before;
     private final PathOptions options;
+    private final boolean collect;
     private final Map<Item, Integer> carried;
     private Approach approach;
     private Breaker breaker;
     private Collector collector;
     private int gone;
+    private Vein vein;
+    private final Set<BlockPos> spots = new HashSet<>();
 
-    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException {
+    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException { this(mod, mc, pos, options, true); }
+
+    /** @param collect whether to wait for the drops and pick them up */
+    BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options, boolean collect) throws ToolException {
         super(mod);
+        this.collect = collect;
         this.pos = pos;
         this.options = options;
         this.carried = Items.totals(mc.player.getInventory());
@@ -48,19 +58,26 @@ public final class BreakTask extends Task {
     public String tick(Minecraft mc) throws ToolException {
         LocalPlayer p = mc.player;
         if (collector != null) {
+            spots.addAll(vein.tick(mc.level, DROP_TICKS));
             // The drops appear a moment after the block is gone. Those out of reach stay: breaking was what mattered.
-            return ++gone < DROP_TICKS || !collector.tick(mc) ? null : "broke " + Describe.id(before.getBlock());
+            return ++gone < DROP_TICKS || vein.isGoing(DROP_TICKS) || !collector.tick(mc) ? null : "broke " + Describe.id(before.getBlock()) + (spots.size() > 1 ? " and " + (spots.size() - 1) + " more that went with it" : "");
         }
         if (breaker == null) {
             if (approach == null) approach = Approach.block(mod, p, pos, null, Describe.id(before.getBlock()) + " at " + pos.toShortString(), options);
             if (approach.tick(mc) == null) return null;
             breaker = new Breaker(mod, mc, pos);
+            vein = new Vein(s -> s.is(before.getBlock()));
+            vein.before(mc.level, pos);
         }
         if (Aim.visiblePoint(p, pos, null) == null && mc.level.getBlockState(pos).is(breaker.block())) {
             breaker = null;
             return null;
         }
-        if (breaker.tick(mc)) collector = new Collector(mod, e -> e.blockPosition().closerThan(pos, 5), options);
+        if (!breaker.tick(mc)) return null;
+        if (!collect) return "broke " + Describe.id(before.getBlock());
+        vein.broken(mc.level, pos);
+        spots.add(pos);
+        collector = new Collector(mod, e -> spots.stream().anyMatch(s -> e.blockPosition().closerThan(s, 5)), options);
         return null;
     }
 

@@ -103,6 +103,8 @@ final class CatchTask extends Task {
             return null;
         }
         if (++settled < 20) return null;
+        // A battle takes a moment longer to end.
+        if (wild.isRemoved() && battle != null && settled < 100) return null;
         for (Pokemon p : State.party()) if (p != null && !before.contains(p.getUuid())) return "caught " + species + " with " + throwsDone + (throwsDone == 1 ? " ball" : " balls") + ". It is in the party";
         if (wild.isRemoved()) return "caught " + species + " with " + throwsDone + (throwsDone == 1 ? " ball" : " balls") + ". The party is full, so it went to the PC";
         last = "it broke free or the ball missed";

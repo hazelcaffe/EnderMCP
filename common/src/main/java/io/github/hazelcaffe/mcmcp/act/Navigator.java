@@ -132,7 +132,7 @@ public final class Navigator {
         }
         airborne = 0;
         LevelPathWorld world = new LevelPathWorld(p, options.dig(), mustStay);
-        PathOptions now = new PathOptions(options.dig(), Math.min(options.pillar(), Walker.fillers(p)), options.maxFall());
+        PathOptions now = options.withPillar(Math.min(options.pillar(), Walker.fillers(p)));
         start = standing(p, world, now);
         search = new PathSearch(world, now, start, startHeight, goal);
         return true;

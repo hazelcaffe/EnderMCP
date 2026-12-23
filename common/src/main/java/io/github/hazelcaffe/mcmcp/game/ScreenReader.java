@@ -234,6 +234,8 @@ public final class ScreenReader {
                 if (known || f.label.isBlank()) texts.remove(p);
             }
             if (!label.toString().isBlank()) Json.put(w, "label_untrusted", clean(label.toString()));
+            // Many mods add buttons that are only a picture. The name of their class often tells what they are.
+            else if (!f.widget.getClass().getName().startsWith("net.minecraft.") && f.widget.getClass().getSimpleName().length() > 3) Json.put(w, "made_by", f.widget.getClass().getSimpleName());
             if (f.widget instanceof EditBox box) Json.put(w, "value_untrusted", clean(box.getValue()));
             if (f.widget instanceof Checkbox box) Json.put(w, "checked", box.selected());
             if (f.widget instanceof AbstractWidget a && a.getTooltip() != null) {

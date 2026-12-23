@@ -44,9 +44,11 @@ export default async function create(t) {
     await until(async () => Math.abs((await t.call('create_inspect', { x, y: y + 2, z: z + 4 })).rpm) === 128);
     assert.match((await fails('create_set_value', { x, y: y + 2, z: z + 5, value: '9999' })).reason, /0 to 256/);
     assert.match((await fails('create_set_value', { x, y, z: z + 4, value: '1' })).reason, /no dial/);
-    await done('interact_block', { x, y, z: z + 4, item: 'iron_ingot' });
-    await sleep(2500);
-    const r = await done('interact_block', { x, y, z: z + 4 });
+    assert.match((await done('interact_block', { x, y, z: z + 4, item: 'iron_ingot', face: 'north' })).note, /face up/);
+    assert.match((await t.call('create_inspect', { x, y, z: z + 4 })).how, /face up/);
+    await done('interact_block', { x, y, z: z + 4, item: 'iron_ingot', face: 'up' });
+    await until(async () => (await t.call('create_inspect', { x, y, z: z + 4 })).holds.item === 'create:iron_sheet', { what: 'the iron is pressed' });
+    const r = await done('interact_block', { x, y, z: z + 4, face: 'up' });
     assert(r.gained['create:iron_sheet'] >= 1, JSON.stringify(r));
     await t.call('equip', { item: 'create:goggles' });
     const with_goggles = await t.call('create_inspect', { x, y: y + 2, z: z + 4 });
@@ -68,7 +70,10 @@ export default async function create(t) {
     await done('create_set_value', { x: x + 2, y, z: z + 5, value: '32' });
     const net = await done('create_kinetics', {});
     assert(net.networks.length === 1 && net.networks[0].rpm === 32 && net.networks[0].blocks['create:belt'] === 5 && net.networks[0].driven_by[0].id === 'create:creative_motor' && !net.networks[0].problem, JSON.stringify(net));
-    await done('interact_block', { x, y, z: z + 4, item: 'iron_ingot' });
+    await done('goto', { x: x - 1, y, z: z + 2 });
+    await done('look_at', { x: x - 1 + 0.5, y: y + 0.8, z: z + 4.5 });
+    await t.call('drop_item', { item: 'iron_ingot', count: 1 });
+    await until(async () => JSON.stringify((await t.call('create_inspect', { x, y, z: z + 4 })).carries).includes('minecraft:iron_ingot'), { what: 'the ingot is on the belt' });
     await until(async () => JSON.stringify(await t.call('get_entities', { category: 'item', radius: 16 })).includes('minecraft:iron_ingot'), { what: 'the ingot falls off the end of the belt' });
   });
   await t.step('create: sets a filter and its amount', async () => {
@@ -92,7 +97,8 @@ export default async function create(t) {
       `setblock ${x - 1} ${y + 3} ${z + 2} water`);
     const problem = async () => (await done('create_kinetics', {})).networks.map(n => n.problem ?? '').join('');
     await until(async () => /overstressed/.test(await problem()), { timeoutMs: 15000, what: 'the wheel is too weak' });
-    assert.match((await t.call('create_inspect', { x, y: y + 1, z: z + 5 })).problem, /overstressed/);
+    // Create connects one press after the other.
+    await until(async () => /overstressed/.test((await t.call('create_inspect', { x, y: y + 1, z: z + 5 })).problem), { timeoutMs: 15000, what: 'the press knows it too' });
     const all = await done('create_kinetics', {});
     assert(all.not_turning.some(b => b.id === 'create:shaft'), JSON.stringify(all));
     await done('break_block', { x, y: y + 1, z: z + 5 });

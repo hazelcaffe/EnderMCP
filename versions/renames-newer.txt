@@ -15,6 +15,7 @@ registryOrThrow -> lookupOrThrow
 getMinBuildHeight -> getMinY
 .getMaxBuildHeight( -> @Levels.maxBuildHeight(
 getMinSection -> getMinSectionY
+/\bside\.getNormal\(\)/ -> side.getUnitVec3i()
 .getMaxSection( -> @Levels.maxSection(
 # Items and food
 .getDescription( -> @ItemInfo.name(
@@ -37,7 +38,7 @@ StackedContents -> StackedItemContents
 # Drawing and input
 AbstractScrollWidget -> AbstractScrollArea
 getPixelsRGBA -> getPixelsABGR
-/(\w+)\.input\.shiftKeyDown = (\w+);/ -> @Steering.sneak($1, $2);
+/(\w+)\.input\.shiftKeyDown = ([^;]+);/ -> @Steering.sneak($1, $2);
 /(\w+)\.input\.shiftKeyDown\b/ -> $1.input.keyPresses.shift()
 
 [MC >= 1.21.5]

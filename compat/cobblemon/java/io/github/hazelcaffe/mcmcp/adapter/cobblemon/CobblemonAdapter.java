@@ -1,7 +1,6 @@
 package io.github.hazelcaffe.mcmcp.adapter.cobblemon;
 
 import com.cobblemon.mod.common.CobblemonNetwork;
-import com.cobblemon.mod.common.battles.FleeAttemptActionResponse;
 import com.cobblemon.mod.common.battles.ForfeitActionResponse;
 import com.cobblemon.mod.common.battles.InBattleMove;
 import com.cobblemon.mod.common.battles.MoveActionResponse;
@@ -78,7 +77,7 @@ public final class CobblemonAdapter implements McMcpAdapter {
                 });
 
         registrar.tool("battle_turn")
-                .description("Take one turn in the battle and wait for what happens. Returns the battle log and what can be chosen next.")
+                .description("Take one turn in the battle and wait for what happens. run walks away from a wild Pokémon until the battle ends. Returns the battle log and what can be chosen next.")
                 .param(Param.choice("action", "What to do.", "move", "switch", "run", "forfeit").required())
                 .param(Param.string("move", "For move: its ID from cobblemon_status."))
                 .param(Param.string("target", "For move in double battles: which Pokémon, by its target code."))
@@ -93,7 +92,8 @@ public final class CobblemonAdapter implements McMcpAdapter {
                 .task(call -> {
                     ClientBattle battle = State.battle();
                     if (battle != null && !battle.isPvW()) throw new AdapterException("Only wild Pokémon can be caught.");
-                    Item ball = call.has("ball") ? Ids.item(call.string("ball", "")) : null;
+                    String name = call.string("ball", "");
+                    Item ball = name.isEmpty() ? null : Ids.item(name.contains(":") ? name : "cobblemon:" + name.trim().replace(' ', '_'));
                     if (ball != null && !(ball instanceof PokeBallItem)) throw new AdapterException("This is not a Poké Ball.");
                     PokemonEntity target = call.has("entity_id") ? wild(call) : battle == null ? null : opponent(call.minecraft(), battle);
                     if (target == null) throw new AdapterException("Say which Pokémon, by its entity_id from cobblemon_status.");
@@ -176,13 +176,16 @@ public final class CobblemonAdapter implements McMcpAdapter {
             }
             case "run" -> {
                 if (!battle.isPvW()) throw new AdapterException("You can only run from wild Pokémon. Use forfeit to give up.");
-                yield new FleeAttemptActionResponse();
+                PokemonEntity foe = opponent(call.minecraft(), battle);
+                if (foe == null) throw new AdapterException("The wild Pokémon is not here. Walk away with goto to end the battle.");
+                yield null;
             }
             default -> {
                 if (battle.isPvW()) throw new AdapterException("Use run to leave a wild Pokémon.");
                 yield new ForfeitActionResponse();
             }
         };
+        if (response == null) return new BuiltInTask(BattleTask.run(McMcp.get(), opponent(call.minecraft(), battle), request));
         return new BuiltInTask(BattleTask.turn(McMcp.get(), "a turn in the battle: " + action, request, response));
     }
 

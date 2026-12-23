@@ -94,8 +94,8 @@ final class UsePartTask extends Task {
             return ++watched < WATCH_TICKS ? null : "clicked " + what;
         }
         if (part(mc) == null) throw new ToolException(what + " is gone");
-        if (approach == null) approach = Approach.spot(mod, what, q -> visible(mc, q.getEyePosition(), q.blockInteractionRange() - 0.05),
-                Approach.seeing(p, pos, eye -> visible(mc, eye, p.blockInteractionRange() - 0.4) != null), PathOptions.WALK);
+        if (approach == null) approach = Approach.spot(mod, what, q -> visible(mc, Aim.eye(q, sneak), q.blockInteractionRange() - 0.05),
+                Approach.seeing(p, pos, sneak, eye -> visible(mc, eye, p.blockInteractionRange() - 0.4) != null), PathOptions.WALK);
         Vec3 point = approach.tick(mc);
         if (point == null) return null;
         mod.controls().take();

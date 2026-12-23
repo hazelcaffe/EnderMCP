@@ -16,6 +16,7 @@ net.minecraft.world.level.chunk.status.ChunkStatus -> net.minecraft.world.level.
 .entityInteractionRange( -> @Reach.entities(
 .canInteractWithBlock( -> @Reach.canInteract(
 /\.getEffect\(\)\.value\(\)/ -> .getEffect()
+/\bp\.payload\(\)\.type\(\)\.id\(\)/ -> p.payload().id()
 /recipe\.getResultItem\(registries\)/ -> recipe.getResultItem((net.minecraft.core.RegistryAccess) registries)
 # Items had NBT instead of components
 isSameItemSameComponents -> isSameItemSameTags
@@ -45,6 +46,8 @@ AttributeModifier.Operation.ADD_VALUE -> AttributeModifier.Operation.ADDITION
 AbstractReportScreen -> ChatReportScreen
 /ChatReportScreen<\?>/ -> ChatReportScreen
 ClientCommonPacketListenerImpl -> ClientPacketListener
+net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket -> net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket
+/\bp\.payload\(\)\.id\(\)/ -> p.getIdentifier()
 net.minecraft.world.item.crafting.RecipeHolder -> @RecipeHolder
 /\bmc\.level\.getRecipeManager\(\)/ -> @OldRecipes.of(mc)
 /\bdata\.isRealm\(\)/ -> mc.isConnectedToRealms()

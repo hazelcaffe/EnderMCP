@@ -39,13 +39,15 @@ public final class InteractTask extends Task {
     private final Map<Item, Integer> before;
     private BlockState blockBefore;
     private long chatBefore;
+    private final PathOptions options;
     private Approach approach;
     private int sneaked;
     private int aiming;
     private int watched = -1;
 
-    private InteractTask(McMcp mod, Minecraft mc, String what, BlockPos pos, Direction face, Entity entity, Item item, boolean sneak) throws ToolException {
+    private InteractTask(McMcp mod, Minecraft mc, String what, BlockPos pos, Direction face, Entity entity, Item item, boolean sneak, PathOptions options) throws ToolException {
         super(mod);
+        this.options = options;
         this.what = what;
         this.pos = pos;
         this.face = face;
@@ -57,15 +59,17 @@ public final class InteractTask extends Task {
             throw new ToolException("You don't carry " + Describe.id(item) + ".");
     }
 
-    public static InteractTask block(McMcp mod, Minecraft mc, BlockPos pos, Direction face, Item item, boolean sneak) throws ToolException {
+    public static InteractTask block(McMcp mod, Minecraft mc, BlockPos pos, Direction face, Item item, boolean sneak) throws ToolException { return block(mod, mc, pos, face, item, sneak, PathOptions.WALK); }
+
+    static InteractTask block(McMcp mod, Minecraft mc, BlockPos pos, Direction face, Item item, boolean sneak, PathOptions options) throws ToolException {
         BlockState state = mc.level.getBlockState(pos);
         if (state.getShape(mc.level, pos).isEmpty())
             throw new ToolException("There is nothing to click at " + pos.toShortString() + " (" + Describe.id(state.getBlock()) + "). To use an item on water or air, use look_at and use_item.");
-        return new InteractTask(mod, mc, Describe.id(state.getBlock()) + " at " + pos.toShortString(), pos, face, null, item, sneak);
+        return new InteractTask(mod, mc, Describe.id(state.getBlock()) + " at " + pos.toShortString(), pos, face, null, item, sneak, options);
     }
 
     public static InteractTask entity(McMcp mod, Minecraft mc, Entity entity, Item item, boolean sneak) throws ToolException {
-        return new InteractTask(mod, mc, Describe.id(entity), null, null, entity, item, sneak);
+        return new InteractTask(mod, mc, Describe.id(entity), null, null, entity, item, sneak, PathOptions.WALK);
     }
 
     @Override public String label() { return "using " + what; }
@@ -81,7 +85,7 @@ public final class InteractTask extends Task {
             if (mc.screen != null && watched >= 5) return "opened " + Screens.name(mc.screen);
             return ++watched < WATCH_TICKS ? null : "clicked " + what;
         }
-        if (approach == null) approach = pos != null ? Approach.block(mod, p, pos, face, what, PathOptions.WALK) : Approach.entity(mod, entity, what, PathOptions.WALK);
+        if (approach == null) approach = pos != null ? Approach.block(mod, p, pos, face, sneak, what, options) : Approach.entity(mod, entity, what, options);
         Vec3 point = approach.tick(mc);
         if (point == null) return null;
         mod.controls().take();
@@ -125,6 +129,8 @@ public final class InteractTask extends Task {
         JsonObject gained = CollectTask.gained(before, mc);
         if (!gained.isEmpty()) o.add("gained", gained);
         messages(o, chatBefore);
+        if (o.size() == 1 && pos != null && !o.get("block_changed").getAsBoolean() && item != null && Items.count(mc.player.getInventory(), s -> s.is(item)) >= before.getOrDefault(item, 0) && !mc.player.isCreative())
+            Json.put(o, "note", "Nothing seems to have happened. Some blocks react only to a click on a certain side: try face up");
         return o;
     }
 

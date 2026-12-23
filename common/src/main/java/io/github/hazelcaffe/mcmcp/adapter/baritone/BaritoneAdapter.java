@@ -28,7 +28,7 @@ public final class BaritoneAdapter implements McMcpAdapter {
         registrar.tool("run")
                 .description("""
                         Run a command of the auto-pilot Baritone, without # in front. Best for big or long jobs. It mines straight through terrain to get to things. Commands:
-                        - mine 32 iron_ore deepslate_iron_ore: until the inventory holds that many. Without a number it never ends
+                        - mine 32 iron_ore deepslate_iron_ore: until the inventory holds that many. Without a number it never ends. It knows where hidden ore is; for mining without cheating, add the setting legitMine=true and legitMineYLevel=<height>
                         - goto x y z, goto x z, or goto crafting_table: walk to a place or the nearest block of a kind
                         - tunnel, or tunnel 3 2 100 (height, width, length): dig ahead, where the player looks
                         - sel pos1 x y z, sel pos2 x y z, then sel cleararea, sel fill stone, sel walls stone, sel shell stone, sel replace dirt stone; sel clear forgets them
@@ -62,6 +62,11 @@ public final class BaritoneAdapter implements McMcpAdapter {
             var e = BaritoneCommands.setting(s);
             if (e == null) throw new AdapterException("'" + s + "' is not a setting that can be changed here. Write name=value, with one of: " + String.join(", ", BaritoneCommands.SETTINGS.keySet().stream().sorted().toList()) + ".");
             settings.put(e.getKey(), e.getValue());
+        }
+        if (McMcp.get().config().fairMining) {
+            // Both go by what the game has loaded, seen or not.
+            if (command.matches("(?i)(find|goto)\\s.*[a-z].*")) throw new AdapterException("The user's settings ask for fair play, so Baritone may not look up where a block is. Use coordinates, or mine, which then searches by digging.");
+            settings.put("legitMine", true);
         }
         return new BuiltInTask(new BaritoneTask(McMcp.get(), call.minecraft(), command, settings, call.integer("seconds", 0) * 20));
     }

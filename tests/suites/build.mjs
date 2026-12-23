@@ -16,13 +16,19 @@ export default async function build(t) {
   const block = async (x, y, z) => { const b = await t.call('get_block', { x, y, z }); return { id: b.block, ...b.properties }; };
 
   await t.step('place_block turns blocks the way they are wanted', async () => {
-    const { x, z } = await t.arena(1400, 0, { give: ['furnace 2', 'oak_stairs 3', 'oak_log 2', 'oak_slab', 'observer 2', 'oak_trapdoor', 'stone', 'lever'] });
+    const { x, z } = await t.arena(1400, 0, { give: ['furnace 2', 'oak_stairs 3', 'oak_log 2', 'oak_slab', 'observer 3', 'oak_trapdoor', 'stone', 'lever'] });
     let dx = -4;
-    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['oak_log', 'axis=z'], ['observer', 'facing=up'], ['observer', 'facing=west']]) {
+    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['observer', 'facing=down'], ['observer', 'facing=west']]) {
       const r = await done('place_block', { item, x: x + dx, y, z: z + 4, properties });
       for (const p of properties.split(',')) assert.equal(r.properties[p.split('=')[0]], p.split('=')[1], JSON.stringify(r));
       dx += 1;
     }
+    // Facing up takes a look up, which is only possible against something above.
+    assert.match((await failure('place_block', { item: 'observer', x: x + 6, y, z: z + 6, properties: 'facing=up' })).reason, /\bup\b/);
+    // A log only lies down against something at its end.
+    assert.match((await failure('place_block', { item: 'oak_log', x: x - 6, y, z: z + 6, properties: 'axis=z' })).reason, /north or south/);
+    await t.cmd(`setblock ${x - 6} ${y} ${z + 7} stone`);
+    assert.equal((await done('place_block', { item: 'oak_log', x: x - 6, y, z: z + 6, properties: 'axis=z' })).properties.axis, 'z');
     await done('place_block', { item: 'stone', x: x - 6, y, z: z + 2 });
     assert.equal((await done('place_block', { item: 'oak_slab', x: x - 6, y, z: z + 1, properties: 'type=top' })).properties.type, 'top');
     assert.equal((await done('place_block', { item: 'oak_stairs', x: x - 6, y, z: z + 3, properties: 'facing=north,half=top' })).properties.half, 'top');
@@ -41,7 +47,7 @@ export default async function build(t) {
     assert.match((await failure('break_block', { x: x + 6, y: y - 4, z: z + 6 })).reason, /bedrock can't be broken/);
   });
   await t.step('build puts up a small house', async () => {
-    const { x, z } = await t.arena(1400, 0, { give: ['oak_planks 128', 'oak_log 16', 'oak_door', 'glass_pane 4', 'oak_stairs 64', 'cobblestone 64', 'torch 4', 'oak_slab 8', 'dirt 32'] });
+    const { x, z } = await t.arena(1400, 0, { give: ['iron_shovel', 'oak_planks 128', 'oak_log 16', 'oak_door', 'glass_pane 4', 'oak_stairs 64', 'cobblestone 64', 'torch 4', 'oak_slab 8', 'dirt 32'] });
     const [a, b, c, d] = [x + 3, z + 3, x + 7, z + 7];
     const parts = [
       { block: 'cobblestone', from: [a, y - 1, b], to: [c, y - 1, d] },
@@ -69,11 +75,25 @@ export default async function build(t) {
     // Doing it again finds nothing left to do.
     assert.equal((await done('build', { parts, replace: true })).placed_now, 0);
   });
+  await t.step('build sets what is chosen by clicking: delays, modes, open doors, hinges', async () => {
+    const { x, z } = await t.arena(1400, 0, { give: ['repeater 2', 'comparator', 'oak_trapdoor', 'oak_fence_gate', 'oak_door 2', 'oak_slab 2'] });
+    const wanted = [['repeater', 'delay=3,facing=north'], ['comparator', 'facing=east,mode=subtract'], ['oak_trapdoor', 'facing=south,half=bottom,open=true'], ['oak_fence_gate', 'facing=north,open=true'],
+      ['oak_door', 'facing=south,hinge=right,open=false'], ['oak_door', 'facing=south,hinge=left,open=true'], ['oak_slab', 'type=double']];
+    const r = await done('build', { parts: wanted.map(([id, p], i) => ({ block: `${id}[${p}]`, from: [x - 6 + i * 2, y, z + 4] })) });
+    assert.equal(r.note, undefined, JSON.stringify(r));
+    for (const [i, [id, p]] of wanted.entries()) {
+      const b = await block(x - 6 + i * 2, y, z + 4);
+      assert.equal(b.id, 'minecraft:' + id);
+      for (const [k, v] of p.split(',').map(e => e.split('='))) assert.equal(b[k], v, `${id} ${k}: ${JSON.stringify(b)}`);
+    }
+    assert.match((await failure('place_block', { item: 'repeater', x: x + 1, y, z: z + 1, properties: 'delay=4' })).reason, /interact_block/);
+  });
   await t.step('build climbs when it may, and says what is left when it may not', async () => {
     const { x, z } = await t.arena(1400, 0, { give: ['stone_bricks 20', 'dirt 32'] });
     const parts = [{ block: 'stone_bricks', from: [x + 3, y, z + 3], to: [x + 3, y + 7, z + 3] }];
     const low = await failure('build', { parts });
-    assert(low.right >= 5 && low.right < 8 && low.problems.length > 0, JSON.stringify(low));
+    // Without jumping, a player on the ground sees the top of one block, not of two.
+    assert(low.right === 2 && low.problems.length > 0, JSON.stringify(low));
     assert.equal((await done('build', { parts, allow_pillar: true })).right, 8);
     assert.equal(await t.count('minecraft:dirt'), 32, 'the scaffolding is still there');
     // Floating blocks have nothing to be placed against.

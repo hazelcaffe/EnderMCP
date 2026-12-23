@@ -102,6 +102,29 @@ Only with `allow_dig`, and only what looks natural. It never breaks blocks peopl
 redstone, or anything next to water or lava. `mine` breaks exactly the kinds it was asked for, but leaves blocks next to
 lava alone.
 
+### Vein miners
+
+There is no adapter for them. `Vein` watches which connected blocks vanish after one was broken, so any vein miner that works
+on the server should be counted right, and so are plants that fall when their lower part goes.
+
+### Axiom
+
+Only its public API, only in creative mode, and with our own undo, because the API has none. Blocks with contents are left
+alone, because undo couldn't bring the contents back. Axiom's editor switches to spectator with a packet of its own instead of a
+command. `press_key` refuses its key (`reserveKey` in the adapter API). For players who have moved that key, `AiScope` also stops the
+packet, and those for the time, world settings and teleports, when the AI's input caused them.
+
+### Fair mining
+
+`mine` with `fair` never asks where ore is. `Sighting` remembers the wanted blocks that have had a free line to the player's
+eyes, up to 24 blocks away and in any direction, since a player can turn around. `Prospect` says where to dig while nothing is
+in sight: a square staircase to a good height for the ore, then lanes of 40 blocks, each 4 blocks
+from the last. One column between two lanes stays unseen, but most veins are wider than that, and closer lanes would find
+less per dug block. The heights come from the ore distribution of Minecraft 1.18 and later, with a second
+table for worlds that end at 0. For ore of other mods, the AI passes `fair_height`. `fairMining` in the config makes it the
+only way, because only the user can change that file. The path search still knows about hidden lava and water: dying is not
+what anyone means by fair.
+
 ### Where `mine` stands
 
 Breaking needs ground under the feet: floating or on a ladder it is five times slower, and once it kept a task busy forever.
@@ -191,6 +214,36 @@ address must be allowed as well.
 - The tool list is fixed at the first client tick, since clients cache it.
 - **JEI** was chosen as the real adapter. It is on every loader, and it knows the recipes of machines from almost any mod,
   which helps more than an adapter for one machine mod.
+
+### Adapters for popular mods are in `compat/`
+
+- Each is a folder of sources that is compiled into a loader's jar only if the mod exists for that loader and Minecraft
+  version. `compat/adapters.json` names the mods, `tests/mods.lock.json` pins their versions, so the build and the tests
+  use the same ones.
+- The mods come from Modrinth's Maven and are compile-only. Nothing of them is in this repository or in our jars, whatever
+  their licence. `BuiltInAdapters` loads an adapter by name only when its mod is there.
+- An adapter does what a player could do: it clicks slots, value boxes and blocks through the normal paths. Where a mod's own
+  screen or key sends a packet, the adapter calls the mod's code for it, with the mod's own checks for distance and view.
+- Mods whose knowledge is in a guide or in ponder scenes get a `_guide` tool, because the AI's own knowledge of them is often
+  for another version.
+
+### One hint per mod, not one long manual
+
+Claude Code cuts server instructions and tool descriptions at 2 KB. So each adapter gives one sentence there, and the rest is
+in the results of its tools: what to do next, and what went wrong.
+
+## Building
+
+### Blocks are placed by predicting the click
+
+`place_block` with `properties` and `build` ask Minecraft's own placement code what a click from a spot would give, and search
+for a spot and a point where it gives what is wanted. That also works for blocks of mods. The click waits one tick after
+the last turn of the head, because the server uses the direction it heard of at the end of the tick.
+
+### Climbing blocks go away again
+
+`build` with `allow_pillar` may climb on dirt or cobblestone, and puts a helping block where there is nothing to place against.
+It remembers these blocks and takes them away at the end, or sooner when the player is stuck on top of them.
 
 ## Testing
 

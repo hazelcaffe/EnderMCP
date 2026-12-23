@@ -21,7 +21,7 @@ final class BaritoneCommands {
     static final Map<String, Type> SETTINGS = Map.ofEntries(
             Map.entry("allowBreak", Type.BOOLEAN), Map.entry("allowPlace", Type.BOOLEAN), Map.entry("allowSprint", Type.BOOLEAN), Map.entry("allowParkour", Type.BOOLEAN),
             Map.entry("allowParkourPlace", Type.BOOLEAN), Map.entry("allowInventory", Type.BOOLEAN), Map.entry("allowDownward", Type.BOOLEAN),
-            Map.entry("legitMine", Type.BOOLEAN), Map.entry("mineScanDroppedItems", Type.BOOLEAN), Map.entry("minYLevelWhileMining", Type.INTEGER), Map.entry("maxYLevelWhileMining", Type.INTEGER),
+            Map.entry("legitMine", Type.BOOLEAN), Map.entry("legitMineYLevel", Type.INTEGER), Map.entry("mineScanDroppedItems", Type.BOOLEAN), Map.entry("minYLevelWhileMining", Type.INTEGER), Map.entry("maxYLevelWhileMining", Type.INTEGER),
             Map.entry("avoidance", Type.BOOLEAN), Map.entry("mobAvoidanceRadius", Type.INTEGER), Map.entry("backfill", Type.BOOLEAN), Map.entry("replantCrops", Type.BOOLEAN),
             Map.entry("farmWaitForGrowth", Type.BOOLEAN), Map.entry("followRadius", Type.INTEGER), Map.entry("followOffsetDistance", Type.NUMBER), Map.entry("maxFallHeightNoWater", Type.INTEGER),
             Map.entry("buildInLayers", Type.BOOLEAN), Map.entry("layerOrder", Type.BOOLEAN), Map.entry("layerHeight", Type.INTEGER), Map.entry("startAtLayer", Type.INTEGER),
