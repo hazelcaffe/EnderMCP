@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -12,5 +12,13 @@ export const props = Object.fromEntries(readFileSync(path.join(ROOT, 'gradle.pro
 export const MC = props.minecraft_version;
 export const QUILT_LOADER = '0.30.2';
 export const LOADERS = ['fabric', 'quilt', 'neoforge', 'forge'];
-export const jarFor = loader => path.join(ROOT, 'build', 'release',
+let jars = path.join(ROOT, 'build', 'release');
+/** Copies the jars, so a build during a test run can't change what is tested. */
+export function freezeJars() {
+  const copy = path.join(WORK, 'jars', String(process.pid));
+  cpSync(jars, copy, { recursive: true });
+  process.on('exit', () => rmSync(copy, { recursive: true, force: true }));
+  jars = copy;
+}
+export const jarFor = loader => path.join(jars,
   `mcmcp-${loader === 'quilt' ? 'fabric' : loader}-${MC}-${props.mod_version}.jar`);

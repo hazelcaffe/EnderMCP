@@ -9,7 +9,7 @@ function run(pid, action, a = 0, b = 0) {
     (error, out, err) => error ? reject(new Error(err || error.message)) : resolve(JSON.parse(out.trim().split(/\r?\n/).pop()))));
 }
 
-const KEYS = { end: [0x23, 0x14F], home: [0x24, 0x147], escape: [0x1B, 0x01], enter: [0x0D, 0x1C], space: [0x20, 0x39], e: [0x45, 0x12] };
+const KEYS = { end: [0x23, 0x14F], home: [0x24, 0x147], escape: [0x1B, 0x01], enter: [0x0D, 0x1C], space: [0x20, 0x39], e: [0x45, 0x12], t: [0x54, 0x14] };
 
 /** Acts as the person at the keyboard, on a game window that these tests opened. */
 export const player = pid => ({

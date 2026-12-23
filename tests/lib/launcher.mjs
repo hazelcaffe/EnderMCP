@@ -134,6 +134,7 @@ export async function prepareInstance(loader, { name = loader, mods = [], config
   const extra = [...mods];
   if (loader === 'fabric' || loader === 'quilt') extra.push(FABRIC_API());
   for (const m of extra) {
+    if (m.path) { await cp(m.path, path.join(dir, 'mods', path.basename(m.path))); continue; }
     const cached = await download(m.url, path.join(WORK, 'mod-cache', m.file), { sha512: m.sha512 });
     await cp(cached, path.join(dir, 'mods', m.file));
   }
@@ -181,6 +182,9 @@ export async function waitForLog(game, pattern, timeoutMs = 120000) {
     const text = await game.readLog();
     const m = text.match(pattern);
     if (m) return m;
+    // The loaders show such errors in a window and keep running.
+    const broken = text.match(/Incompatible mods found[^]*|Missing or unsupported mandatory dependencies[^]*|Mod loading has failed[^]*|---- Minecraft Crash Report ----[^]*/);
+    if (broken) throw new Error('The game did not start:\n' + broken[0].slice(0, 2000));
     if (game.child.exitCode !== null) throw new Error(`Game exited with ${game.child.exitCode}.\n${text.slice(-3000)}`);
     await new Promise(r => setTimeout(r, 250));
   }

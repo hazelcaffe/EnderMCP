@@ -8,7 +8,7 @@ import { player } from './window.mjs';
 
 /** Commands the tests need to set up the world. They are on the allowlist of the test instances only. */
 const SETUP_COMMANDS = ['time set *', 'setblock **', 'fill **', 'give **', 'tp **', 'summon **', 'kill **', 'clear **', 'effect **', 'data **',
-  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival'];
+  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival', 'gamemode creative', 'experience **'];
 
 export const results = path.resolve(import.meta.dirname, '..', 'results');
 
@@ -17,6 +17,8 @@ class Test {
   constructor(o) { Object.assign(this, o); this.passed = []; this.failed = []; this.y = -60; }
 
   async step(name, fn) {
+    // ONLY=regex runs matching steps, for a quick second look at one of them.
+    if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
     const t0 = Date.now();
     try {
       await fn();
@@ -72,8 +74,27 @@ class Test {
   }
 }
 
+/** Title screen, Singleplayer, first world in the list. The test options set the GUI scale to 2. */
+async function openOnlyWorld(mcp, me) {
+  const open = async () => (await mcp.call('get_status')).open_screen;
+  await until(async () => await open() === 'minecraft:title', { timeoutMs: 90000 });
+  const { width, height } = await me.info();
+  const w = width / 2, h = height / 2;
+  for (let i = 0; await open() === 'minecraft:title' && i < 10; i++) {
+    await me.click(w, 2 * (Math.floor(h / 4) + 48 + 10));
+    await sleep(500);
+  }
+  await until(async () => await open() === 'minecraft:select_world');
+  for (let i = 0; await open() === 'minecraft:select_world' && i < 10; i++) {
+    await me.click(w, 2 * (48 + 22));
+    await sleep(300);
+    if (await open() === 'minecraft:select_world') await me.click(2 * (w / 2 - 79), 2 * (h - 42));
+    await sleep(700);
+  }
+}
+
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = [], config = {}, name = 'test-' + loader, maxMinutes = 5 } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = {}, name = 'test-' + loader, maxMinutes = 5 } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;
@@ -81,12 +102,17 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
-    game = await launch(instance, { world: await createFlatWorld(instance.dir) });
+    const world = await createFlatWorld(instance.dir);
+    // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
+    // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
+    const byHand = loader === 'forge';
+    game = await launch(instance, byHand ? {} : { world });
     await waitForLog(game, /MCP server ready/);
     const token = await readToken(instance);
     const mcp = await connect(token, { port });
-    await waitForWorld(mcp);
     const me = player(game.pid);
+    if (byHand) await openOnlyWorld(mcp, me);
+    await waitForWorld(mcp);
     await me.toBack();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });
     for (const suite of suites) await suite(t);
