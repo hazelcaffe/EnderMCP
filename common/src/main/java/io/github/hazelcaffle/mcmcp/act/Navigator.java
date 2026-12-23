@@ -35,7 +35,7 @@ public final class Navigator {
     private double bestEstimate = Double.MAX_VALUE;
     private int fruitless;
     private int airborne;
-    private int noAir;
+    private final Breath breath = new Breath();
 
     /**
      * @param mustStay positions that may never be dug
@@ -75,9 +75,7 @@ public final class Navigator {
             p.getAbilities().flying = false;
             p.onUpdateAbilities();
         }
-        if (p.getAirSupply() < 40 && p.isUnderWater()) {
-            if (++noAir > 100) throw new ToolException("the player is running out of air");
-            mod.controls().jump();
+        if (breath.tick(mod, p)) {
             walker = null;
             search = null;
             return false;
@@ -122,7 +120,7 @@ public final class Navigator {
         String s = "";
         if (!options.dig()) s = "allow_dig";
         if (options.pillar() == 0) s += (s.isEmpty() ? "" : " or ") + "allow_pillar";
-        return s.isEmpty() ? "" : ". Try " + s + ", or another target";
+        return s.isEmpty() ? "" : ". Try goto with " + s + ", or another target";
     }
 
     /** Starts a search from where the player stands. Returns false while in the air. */

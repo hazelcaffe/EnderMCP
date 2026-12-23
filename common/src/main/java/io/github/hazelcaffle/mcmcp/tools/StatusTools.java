@@ -6,6 +6,7 @@ import io.github.hazelcaffle.mcmcp.game.Describe;
 import io.github.hazelcaffle.mcmcp.game.Screens;
 import io.github.hazelcaffle.mcmcp.mcp.Schema;
 import io.github.hazelcaffle.mcmcp.mcp.ToolResult;
+import io.github.hazelcaffle.mcmcp.task.PlayerControl;
 import io.github.hazelcaffle.mcmcp.tool.Json;
 import io.github.hazelcaffle.mcmcp.tool.Tool;
 import io.github.hazelcaffle.mcmcp.tool.Tool.Access;
@@ -69,7 +70,7 @@ final class StatusTools {
         if (p.isSleeping()) Json.put(o, "sleeping", true);
         if (p.isPassenger()) Json.put(o, "riding", Describe.id(p.getVehicle()));
         if (p.isInWater()) Json.put(o, "in_water", true);
-        if (p.isInLava()) Json.put(o, "in_lava", true);
+        Json.put(o, "danger", PlayerControl.danger(mc));
         ItemStack held = p.getMainHandItem();
         if (!held.isEmpty()) o.add("held", Describe.stack(held));
         long day = level.getDayTime();

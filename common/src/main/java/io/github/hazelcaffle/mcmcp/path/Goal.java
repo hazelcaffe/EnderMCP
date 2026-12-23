@@ -12,6 +12,9 @@ public interface Goal {
     /** A guess, never too high, of the ticks needed to get there. */
     double estimate(int x, int y, int z);
 
+    /** Extra ticks that this position costs compared to a better one. The search weighs them against a longer way. */
+    default double handicap(int x, int y, int z) { return 0; }
+
     /** Within a distance of a block, measured between block positions. 0 means exactly there. */
     static Goal near(BlockPos target, int range) {
         return new Goal() {
@@ -50,6 +53,12 @@ public interface Goal {
             @Override public double estimate(int x, int y, int z) {
                 double best = Double.POSITIVE_INFINITY;
                 for (Goal g : goals) best = Math.min(best, g.estimate(x, y, z));
+                return best;
+            }
+
+            @Override public double handicap(int x, int y, int z) {
+                double best = Double.POSITIVE_INFINITY;
+                for (Goal g : goals) if (g.isReached(x, y, z)) best = Math.min(best, g.handicap(x, y, z));
                 return best;
             }
         };

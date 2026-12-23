@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.McMcp;
 import io.github.hazelcaffle.mcmcp.act.Aim;
 import io.github.hazelcaffle.mcmcp.act.Breaker;
+import io.github.hazelcaffle.mcmcp.act.Breath;
 import io.github.hazelcaffle.mcmcp.act.Collector;
 import io.github.hazelcaffle.mcmcp.act.Items;
 import io.github.hazelcaffle.mcmcp.act.Navigator;
@@ -18,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -39,6 +41,10 @@ public final class MineTask extends Task {
     private static final int GOALS = 24;
     /** How long to wait before believing that the server accepted a broken block. */
     private static final int CONFIRM_TICKS = 15;
+    /** How long the player may take to sink to the ground of the water. */
+    private static final int SETTLE_TICKS = 40;
+    /** Breaking takes five times as long with the head under water. A dry spot is worth a detour of this many ticks. */
+    private static final double UNDER_WATER = 60;
 
     private record Broken(BlockPos pos, Block block, long tick) {}
 
@@ -62,6 +68,12 @@ public final class MineTask extends Task {
     private long tick;
     private int nextToLava;
     private Block needsTool;
+    private final Breath breath = new Breath();
+    private int settling;
+    /** The player stands where the path search wanted it to. */
+    private boolean arrived;
+    private int futile;
+    private int interrupted;
 
     public MineTask(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, int radius, PathOptions options) {
         super(mod);
@@ -87,6 +99,18 @@ public final class MineTask extends Task {
         confirm(mc.level);
         mod.controls().take();
 
+        try {
+            if (breath.tick(mod, p)) {
+                // Some blocks take longer than one breath.
+                if (breaker != null && ++interrupted >= 2) skipped.add(breaker.pos());
+                breaker = null;
+                navigator = null;
+                arrived = false;
+                return null;
+            }
+        } catch (ToolException e) {
+            throw new ToolException(e.getMessage() + ", mined " + mined + "/" + wanted);
+        }
         if (breaker != null) {
             BlockPos pos = breaker.pos();
             try {
@@ -110,11 +134,21 @@ public final class MineTask extends Task {
             return "mined " + mined + "/" + wanted;
         }
 
+        if (settling > 0) {
+            settling--;
+            if (p.onGround()) settling = 0;
+            else {
+                if (p.isInWater()) mod.controls().sneak();
+                return null;
+            }
+        }
         boolean steady = navigator == null || navigator.canPause(p);
-        if (steady && (navigator == null || tick % 4 == 0) && p.onGround()) {
+        // With the head under water, only from the spot that the path search found to be the best.
+        if (steady && (navigator == null || tick % 4 == 0) && p.onGround() && (arrived || !p.isUnderWater())) {
             BlockPos next = nearestVisible(mc);
             if (next != null) {
                 navigator = null;
+                futile = 0;
                 breaker = new Breaker(mod, mc, next);
                 return null;
             }
@@ -122,8 +156,10 @@ public final class MineTask extends Task {
         if (navigator != null) {
             try {
                 if (!navigator.tick(mc)) return null;
-                // Arrived, but nothing can be hit from here after all.
-                if (nearestVisible(mc) == null) skipNearby(p);
+                // Arrived, but nothing can be hit from here after all, or it keeps going wrong.
+                if (nearestVisible(mc) == null || ++futile > 3) skipNearby(p);
+                arrived = true;
+                if (!p.onGround()) settling = SETTLE_TICKS;
             } catch (ToolException e) {
                 navigator = null;
                 if (!dropSpots.isEmpty() && startCollecting(mc)) return null;
@@ -137,6 +173,7 @@ public final class MineTask extends Task {
         if (targets.isEmpty()) throw new ToolException(whyNothing());
         List<Goal> goals = new ArrayList<>();
         for (BlockPos t : targets.subList(0, Math.min(GOALS, targets.size()))) goals.add(goal(p, t));
+        arrived = false;
         navigator = new Navigator(mod, Goal.any(goals), options, skipped::contains, (pos, block) -> {
             if (match.test(block.defaultBlockState())) count(pos, block);
         });
@@ -145,6 +182,7 @@ public final class MineTask extends Task {
 
     private void count(BlockPos pos, Block block) {
         mined++;
+        interrupted = 0;
         dropSpots.add(pos);
         unconfirmed.add(new Broken(pos, block, tick));
     }
@@ -245,7 +283,14 @@ public final class MineTask extends Task {
     }
 
     private void skipNearby(LocalPlayer p) {
-        for (BlockPos t : targets) if (t.getCenter().distanceToSqr(p.getEyePosition()) <= 30) skipped.add(t);
+        futile = 0;
+        BlockPos nearest = null;
+        for (BlockPos t : targets) {
+            if (t.getCenter().distanceToSqr(p.getEyePosition()) <= 30) skipped.add(t);
+            if (nearest == null || t.distSqr(p.blockPosition()) < nearest.distSqr(p.blockPosition())) nearest = t;
+        }
+        // Always give up on something, so that this ends.
+        if (nearest != null) skipped.add(nearest);
     }
 
     /** Somewhere the block can be hit from. While digging, also right next to it. */
@@ -256,6 +301,7 @@ public final class MineTask extends Task {
             @Override
             public boolean isReached(int x, int y, int z) {
                 if (!near.isReached(x, y, z) && !target.closerThan(new BlockPos(x, y, z), 5.5)) return false;
+                if (isAfloat(p.level(), new BlockPos(x, y, z))) return false;
                 int dx = Math.abs(x - target.getX()), dz = Math.abs(z - target.getZ()), up = target.getY() - y;
                 if (dx + dz == 0 && up == -1) return false;
                 if (options.dig() && (dx + dz == 0 && up >= 0 && up <= 2 || dx + dz == 1 && (up == 0 || up == 1))) return true;
@@ -263,6 +309,17 @@ public final class MineTask extends Task {
             }
 
             @Override public double estimate(int x, int y, int z) { return near.estimate(x, y, z); }
+
+            @Override public double handicap(int x, int y, int z) {
+                return p.level().getFluidState(new BlockPos(x, y + 1, z)).is(FluidTags.WATER) ? UNDER_WATER : 0;
+            }
         };
+    }
+
+    /** In water or on a ladder without ground under the feet. Breaking takes a stand. */
+    private static boolean isAfloat(Level level, BlockPos pos) {
+        BlockState in = level.getBlockState(pos);
+        if (in.getFluidState().isEmpty() && !in.is(BlockTags.CLIMBABLE)) return false;
+        return in.getCollisionShape(level, pos).isEmpty() && level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
     }
 }

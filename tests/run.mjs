@@ -6,7 +6,7 @@ import { LOADERS, freezeJars } from './lib/versions.mjs';
 const args = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const verbose = process.argv.includes('-v');
 const loaders = !args[0] || args[0] === 'all' ? LOADERS : args[0].split(',');
-const groups = !args[1] || args[1] === 'all' ? ['server+smoke+see', 'move', 'mine+screen', 'act', 'content', 'adapters', 'baritone', 'lan'] : args[1].split(',');
+const groups = !args[1] || args[1] === 'all' ? ['server+smoke+see', 'move', 'mine+screen', 'act', 'content', 'adapters', 'baritone', 'lan', 'nature'] : args[1].split(',');
 // Two games at a time: twice as fast, without filling the memory.
 const parallel = Number(process.env.JOBS ?? 2);
 

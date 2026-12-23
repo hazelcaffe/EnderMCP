@@ -97,10 +97,22 @@ Only with `allow_dig`, and only what looks natural. It never breaks blocks peopl
 redstone, or anything next to water or lava. `mine` breaks exactly the kinds it was asked for, but leaves blocks next to
 lava alone.
 
+### Where `mine` stands
+
+Breaking needs ground under the feet: floating or on a ladder it is five times slower, and once it kept a task busy forever.
+With the head under water it is five times slower too, so such a spot costs 60 ticks extra in the path search. A dry spot
+nearby wins, but clay on the ground of a lake can still be mined. The player comes up for air in time, and a block that takes
+longer than one breath is given up.
+
 ### Climbing up by pillaring, but no bridges
 
 `allow_pillar` places dirt or cobblestone below the feet. Building bridges over gaps was left out: it is slow to do safely
 and a mistake drops the player. This is listed as a limitation in the README.
+
+### Tests in natural terrain
+
+Most in-game tests build their own area in a superflat world, so they are quick and exact. That hid problems with water and
+slopes, so the `nature` suite plays a normal world with a fixed seed from an empty inventory to an iron bucket.
 
 ### Baritone is optional and called by reflection
 

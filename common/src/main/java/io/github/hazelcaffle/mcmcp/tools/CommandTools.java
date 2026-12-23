@@ -50,6 +50,8 @@ final class CommandTools {
         });
         if (!ctx.mod().commands().allows(command)) askPlayer(command, ctx);
 
+        String name = command.split(" ", 2)[0];
+        boolean offered = ctx.onClient(mc -> mc.player.connection.getCommands().getRoot().getChild(name) != null);
         long before = ctx.onClient(mc -> {
             long id = ctx.mod().chat().lastId();
             mc.player.connection.sendCommand(command);
@@ -58,7 +60,9 @@ final class CommandTools {
         JsonArray feedback = new JsonArray();
         for (ChatLog.Entry e : collectFeedback(ctx.mod().chat(), before)) feedback.add(Json.untrusted(e.text()));
         JsonObject out = Json.obj("sent", "/" + command, "feedback_untrusted", feedback);
-        if (feedback.isEmpty()) Json.put(out, "note", "No feedback arrived. The command may still have worked. Check the result another way.");
+        if (!offered) Json.put(out, "note", "The game doesn't offer /" + name + " to this player. In singleplayer, commands like /time only work with cheats on: "
+                + "Allow Commands when creating the world, or Open to LAN with Allow Commands. Tell the player, or do it without the command.");
+        else if (feedback.isEmpty()) Json.put(out, "note", "No feedback arrived. The command may still have worked. Check the result another way.");
         return ToolResult.json(out);
     }
 

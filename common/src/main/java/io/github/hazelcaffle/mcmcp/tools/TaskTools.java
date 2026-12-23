@@ -79,7 +79,7 @@ final class TaskTools {
             TaskRecord r = args.has("task_id") ? control.find(args.str("task_id")) : control.current();
             if (r == null) throw new ToolException("No task is running.");
             if (r == control.current()) control.stop("cancelled");
-            return control.describe(mc, r);
+            return control.report(mc, r);
         }))));
 
         tools.add(new Tool("stop_everything", "Stop everything",
@@ -88,7 +88,7 @@ final class TaskTools {
             TaskRecord r = ctx.mod().playerControl().current();
             ctx.mod().playerControl().stop("stopped by stop_everything");
             ctx.mod().approvals().denyOpen();
-            return Json.obj("stopped", true, "task", r == null ? null : ctx.mod().playerControl().describe(mc, r));
+            return Json.obj("stopped", true, "task", r == null ? null : ctx.mod().playerControl().report(mc, r));
         }))));
     }
 
@@ -126,7 +126,7 @@ final class TaskTools {
             Thread.currentThread().interrupt();
             throw new ToolException("The request was interrupted. The task goes on. Check it with task_status.");
         }
-        JsonObject o = ctx.mod().clientThread().call(ToolContext.DEFAULT_TIMEOUT_MS, () -> ctx.mod().playerControl().describe(Minecraft.getInstance(), r));
+        JsonObject o = ctx.mod().clientThread().call(ToolContext.DEFAULT_TIMEOUT_MS, () -> ctx.mod().playerControl().report(Minecraft.getInstance(), r));
         return ToolResult.json(o);
     }
 }

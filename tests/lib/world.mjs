@@ -4,8 +4,8 @@ import * as n from './nbt.mjs';
 
 const layer = (block, height) => n.compound({ block: n.str(block), height: n.int(height) });
 
-/** Writes a new superflat survival world with cheats. The ground's surface is at y = -60. */
-export async function createFlatWorld(instanceDir, name = 'mcmcp-test') {
+/** Writes a new survival world with cheats, without monsters: superflat with the surface at y = -60, or natural if a seed is given. */
+export async function createWorld(instanceDir, { name = 'mcmcp-test', seed } = {}) {
   const dir = path.join(instanceDir, 'saves', name);
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
@@ -20,17 +20,17 @@ export async function createFlatWorld(instanceDir, name = 'mcmcp-test') {
   await writeFile(path.join(dir, 'level.dat'), n.writeNbt(n.compound({
     Data: n.compound({
       DataVersion: n.int(3955), version: n.int(19133), LevelName: n.str(name), GameType: n.int(0), allowCommands: n.byte(1),
-      Difficulty: n.byte(2), hardcore: n.byte(0), initialized: n.byte(1), Time: n.long(0), DayTime: n.long(1000), LastPlayed: n.long(Date.now()),
+      Difficulty: n.byte(2), hardcore: n.byte(0), initialized: n.byte(seed === undefined ? 1 : 0), Time: n.long(0), DayTime: n.long(1000), LastPlayed: n.long(Date.now()),
       SpawnX: n.int(0), SpawnY: n.int(-60), SpawnZ: n.int(0), SpawnAngle: n.float(0),
       raining: n.byte(0), thundering: n.byte(0), clearWeatherTime: n.int(1000000),
       Version: n.compound({ Id: n.int(3955), Name: n.str('1.21.1'), Series: n.str('main'), Snapshot: n.byte(0) }),
       GameRules: n.compound(Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, n.str(v)]))),
       WorldGenSettings: n.compound({
-        seed: n.long(1), generate_features: n.byte(0), bonus_chest: n.byte(0),
+        seed: n.long(seed ?? 1), generate_features: n.byte(0), bonus_chest: n.byte(0),
         dimensions: n.compound({
           'minecraft:overworld': n.compound({
             type: n.str('minecraft:overworld'),
-            generator: n.compound({
+            generator: seed !== undefined ? noise('minecraft:overworld', 'minecraft:overworld') : n.compound({
               type: n.str('minecraft:flat'),
               settings: n.compound({
                 biome: n.str('minecraft:plains'), lakes: n.byte(0), features: n.byte(0),

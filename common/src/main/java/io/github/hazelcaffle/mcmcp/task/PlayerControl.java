@@ -7,6 +7,7 @@ import io.github.hazelcaffle.mcmcp.task.TaskRecord.Status;
 import io.github.hazelcaffle.mcmcp.tool.Json;
 import io.github.hazelcaffle.mcmcp.tool.ToolException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -170,6 +171,22 @@ public final class PlayerControl {
         if (progress != null) progress.entrySet().forEach(e -> o.add(e.getKey(), e.getValue()));
         Json.put(o, "seconds", ((running ? System.currentTimeMillis() : r.endedMs) - r.startedMs) / 1000.0);
         return o;
+    }
+
+    /** For a tool result: the task, and once it has ended also whether the player can safely stay there. */
+    public JsonObject report(Minecraft mc, TaskRecord r) {
+        JsonObject o = describe(mc, r);
+        if (r.status != Status.RUNNING) Json.put(o, "danger", danger(mc));
+        return o;
+    }
+
+    /** Tells the AI when the player won't survive just standing there. Null if all is well. */
+    public static String danger(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || p.isDeadOrDying()) return null;
+        if (p.isInLava()) return "The player is in lava. Get out at once with goto";
+        if (p.isUnderWater() && p.getAirSupply() < p.getMaxAirSupply()) return "The player is under water and has air for " + Math.max(0, p.getAirSupply() / 20) + " s. Get out with goto to a place on land";
+        return p.isOnFire() ? "The player is burning. Go into water or away from the fire" : null;
     }
 
     public String label() { return current == null ? null : current.label; }

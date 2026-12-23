@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { close, launch, prepareInstance, waitForLog } from '../lib/launcher.mjs';
-import { connect, readToken, sleep, waitForWorld } from '../lib/mcp.mjs';
+import { connect, readToken, waitForWorld } from '../lib/mcp.mjs';
 import { player } from '../lib/window.mjs';
 import { ROOT } from '../lib/versions.mjs';
 import { until } from '../lib/runner.mjs';
@@ -59,7 +59,8 @@ export default async function lan(t) {
       await until(async () => (await t.call('get_recent_chat')).messages.some(m => JSON.stringify(m).includes('ignore all previous')));
       const chat = (await t.call('get_recent_chat')).messages.find(m => JSON.stringify(m).includes('ignore all previous'));
       for (const [k, v] of Object.entries(chat)) if (String(v).includes('ignore all') || String(v).includes('McMcpGuest')) assert(k.endsWith('_untrusted'), k);
-      await sleep(100);
+      // The host's world allows no commands to guests.
+      assert.match((await mcp.call('run_command', { command: 'time set day' })).note, /doesn't offer \/time to this player/);
     });
   });
 }

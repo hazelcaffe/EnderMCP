@@ -1,6 +1,6 @@
 // Milestone 1 check: does each loader start and load the mod? node launch-check.mjs [loader...]
 import { close, launch, prepareInstance, waitForLog } from './lib/launcher.mjs';
-import { createFlatWorld } from './lib/world.mjs';
+import { createWorld } from './lib/world.mjs';
 import { LOADERS } from './lib/versions.mjs';
 
 const loaders = process.argv.slice(2).length ? process.argv.slice(2) : LOADERS;
@@ -10,7 +10,7 @@ for (const loader of loaders) {
   let game;
   try {
     const instance = await prepareInstance(loader, { name: 'launch-' + loader });
-    const world = await createFlatWorld(instance.dir);
+    const world = await createWorld(instance.dir);
     game = await launch(instance, { world });
     const init = await waitForLog(game, /mc-mcp starting on (\w+) (\S+)/);
     if (init[1] !== loader) throw new Error(`Expected ${loader}, mod reported ${init[1]}`);

@@ -3,21 +3,22 @@ import assert from 'node:assert/strict';
 import { MODS } from '../lib/mods.mjs';
 import { sleep, until } from '../lib/runner.mjs';
 
-const TECH_REBORN = {
-  jars: ['techreborn-fabric', 'reborncore-fabric', 'jei-fabric', 'config-fabric'], id: 'techreborn', ore: 'techreborn:tin_ore', drop: 'techreborn:raw_tin', tool: 'iron_pickaxe',
-  machine: 'techreborn:iron_alloy_furnace', title: 'Iron Alloy Furnace', recipeFor: 'techreborn:tin_ingot', inside: 'techreborn:raw_tin',
+const STORAGE_DRAWERS = {
+  id: 'storagedrawers', ore: 'storagedrawers:oak_full_drawers_1', drop: 'storagedrawers:oak_full_drawers_1', tool: 'iron_axe',
+  machine: 'storagedrawers:oak_full_drawers_2', title: 'Oak Drawers 1x2', recipeFor: 'storagedrawers:oak_full_drawers_1', sneakOpen: true,
 };
 const SETS = {
-  fabric: TECH_REBORN,
-  quilt: TECH_REBORN,
+  fabric: {
+    jars: ['techreborn-fabric', 'reborncore-fabric', 'jei-fabric', 'config-fabric'], id: 'techreborn', ore: 'techreborn:tin_ore', drop: 'techreborn:raw_tin', tool: 'iron_pickaxe',
+    machine: 'techreborn:iron_alloy_furnace', title: 'Iron Alloy Furnace', recipeFor: 'techreborn:tin_ingot', inside: 'techreborn:raw_tin',
+  },
+  // Tech Reborn doesn't allow Quilt.
+  quilt: { jars: ['storagedrawers-fabric', 'jei-fabric', 'config-fabric'], ...STORAGE_DRAWERS },
   neoforge: {
     jars: ['mekanism-neoforge', 'jei-neoforge', 'config-neoforge'], id: 'mekanism', ore: 'mekanism:tin_ore', drop: 'mekanism:raw_tin', tool: 'iron_pickaxe',
     machine: 'mekanism:enrichment_chamber', title: 'Enrichment Chamber', recipeFor: 'mekanism:ingot_tin', inside: 'mekanism:raw_tin', jei: ['mekanism:enriched_redstone', 'mekanism:enriching'],
   },
-  forge: {
-    jars: ['storagedrawers-forge', 'jei-forge', 'config-forge'], id: 'storagedrawers', ore: 'storagedrawers:oak_full_drawers_1', drop: 'storagedrawers:oak_full_drawers_1', tool: 'iron_axe',
-    machine: 'storagedrawers:oak_full_drawers_2', title: 'Oak Drawers 1x2', recipeFor: 'storagedrawers:oak_full_drawers_1', sneakOpen: true,
-  },
+  forge: { jars: ['storagedrawers-forge', 'jei-forge', 'config-forge'], ...STORAGE_DRAWERS },
 };
 
 content.mods = loader => SETS[loader].jars.map(j => MODS[j]);

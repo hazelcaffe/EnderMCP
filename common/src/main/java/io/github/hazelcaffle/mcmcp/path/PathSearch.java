@@ -29,8 +29,12 @@ public final class PathSearch {
         Node(int x, int y, int z, double estimate) { this.x = x; this.y = y; this.z = z; this.estimate = estimate; }
     }
 
-    /** A queue entry. Nodes that got cheaper are added again, and outdated entries are skipped. */
-    private record Entry(Node node, double total) implements Comparable<Entry> {
+    /**
+     * A queue entry. Nodes that got cheaper are added again, and outdated entries are skipped.
+     *
+     * @param end the path ends at this node, with the goal's handicap in the total
+     */
+    private record Entry(Node node, double total, boolean end) implements Comparable<Entry> {
         @Override public int compareTo(Entry o) { return Double.compare(total, o.total); }
     }
 
@@ -47,6 +51,7 @@ public final class PathSearch {
     private final Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
     private final PriorityQueue<Entry> open = new PriorityQueue<>();
     private Node best;
+    private Entry cheapestEnd;
     private Result result;
     private boolean sawEdge;
 
@@ -59,7 +64,7 @@ public final class PathSearch {
         start.total = start.estimate;
         start.height = height;
         best = start;
-        open.add(new Entry(start, start.total));
+        open.add(new Entry(start, start.total, false));
     }
 
     private Node node(int x, int y, int z) {
@@ -77,13 +82,19 @@ public final class PathSearch {
             Entry e = open.poll();
             if (e == null) return result = finish(best, false);
             Node n = e.node;
+            if (e.end) return result = finish(n, true);
             if (n.closed || e.total > n.total) continue;
             n.closed = true;
-            if (goal.isReached(n.x, n.y, n.z)) return result = finish(n, true);
+            if (goal.isReached(n.x, n.y, n.z)) {
+                double handicap = goal.handicap(n.x, n.y, n.z);
+                if (handicap <= 0) return result = finish(n, true);
+                Entry last = new Entry(n, n.cost + handicap, true);
+                if (cheapestEnd == null || last.total < cheapestEnd.total) open.add(cheapestEnd = last);
+            }
             if (n.estimate < best.estimate - 1e-6) best = n;
             if (nodes.size() > MAX_NODES) {
                 sawEdge = true;
-                return result = finish(best, false);
+                return result = cheapestEnd != null ? finish(cheapestEnd.node, true) : finish(best, false);
             }
             if (!sawEdge && (world.cell(n.x + 1, n.y, n.z).has(Cell.UNKNOWN) || world.cell(n.x - 1, n.y, n.z).has(Cell.UNKNOWN)
                     || world.cell(n.x, n.y, n.z + 1).has(Cell.UNKNOWN) || world.cell(n.x, n.y, n.z - 1).has(Cell.UNKNOWN))) sawEdge = true;
@@ -98,7 +109,7 @@ public final class PathSearch {
                 to.kind = kind;
                 to.breaks = breaks;
                 to.placed = n.placed + (kind == PathStep.Kind.PILLAR ? 1 : 0);
-                open.add(new Entry(to, to.total));
+                open.add(new Entry(to, to.total, false));
             });
             if ((i & 15) == 15 && System.nanoTime() > end) return null;
         }

@@ -169,11 +169,18 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   return { child, pid: child.pid, logFile, exited, readLog: () => readFile(logFile, 'utf8').catch(() => '') };
 }
 
-/** Closes only the process this launcher started. */
+/** Closes only the process this launcher started, and what that started (Quilt shows its errors from a second process). */
 export async function close(game) {
   if (game.child.exitCode !== null) return;
-  game.child.kill();
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(game.child.pid), '/T', '/F']);
+  else game.child.kill();
   await Promise.race([game.exited, new Promise(r => setTimeout(r, 8000))]);
+}
+
+/** Asks the window to close, and returns the exit code or 'still running'. */
+export async function closeNormally(game, timeoutMs = 20000) {
+  spawnSync('taskkill', ['/PID', String(game.child.pid)]);
+  return Promise.race([game.exited, new Promise(r => setTimeout(() => r('still running'), timeoutMs))]);
 }
 
 export async function waitForLog(game, pattern, timeoutMs = 120000) {
@@ -183,7 +190,7 @@ export async function waitForLog(game, pattern, timeoutMs = 120000) {
     const m = text.match(pattern);
     if (m) return m;
     // The loaders show such errors in a window and keep running.
-    const broken = text.match(/Incompatible mods found[^]*|Missing or unsupported mandatory dependencies[^]*|Mod loading has failed[^]*|---- Minecraft Crash Report ----[^]*/);
+    const broken = text.match(/Incompatible mods found[^]*|Missing or unsupported mandatory dependencies[^]*|Mod loading has failed[^]*|---- Quilt Loader: Failed to load[^]*|---- Minecraft Crash Report ----[^]*/);
     if (broken) throw new Error('The game did not start:\n' + broken[0].slice(0, 2000));
     if (game.child.exitCode !== null) throw new Error(`Game exited with ${game.child.exitCode}.\n${text.slice(-3000)}`);
     await new Promise(r => setTimeout(r, 250));

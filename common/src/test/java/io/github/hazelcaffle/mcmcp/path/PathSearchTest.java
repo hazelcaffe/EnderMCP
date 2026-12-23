@@ -184,6 +184,26 @@ class PathSearchTest {
         assertEquals(new BlockPos(0, 1, 0), find(w, PathOptions.WALK, goal).steps().getLast().pos());
     }
 
+    @Test void weighsABadSpotAgainstALongerWay() {
+        assertEquals(new BlockPos(8, 1, 0), endWithBadSpotAt(0, "#########", "..S......", "........."));
+        assertEquals(new BlockPos(0, 1, 0), endWithBadSpotAt(0, "#".repeat(30), "..S" + ".".repeat(27), ".".repeat(30)));
+        // A bad spot is better than none.
+        assertEquals(new BlockPos(0, 1, 0), endWithBadSpotAt(0, "#########", "..S.....#", "........#", "........#"));
+    }
+
+    /** Both ends of the world are goals, and the one at x costs 60 ticks extra. */
+    private static BlockPos endWithBadSpotAt(int x, String... world) {
+        GridWorld w = new GridWorld(world);
+        Goal both = Goal.any(List.of(Goal.near(new BlockPos(0, 1, 0), 0), Goal.near(new BlockPos(w.width - 1, 1, 0), 0)));
+        PathSearch.Result r = find(w, PathOptions.WALK, new Goal() {
+            @Override public boolean isReached(int px, int py, int pz) { return both.isReached(px, py, pz); }
+            @Override public double estimate(int px, int py, int pz) { return both.estimate(px, py, pz); }
+            @Override public double handicap(int px, int py, int pz) { return px == x ? 60 : 0; }
+        });
+        assertTrue(r.complete());
+        return r.steps().getLast().pos();
+    }
+
     /** Compares with a plain flood fill in random worlds: the search finds a path exactly when there is one. */
     @Test void agreesWithAFloodFill() {
         Random random = new Random(7);

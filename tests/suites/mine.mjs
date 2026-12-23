@@ -1,6 +1,6 @@
 // mine and collect_items.
 import assert from 'node:assert/strict';
-import { sleep } from '../lib/runner.mjs';
+import { sleep, until } from '../lib/runner.mjs';
 
 export default async function mine(t) {
   const y = t.y;
@@ -55,6 +55,26 @@ export default async function mine(t) {
     const r = await t.task('mine', { blocks: ['#minecraft:logs'], count: 5, allow_pillar: true });
     assert.equal(r.reason, 'mined 5/5', JSON.stringify(r));
     assert.equal(r.collected['minecraft:oak_log'], 5);
+  });
+  await t.step('mine works under water and comes up for air', async () => {
+    const { x, z } = await t.arena(300, 0, { give: ['stone_pickaxe'] });
+    // A deep pool with ore that hangs in the water, so it can only be broken from the bottom.
+    await t.cmd(`fill ${x + 2} ${y} ${z + 2} ${x + 8} ${y + 4} ${z + 8} glass`, `fill ${x + 3} ${y} ${z + 3} ${x + 7} ${y + 4} ${z + 7} water`,
+      `setblock ${x + 5} ${y + 3} ${z + 5} iron_ore`, `fill ${x + 4} ${y - 1} ${z + 4} ${x + 6} ${y - 1} ${z + 6} clay`, `tp @s ${x + 3.5} ${y + 4} ${z + 3.5}`);
+    await until(async () => /under water/.test((await t.status()).danger));
+    let r = await t.task('mine', { blocks: ['iron_ore'], radius: 12 });
+    assert.equal(r.reason, 'mined 1/1', JSON.stringify(r));
+    // By hand this takes longer than one breath.
+    r = await t.task('mine', { blocks: ['clay'], count: 3, radius: 12 });
+    assert.equal(r.reason, 'mined 3/3', JSON.stringify(r));
+    assert.equal((await t.status()).health, '20.0/20.0');
+  });
+  await t.step('mine gives up on what it only sees from a ladder', async () => {
+    const { x, z } = await t.arena(300, 0, { give: ['stone_pickaxe'] });
+    await t.cmd(`fill ${x + 4} ${y} ${z} ${x + 4} ${y + 7} ${z} bedrock`, `setblock ${x + 4} ${y + 7} ${z} iron_ore`, `fill ${x + 3} ${y} ${z} ${x + 3} ${y + 6} ${z} ladder[facing=west]`);
+    const r = await t.task('mine', { blocks: ['iron_ore'], radius: 12, allow_dig: false });
+    assert.equal(r.status, 'failed', JSON.stringify(r));
+    assert.match(r.reason, /mined 0\/1/);
   });
   await t.step('collect_items picks up what is asked for', async () => {
     const { x, z } = await t.arena(300, 0);

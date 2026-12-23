@@ -1,8 +1,9 @@
 // Runs in-game suites: one real game per loader, driven only through MCP and the keyboard and mouse.
+import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { close, launch, prepareInstance, waitForLog } from './launcher.mjs';
-import { createFlatWorld } from './world.mjs';
+import { close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
+import { createWorld } from './world.mjs';
 import { connect, readToken, sleep, until, waitForWorld } from './mcp.mjs';
 import { player } from './window.mjs';
 
@@ -94,7 +95,7 @@ async function openOnlyWorld(mcp, me) {
 }
 
 /** Launches one loader and runs the suites in order. Returns { loader, passed, failed, seconds }. */
-export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), name = 'test-' + loader, maxMinutes = 5 } = {}) {
+export async function runLoader(loader, suites, { port, verbose = false, mods = suites.flatMap(s => s.mods?.(loader) ?? []), config = Object.assign({}, ...suites.map(s => s.config)), name = 'test-' + loader, maxMinutes = Math.max(5, ...suites.map(s => s.minutes ?? 0)) } = {}) {
   const t0 = Date.now();
   const done = { loader, passed: [], failed: [] };
   let game;
@@ -102,7 +103,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   const watchdog = setTimeout(async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); }, maxMinutes * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
-    const world = await createFlatWorld(instance.dir);
+    const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
     const byHand = loader === 'forge';
@@ -115,10 +116,12 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     await waitForWorld(mcp);
     await me.toBack();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });
-    for (const suite of suites) await suite(t);
     done.passed = t.passed;
     done.failed = t.failed;
+    for (const suite of suites) await suite(t);
     await mcp.close();
+    // Like clicking the X of the window. A leftover thread would keep the game from ending.
+    await t.step('the game closes normally', async () => assert.equal(await closeNormally(game), 0));
   } catch (e) {
     done.failed.push('start');
     console.log(`  FAIL ${loader}: ${e.stack}`);

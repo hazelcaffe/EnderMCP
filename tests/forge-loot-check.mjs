@@ -2,11 +2,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { close, launch, prepareInstance, waitForLog } from './lib/launcher.mjs';
-import { createFlatWorld } from './lib/world.mjs';
+import { createWorld } from './lib/world.mjs';
 
 const loader = process.argv[2] ?? 'forge';
 const instance = await prepareInstance(loader, { name: 'loot-' + loader, withMod: false });
-const world = await createFlatWorld(instance.dir);
+const world = await createWorld(instance.dir);
 const pack = path.join(instance.dir, 'saves', world, 'datapacks', 'loot');
 await mkdir(path.join(pack, 'data/minecraft/tags/function'), { recursive: true });
 await mkdir(path.join(pack, 'data/t/function'), { recursive: true });
