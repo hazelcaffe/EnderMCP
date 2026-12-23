@@ -51,10 +51,11 @@ public final class TaskTools {
                         .prop("count", Schema.integer("How many blocks to break.").range(1, 2304).defaults(1))
                         .prop("radius", Schema.integer("How far from the start to look, in blocks.").range(1, 128).defaults(48))
                         .prop("fair", Schema.bool("Search by digging, without using knowledge of hidden blocks. Default false, unless the user's settings ask for it."))
-                        .prop("fair_height", Schema.integer("With fair: the height to tunnel at. Default: a good one for the ores of the normal game. For ores of other mods, find out where they are common.").range(-2048, 2048)), true),
+                        .prop("fair_height", Schema.integer("With fair: the height to tunnel at. Default: a good one for the ores of the normal game. For ores of other mods, find out where they are common.").range(-2048, 2048))
+                        .prop("sneak", Schema.bool("Sneak while breaking. Some mods break whole veins or trees only then, or only without.").defaults(false)), true),
                 Access.ACT, (args, ctx) -> run(ctx, mc -> ctx.mod().config().fairMining || args.bool("fair", false)
-                ? MineTask.fair(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.has("fair_height") ? args.integer("fair_height", 0) : null, options(args, true))
-                : new MineTask(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.integer("radius", 48), options(args, true)))));
+                ? MineTask.fair(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.has("fair_height") ? args.integer("fair_height", 0) : null, args.bool("sneak", false), options(args, true))
+                : new MineTask(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.integer("radius", 48), args.bool("sneak", false), options(args, true)))));
 
         tools.add(new Tool("collect_items", "Collect items",
                 "Walk to dropped items nearby and pick them up." + TASK_NOTE,

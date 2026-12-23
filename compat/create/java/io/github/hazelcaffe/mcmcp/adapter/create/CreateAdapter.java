@@ -7,10 +7,13 @@ import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
 import com.simibubi.create.api.equipment.goggles.IHaveHoveringInformation;
 import com.simibubi.create.content.contraptions.IDisplayAssemblyExceptions;
 import com.simibubi.create.content.equipment.goggles.GogglesItem;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
 import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
+import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
 import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
@@ -30,6 +33,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -55,7 +59,7 @@ public final class CreateAdapter implements McMcpAdapter {
                 .handler(Manual::search);
 
         at(registrar.tool("inspect")
-                .description("Look closely at one Create machine: speed, whether it is overstressed, contents, and its value boxes and filters. With engineer's goggles on also stress and everything else that goggles show."))
+                .description("Look closely at one Create machine: speed and the speed it needs, whether it is overstressed, from where it can be driven, contents, and its value boxes and filters. With engineer's goggles on also stress and everything else that goggles show."))
                 .readOnly()
                 .handler(CreateAdapter::inspect);
 
@@ -102,7 +106,13 @@ public final class CreateAdapter implements McMcpAdapter {
             if (k.isOverStressed()) Json.put(o, "problem", "overstressed, so it stands still. create_kinetics shows its network");
             else if (k.getSpeed() == 0) Json.put(o, "problem", "not turning");
             else if (!k.isSpeedRequirementFulfilled()) Json.put(o, "problem", "turns too slowly to work");
+            if (k.getBlockState().getBlock() instanceof IRotate r) {
+                if (neededRpm(k) > 0) Json.put(o, "needs_rpm", neededRpm(k));
+                o.add("takes_rotation", rotation(mc, pos, k.getBlockState(), r));
+            }
         }
+        if (e instanceof FluidTankBlockEntity && !mc.player.isCreative())
+            Json.put(o, "by_hand", "Clicking a tank with a bucket does nothing to it in survival, and spills the bucket. An item drain with a mechanical pump and pipes fills it, a spout or a pump empties it.");
         if (e instanceof DepotBlockEntity depot) {
             Json.put(o, "holds", depot.getHeldItem().isEmpty() ? "nothing" : Describe.stack(depot.getHeldItem()));
             Json.put(o, "how", "Put an item on it with interact_block and face up, and take it again the same way without an item.");
@@ -121,6 +131,20 @@ public final class CreateAdapter implements McMcpAdapter {
             for (int i = 0; i < all.size(); i++) boxes.add(settings(mc, all.get(i), i));
             if (!boxes.isEmpty()) o.add("boxes", boxes);
         }
+        return o;
+    }
+
+    /** The least speed that a machine works at, or 0. */
+    static float neededRpm(KineticBlockEntity k) { return k.getBlockState().getBlock() instanceof IRotate r ? r.getMinimumRequiredSpeedLevel().getSpeedValue() : 0; }
+
+    /** Where a machine can be driven from, also for machines of add-ons that no guide text covers. */
+    private static JsonObject rotation(Minecraft mc, BlockPos pos, BlockState state, IRotate r) {
+        List<String> shafts = new ArrayList<>();
+        for (Direction d : Direction.values()) if (r.hasShaftTowards(mc.level, pos, state, d)) shafts.add(d.getName());
+        JsonObject o = new JsonObject();
+        if (!shafts.isEmpty()) Json.put(o, "shaft_at", shafts);
+        String cog = ICogWheel.isLargeCog(state) ? "large" : ICogWheel.isSmallCog(state) ? "small" : null;
+        if (cog != null) Json.put(o, "cogwheel", cog + ", around the " + r.getRotationAxis(state).getName() + " axis. A cogwheel with the same axis next to it drives it");
         return o;
     }
 

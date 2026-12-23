@@ -14,9 +14,11 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,6 +49,8 @@ final class Manual {
         if (words[0].isEmpty()) throw new AdapterException("Say what to look for, such as mechanical press.");
         record Hit(Page page, int score) {}
         List<Hit> hits = new ArrayList<>();
+        // Some add-ons ship the same texts twice, under an old and a new mod ID.
+        Set<String> seen = new HashSet<>();
         for (Page p : pages(call.minecraft()).values()) {
             String name = p.id.replaceAll("[_.:/-]", " ") + " " + p.title.toLowerCase(Locale.ROOT), text = p.text().toLowerCase(Locale.ROOT);
             int score = 0;
@@ -56,7 +60,7 @@ final class Manual {
                 score += (inName ? 10 : 0) + (inText ? 2 : 0);
                 all &= inName || inText;
             }
-            if (score > 0) hits.add(new Hit(p, score + (all ? 50 : 0) - p.id.length() / 12));
+            if (score > 0 && seen.add(p.title + p.text())) hits.add(new Hit(p, score + (all ? 50 : 0) - p.id.length() / 12));
         }
         hits.sort(Comparator.comparingInt(Hit::score).reversed().thenComparing(h -> h.page.id));
         int limit = call.integer("limit", 6);

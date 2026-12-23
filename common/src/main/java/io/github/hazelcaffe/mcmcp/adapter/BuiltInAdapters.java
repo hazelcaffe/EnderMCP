@@ -18,7 +18,7 @@ public final class BuiltInAdapters {
      * exists for its loader and Minecraft version.
      */
     private static final Map<String, String> COMPAT = Map.of("ae2", "ae2.Ae2Adapter", "create", "create.CreateAdapter", "litematica", "litematica.LitematicaAdapter",
-            "cobblemon", "cobblemon.CobblemonAdapter");
+            "cobblemon", "cobblemon.CobblemonAdapter", "xaerominimap", "xaerominimap.XaeroAdapter", "axiom", "axiom.AxiomAdapter");
 
     public static void add(Platform platform) {
         COMPAT.forEach((mod, name) -> {
@@ -38,6 +38,13 @@ public final class BuiltInAdapters {
                 }
             });
         });
+        if (platform.isModLoaded("veinminer")) Adapters.addBuiltIn("veinminer", () -> new HintAdapter("veinminer", platform.isModLoaded("veinminer_client")
+                ? "With VeinMiner's key on (press_key key.veinminer_client.toggle, if the player has bound it), breaking one ore with a pickaxe takes the whole vein. mine and break_block count and collect it all."
+                : "Breaking one ore with a pickaxe takes the whole connected vein, up to 100 ores of any kind. Use mine or break_block: they count and collect it all. Servers can require sneaking (mine with sneak)."));
+        if (platform.isModLoaded("estrogen")) Adapters.addBuiltIn("estrogen", () -> new HintAdapter("estrogen", "Eat pills by name. Patches, thigh highs: "
+                + (platform.isModLoaded("curios") ? "Curios slots (button in the inventory). " : "Trinkets slots (inventory). ") + "Dash: press_key key.estrogen.dash. "
+                // The recipe of the cauldron tells nothing, and the machine of the Create module replaces it.
+                + (platform.isModLoaded("createestrogen") ? "" : "Liquid Estrogen: a sticky piston moves a cauldron of Filtrated Horse Urine back and forth.")));
         if (platform.isModLoaded("jei")) Adapters.addBuiltIn("jei", () -> new JeiAdapter());
         if (Baritone.isUsable()) Adapters.addBuiltIn("baritone", () -> new BaritoneAdapter());
         // On NeoForge and Forge, Baritone spells its mod ID like this.

@@ -8,6 +8,7 @@ import io.github.hazelcaffe.mcmcp.act.Breath;
 import io.github.hazelcaffe.mcmcp.act.Collector;
 import io.github.hazelcaffe.mcmcp.act.Items;
 import io.github.hazelcaffe.mcmcp.act.Navigator;
+import io.github.hazelcaffe.mcmcp.act.Vein;
 import io.github.hazelcaffe.mcmcp.game.BlockScan;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.Ids;
@@ -48,6 +49,8 @@ public final class MineTask extends Task {
     private static final int GOALS = 24;
     /** How long to wait before believing that the server accepted a broken block. */
     private static final int CONFIRM_TICKS = 15;
+    /** Where whole veins go at once, the next block waits until none has vanished for so many ticks. */
+    private static final int VEIN_TICKS = 5;
     /** How long the player may take to sink to the ground of the water. */
     private static final int SETTLE_TICKS = 40;
     /** Breaking takes five times as long with the head under water. A dry spot is worth a detour of this many ticks. */
@@ -83,6 +86,10 @@ public final class MineTask extends Task {
     private boolean arrived;
     private int futile;
     private int interrupted;
+    private final Vein vein;
+    private final boolean sneak;
+    /** Blocks that went together with a broken one. */
+    private int extra;
     /** Only for fair mining. */
     private final Sighting sight;
     /** Where to dig when nothing is in sight, or null for blocks that aren't found by digging. */
@@ -91,22 +98,24 @@ public final class MineTask extends Task {
     private Navigator tunnelling;
     private Task torch;
 
-    public MineTask(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, int radius, PathOptions options) { this(mod, mc, match, wanted, radius, options, null, null); }
+    public MineTask(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, int radius, boolean sneak, PathOptions options) { this(mod, mc, match, wanted, radius, sneak, options, null, null); }
 
-    private MineTask(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, int radius, PathOptions options, Sighting sight, Prospect prospect) {
+    private MineTask(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, int radius, boolean sneak, PathOptions options, Sighting sight, Prospect prospect) {
         super(mod);
         this.sight = sight;
         this.prospect = prospect;
         this.match = match;
         this.wanted = wanted;
         this.radius = radius;
+        this.sneak = sneak;
+        this.vein = new Vein(match);
         this.options = options;
         this.before = Items.totals(mc.player.getInventory());
         this.center = mc.player.blockPosition();
     }
 
     /** @param height where to dig if nothing is in sight, or null for a good height for these blocks */
-    public static MineTask fair(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, Integer height, PathOptions options) throws ToolException {
+    public static MineTask fair(McMcp mod, Minecraft mc, Ids.Matcher<BlockState> match, int wanted, Integer height, boolean sneak, PathOptions options) throws ToolException {
         LocalPlayer p = mc.player;
         List<Block> kinds = BuiltInRegistries.BLOCK.stream().filter(b -> b.getStateDefinition().getPossibleStates().stream().anyMatch(match)).toList();
         List<String> names = kinds.stream().map(b -> BuiltInRegistries.BLOCK.getKey(b).getPath()).toList();
@@ -116,7 +125,7 @@ public final class MineTask extends Task {
             if (kinds.stream().noneMatch(b -> Items.canHarvest(p, b.defaultBlockState()))) throw new ToolException(match.label() + " drops nothing with the tools you carry. Get a better tool first.");
             prospect = new Prospect(p, height != null ? height : Prospect.height(p, names));
         }
-        return new MineTask(mod, mc, match, wanted, Sighting.RANGE, options, new Sighting(match), prospect);
+        return new MineTask(mod, mc, match, wanted, Sighting.RANGE, sneak, options, new Sighting(match), prospect);
     }
 
     @Override public String label() { return "mining " + wanted + " " + match.label(); }
@@ -133,6 +142,11 @@ public final class MineTask extends Task {
         tick++;
         LocalPlayer p = mc.player;
         confirm(mc.level);
+        for (BlockPos gone : vein.tick(mc.level, CONFIRM_TICKS)) {
+            mined++;
+            extra++;
+            dropSpots.add(gone);
+        }
         mod.controls().take();
 
         try {
@@ -149,9 +163,10 @@ public final class MineTask extends Task {
         }
         if (breaker != null) {
             BlockPos pos = breaker.pos();
+            if (sneak) mod.controls().sneak();
             try {
                 if (!breaker.tick(mc)) return null;
-                count(pos, breaker.block());
+                count(mc.level, pos, breaker.block());
             } catch (ToolException e) {
                 skipped.add(pos);
             }
@@ -166,8 +181,8 @@ public final class MineTask extends Task {
         }
         if (mined >= wanted) {
             // Wait until the server has confirmed the last ones, then fetch the drops.
-            if (!unconfirmed.isEmpty() || startCollecting(mc)) return null;
-            return "mined " + mined + "/" + wanted;
+            if (!unconfirmed.isEmpty() || vein.isGoing(CONFIRM_TICKS) || startCollecting(mc)) return null;
+            return "mined " + mined + "/" + wanted + (mined > wanted ? ". Something on this server, such as a vein miner mod, breaks connected blocks together, so it became more than asked for" : "");
         }
 
         if (torch != null) {
@@ -191,6 +206,7 @@ public final class MineTask extends Task {
                 return null;
             }
         }
+        if (extra > 0 && vein.isGoing(VEIN_TICKS)) return null;
         boolean steady = navigator == null || navigator.canPause(p);
         // With the head under water, only from the spot that the path search found to be the best.
         if (steady && (navigator == null || tick % 4 == 0) && p.onGround() && (arrived || !p.isUnderWater())) {
@@ -199,6 +215,7 @@ public final class MineTask extends Task {
                 navigator = null;
                 futile = 0;
                 breaker = new Breaker(mod, mc, next);
+                vein.before(mc.level, next);
                 return null;
             }
         }
@@ -239,7 +256,7 @@ public final class MineTask extends Task {
         for (BlockPos t : targets.subList(0, Math.min(GOALS, targets.size()))) goals.add(goal(p, t));
         arrived = false;
         navigator = new Navigator(mod, Goal.any(goals), options, skipped::contains, (pos, block) -> {
-            if (match.test(block.defaultBlockState())) count(pos, block);
+            if (match.test(block.defaultBlockState())) count(mc.level, pos, block);
         });
         return null;
     }
@@ -257,7 +274,7 @@ public final class MineTask extends Task {
             throw new ToolException(e.getMessage() + ", mined " + mined + "/" + wanted);
         }
         navigator = new Navigator(mod, goal, options, skipped::contains, (pos, block) -> {
-            if (match.test(block.defaultBlockState())) count(pos, block);
+            if (match.test(block.defaultBlockState())) count(p.level(), pos, block);
         });
         tunnelling = navigator;
     }
@@ -281,9 +298,10 @@ public final class MineTask extends Task {
         return sight.remembered(mc.level).stream().filter(t -> accept(mc, t)).sorted(Comparator.comparingDouble(t -> t.getCenter().distanceToSqr(here))).toList();
     }
 
-    private void count(BlockPos pos, Block block) {
-        mined++;
+    private void count(Level level, BlockPos pos, Block block) {
         interrupted = 0;
+        if (!vein.broken(level, pos)) return;
+        mined++;
         dropSpots.add(pos);
         unconfirmed.add(new Broken(pos, block, tick));
     }
@@ -308,7 +326,7 @@ public final class MineTask extends Task {
         }, options);
         // The drop appears a moment after the block is gone.
         if (!c.hasWork(mc) && !c.ranOutOfRoom()) {
-            if (!unconfirmed.isEmpty()) return true;
+            if (!unconfirmed.isEmpty() || vein.isGoing(CONFIRM_TICKS)) return true;
             dropSpots.clear();
             return false;
         }

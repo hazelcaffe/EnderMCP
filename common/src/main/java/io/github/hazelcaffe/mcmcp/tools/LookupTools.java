@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.github.hazelcaffe.mcmcp.adapter.Adapters;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.Ids;
@@ -32,11 +33,13 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.material.Fluid;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -78,8 +81,8 @@ final class LookupTools {
         tools.add(new Tool("find_recipes", "Find recipes",
                 "Find recipes of any type (crafting, smelting, and those of modded machines) by what they make or use. Crafting recipes say whether the player can craft them right now.",
                 page(Schema.object()
-                        .prop("output", Schema.string("Item ID that the recipe makes.").length(1, 200))
-                        .prop("input", Schema.string("Item ID that the recipe uses.").length(1, 200))
+                        .prop("output", Schema.string("ID of the item or fluid that the recipe makes.").length(1, 200))
+                        .prop("input", Schema.string("ID of the item or fluid that the recipe uses.").length(1, 200))
                         .prop("type", Schema.string("Recipe type, such as minecraft:crafting or minecraft:smelting.").length(1, 200)), 10),
                 Access.SEE, LookupTools::recipes));
     }
@@ -185,10 +188,10 @@ final class LookupTools {
     private static ToolResult recipes(Args args, ToolContext ctx) throws ToolException {
         if (!args.has("output") && !args.has("input") && !args.has("type"))
             throw new ToolException("Say what to look for: output, input or type.");
-        record Query(Item output, Item input, String type, List<RecipeHolder<?>> all) {}
+        record Query(Thing output, Thing input, String type, List<RecipeHolder<?>> all) {}
         Query q = ctx.onClient(mc -> {
             String type = args.has("type") ? BuiltInRegistries.RECIPE_TYPE.getKey(Ids.find(BuiltInRegistries.RECIPE_TYPE, args.str("type"), "recipe type")).toString() : null;
-            return new Query(args.has("output") ? Ids.item(args.str("output")) : null, args.has("input") ? Ids.item(args.str("input")) : null,
+            return new Query(args.has("output") ? Thing.find(args.str("output")) : null, args.has("input") ? Thing.find(args.str("input")) : null,
                     type, List.copyOf(mc.level.getRecipeManager().getOrderedRecipes()));
         });
         // Large modpacks have tens of thousands of recipes, so go through them over several ticks.
@@ -222,16 +225,39 @@ final class LookupTools {
         }));
     }
 
-    private static boolean makes(Recipe<?> r, Item item, HolderLookup.Provider registries) {
-        ItemStack out = Recipes.output(r, registries);
-        return out.isEmpty() ? opaque(r, registries).contains("\"" + BuiltInRegistries.ITEM.getKey(item) + "\"") : out.is(item);
+    /** An item, a fluid, or a bucket and what is in it. */
+    private record Thing(Item item, Fluid fluid) {
+        static Thing find(String text) throws ToolException {
+            Fluid fluid = BuiltInRegistries.FLUID.getOptional(Ids.parse(text)).orElse(null);
+            if (fluid != null && !BuiltInRegistries.ITEM.containsKey(Ids.parse(text))) return new Thing(fluid.getBucket() == Items.AIR ? null : fluid.getBucket(), fluid);
+            Item item = Ids.item(text);
+            return new Thing(item, item == Items.AIR || item == Items.BUCKET ? null : BuiltInRegistries.FLUID.stream().filter(x -> x.getBucket() == item && x.isSource(x.defaultFluidState())).findFirst().orElse(null));
+        }
+
+        boolean isIn(Recipe<?> r, HolderLookup.Provider registries, boolean asResult) {
+            String data = opaque(r, registries);
+            return item != null && isIn(data, BuiltInRegistries.ITEM.getKey(item).toString(), asResult) || fluid != null && isIn(data, BuiltInRegistries.FLUID.getKey(fluid).toString(), asResult);
+        }
+
+        private static boolean isIn(String data, String id, boolean asResult) { return data.contains('"' + id + '"') && Recipes.mentions(JsonParser.parseString(data), id, asResult); }
     }
 
-    private static boolean uses(Recipe<?> r, Item item, HolderLookup.Provider registries) {
+    /** Machine recipes can have several results, and fluids, which Minecraft's own methods don't tell. */
+    private static boolean isMachine(Recipe<?> r) { return !Recipes.type(r).startsWith("minecraft:"); }
+
+    private static boolean makes(Recipe<?> r, Thing thing, HolderLookup.Provider registries) {
+        ItemStack out = Recipes.output(r, registries);
+        if (thing.item != null && (out.isEmpty() ? opaque(r, registries).contains("\"" + BuiltInRegistries.ITEM.getKey(thing.item) + "\"") : out.is(thing.item))) return true;
+        return isMachine(r) && thing.isIn(r, registries, true);
+    }
+
+    private static boolean uses(Recipe<?> r, Thing thing, HolderLookup.Provider registries) {
         List<Ingredient> inputs = Recipes.inputs(r);
-        if (inputs.isEmpty()) return opaque(r, registries).contains("\"" + BuiltInRegistries.ITEM.getKey(item) + "\"");
-        for (Ingredient i : inputs) if (Recipes.accepts(i, item)) return true;
-        return false;
+        if (thing.item != null) {
+            if (inputs.isEmpty() && opaque(r, registries).contains("\"" + BuiltInRegistries.ITEM.getKey(thing.item) + "\"")) return true;
+            for (Ingredient i : inputs) if (Recipes.accepts(i, thing.item)) return true;
+        }
+        return isMachine(r) && thing.isIn(r, registries, false);
     }
 
     private static String opaque(Recipe<?> r, HolderLookup.Provider registries) {

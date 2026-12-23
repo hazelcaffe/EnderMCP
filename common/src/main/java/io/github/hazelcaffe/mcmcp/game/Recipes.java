@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -75,6 +76,20 @@ public final class Recipes {
         }
     }
 
+    /** Whether an ID stands among the results of a recipe in its data form, or else among what it needs. */
+    public static boolean mentions(JsonElement data, String id, boolean asResult) { return mentions(data, id, asResult, false); }
+
+    private static boolean mentions(JsonElement e, String id, boolean wanted, boolean result) {
+        if (e.isJsonPrimitive()) return wanted == result && e.getAsJsonPrimitive().isString() && e.getAsString().equals(id);
+        if (e.isJsonArray()) {
+            for (JsonElement x : e.getAsJsonArray()) if (mentions(x, id, wanted, result)) return true;
+        } else if (e.isJsonObject()) {
+            for (var x : e.getAsJsonObject().entrySet())
+                if (!x.getKey().equals("type") && mentions(x.getValue(), id, wanted, result || x.getKey().contains("result") || x.getKey().contains("output"))) return true;
+        }
+        return false;
+    }
+
     /**
      * Tags by the exact set of items they hold. Servers send ingredients as plain item lists, so this is the only way to
      * say "any planks" again instead of listing them all.
@@ -128,8 +143,9 @@ public final class Recipes {
                 Json.put(o, "needs_crafting_table", !crafting.canCraftInDimensions(2, 2));
                 Json.put(o, "can_craft_now", carried.canCraft(recipe, null));
             } else {
+                // A crafting table is what recipes say that never thought about it.
                 ItemStack station = recipe.getToastSymbol();
-                if (!(recipe instanceof CraftingRecipe) && station != null && !station.isEmpty()) Json.put(o, "station", Describe.id(station.getItem()));
+                if (!(recipe instanceof CraftingRecipe) && station != null && !station.isEmpty() && !station.is(Items.CRAFTING_TABLE)) Json.put(o, "station", Describe.id(station.getItem()));
             }
             if (recipe instanceof AbstractCookingRecipe cooking) Json.put(o, "seconds", cooking.getCookingTime() / 20.0);
         } catch (Throwable t) {
