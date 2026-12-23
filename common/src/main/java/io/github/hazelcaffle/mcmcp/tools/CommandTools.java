@@ -22,7 +22,7 @@ import java.util.concurrent.TimeoutException;
 
 final class CommandTools {
     private static final long FIRST_FEEDBACK_MS = 1500;
-    private static final long QUIET_MS = 250;
+    private static final long QUIET_MS = 150;
     private static final long MAX_FEEDBACK_MS = 4000;
 
     private CommandTools() {}

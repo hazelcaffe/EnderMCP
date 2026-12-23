@@ -9,6 +9,7 @@ import io.github.hazelcaffle.mcmcp.game.FrameCapture;
 import io.github.hazelcaffle.mcmcp.game.Ids;
 import io.github.hazelcaffle.mcmcp.game.ScreenView;
 import io.github.hazelcaffle.mcmcp.game.Screens;
+import io.github.hazelcaffle.mcmcp.game.Worlds;
 import io.github.hazelcaffle.mcmcp.mcp.Schema;
 import io.github.hazelcaffle.mcmcp.mcp.ToolResult;
 import io.github.hazelcaffle.mcmcp.tool.Args;
@@ -103,7 +104,7 @@ final class SeeTools {
     static void requireLoaded(ClientLevel level, BlockPos pos) throws ToolException {
         if (level.isOutsideBuildHeight(pos))
             throw new ToolException("y=" + pos.getY() + " is outside this world, which goes from " + level.getMinBuildHeight() + " to " + (level.getMaxBuildHeight() - 1) + ".");
-        if (!level.hasChunkAt(pos)) throw new ToolException("That position is too far away to see. Use goto to get closer first.");
+        if (!Worlds.isLoaded(level, pos)) throw new ToolException("That position is too far away to see. Use goto to get closer first.");
     }
 
     private static JsonObject block(Minecraft mc, BlockPos pos) throws ToolException {
@@ -173,7 +174,7 @@ final class SeeTools {
     private static boolean isExposed(ClientLevel level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockPos n = pos.relative(d);
-            if (level.hasChunkAt(n) && level.getBlockState(n).getCollisionShape(level, n).isEmpty()) return true;
+            if (Worlds.isLoaded(level, n) && level.getBlockState(n).getCollisionShape(level, n).isEmpty()) return true;
         }
         return false;
     }

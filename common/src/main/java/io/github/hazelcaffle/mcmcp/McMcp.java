@@ -6,7 +6,7 @@ import io.github.hazelcaffle.mcmcp.game.ChatLog;
 import io.github.hazelcaffle.mcmcp.game.ClientThread;
 import io.github.hazelcaffle.mcmcp.game.Controls;
 import io.github.hazelcaffle.mcmcp.game.FrameCapture;
-import io.github.hazelcaffle.mcmcp.game.PlayerControl;
+import io.github.hazelcaffle.mcmcp.task.PlayerControl;
 import io.github.hazelcaffle.mcmcp.mcp.McpHttpServer;
 import io.github.hazelcaffle.mcmcp.mcp.McpProtocol;
 import io.github.hazelcaffle.mcmcp.platform.Platform;
@@ -181,7 +181,7 @@ public final class McMcp {
 
     /** Whether the game should go on while its window isn't focused. */
     public boolean keepsGameRunning() {
-        return !gate.isPaused() && Util.getMillis() - lastSeen < KEEP_RUNNING_MS;
+        return !gate.isPaused() && (playerControl.isBusy() || Util.getMillis() - lastSeen < KEEP_RUNNING_MS);
     }
 
     public void onPausedByFocusLoss(Screen screen) { autoPauseScreen = screen; }

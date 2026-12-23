@@ -20,9 +20,13 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Reads recipes of any type, also from mods this mod knows nothing about. What a recipe doesn't tell through
@@ -71,20 +75,32 @@ public final class Recipes {
         }
     }
 
+    /**
+     * Tags by the exact set of items they hold. Servers send ingredients as plain item lists, so this is the only way to
+     * say "any planks" again instead of listing them all.
+     */
+    public static Map<Set<Item>, String> tagsByContent() {
+        Map<Set<Item>, String> out = new HashMap<>();
+        BuiltInRegistries.ITEM.getTags().forEach(pair -> {
+            Set<Item> items = new HashSet<>();
+            pair.getSecond().forEach(h -> items.add(h.value()));
+            if (items.size() > 1) out.merge(items, "#" + pair.getFirst().location(), (a, b) -> rank(a).compareTo(rank(b)) <= 0 ? a : b);
+        });
+        return out;
+    }
+
+    private static String rank(String tag) {
+        return (tag.startsWith("#minecraft:") ? "0" : tag.startsWith("#c:") ? "1" : "2") + String.format("%03d", tag.length()) + tag;
+    }
+
     /** A tag, an ID, or a list of alternatives. */
-    public static String describe(Ingredient ingredient, HolderLookup.Provider registries) {
-        ItemStack[] items = ingredient.getItems();
-        if (items.length == 1) return Describe.id(items[0].getItem());
-        try {
-            JsonElement e = Ingredient.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), ingredient).result().orElse(null);
-            if (e instanceof JsonObject o && o.has("tag") && o.size() == 1) return "#" + o.get("tag").getAsString();
-        } catch (Throwable t) {
-            // Fall through to listing the items.
-        }
-        if (items.length == 0) return "unknown";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < Math.min(items.length, 6); i++) sb.append(i == 0 ? "" : " or ").append(Describe.id(items[i].getItem()));
-        return items.length > 6 ? sb + " or " + (items.length - 6) + " more" : sb.toString();
+    public static String describe(Ingredient ingredient, Map<Set<Item>, String> tags) {
+        Set<Item> items = new LinkedHashSet<>();
+        for (ItemStack s : ingredient.getItems()) items.add(s.getItem());
+        if (items.isEmpty()) return "unknown";
+        if (tags.containsKey(items)) return tags.get(items);
+        List<String> ids = items.stream().map(Describe::id).toList();
+        return ids.size() <= 6 ? String.join(" or ", ids) : String.join(" or ", ids.subList(0, 6)) + " or " + (ids.size() - 6) + " more";
     }
 
     public static String type(Recipe<?> recipe) {
@@ -92,7 +108,7 @@ public final class Recipes {
         return key == null ? recipe.getType().toString() : key.toString();
     }
 
-    public static JsonObject describe(Minecraft mc, RecipeHolder<?> holder, StackedContents carried) {
+    public static JsonObject describe(Minecraft mc, RecipeHolder<?> holder, StackedContents carried, Map<Set<Item>, String> tags) {
         Recipe<?> recipe = holder.value();
         HolderLookup.Provider registries = mc.level.registryAccess();
         JsonObject o = Json.obj("recipe_id", holder.id().toString(), "type", type(recipe));
@@ -101,7 +117,7 @@ public final class Recipes {
         if (!out.isEmpty()) o.add("output", Describe.stack(out));
         if (!inputs.isEmpty()) {
             Map<String, Integer> counts = new LinkedHashMap<>();
-            for (Ingredient i : inputs) counts.merge(describe(i, registries), 1, Integer::sum);
+            for (Ingredient i : inputs) counts.merge(describe(i, tags), 1, Integer::sum);
             JsonArray list = new JsonArray();
             counts.forEach((name, n) -> list.add(n + "x " + name));
             o.add("inputs", list);

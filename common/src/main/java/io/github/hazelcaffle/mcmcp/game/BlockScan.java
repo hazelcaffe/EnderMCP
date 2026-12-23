@@ -6,7 +6,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -79,7 +78,7 @@ public final class BlockScan {
     }
 
     private void scan(Section s) {
-        LevelChunk chunk = level.getChunkSource().getChunk(s.x, s.z, ChunkStatus.FULL, false) instanceof LevelChunk c ? c : null;
+        LevelChunk chunk = Worlds.chunk(level, s.x, s.z);
         if (chunk == null) return;
         LevelChunkSection section = chunk.getSection(level.getSectionIndexFromSectionY(s.y));
         if (!section.maybeHas(match)) return;

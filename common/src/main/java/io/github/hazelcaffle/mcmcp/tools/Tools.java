@@ -10,6 +10,8 @@ public final class Tools {
         StatusTools.register(registry);
         SeeTools.register(registry);
         LookupTools.register(registry);
+        TaskTools.registerActions(registry);
         CommandTools.register(registry);
+        TaskTools.registerControl(registry);
     }
 }

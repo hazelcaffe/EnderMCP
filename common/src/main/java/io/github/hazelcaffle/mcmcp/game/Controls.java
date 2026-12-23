@@ -22,7 +22,7 @@ public final class Controls {
     private boolean use;
     private boolean screenWasOpen;
 
-    void beginTick(Minecraft mc) {
+    public void beginTick(Minecraft mc) {
         clear();
         screenWasOpen = mc.screen != null;
     }
@@ -72,7 +72,7 @@ public final class Controls {
     public boolean attackHeld(Minecraft mc) { return attack && !screenWasOpen && mc.screen == null; }
 
     /** Starts sprinting only when a player holding the sprint key could. */
-    void applySprint(LocalPlayer player) {
+    public void applySprint(LocalPlayer player) {
         if (active && sprint && forward > 0 && !sneak && !player.isSprinting() && !player.isUsingItem()
                 && !player.horizontalCollision
                 && (player.getFoodData().getFoodLevel() > 6 || player.getAbilities().mayfly)

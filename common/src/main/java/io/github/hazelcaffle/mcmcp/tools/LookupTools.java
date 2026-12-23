@@ -208,7 +208,8 @@ final class LookupTools {
             int offset = Math.min(args.integer("offset", 0), hits.size());
             int end = Math.min(hits.size(), offset + args.integer("limit", 10));
             JsonArray list = new JsonArray();
-            for (RecipeHolder<?> h : hits.subList(offset, end)) list.add(Recipes.describe(mc, h, carried));
+            var tags = Recipes.tagsByContent();
+            for (RecipeHolder<?> h : hits.subList(offset, end)) list.add(Recipes.describe(mc, h, carried, tags));
             JsonObject o = Json.obj("recipes", list, "total", hits.size());
             if (end < hits.size()) Json.put(o, "next_offset", end);
             if (hits.isEmpty()) Json.put(o, "note", "No recipe found. It may come from mining, mobs, trading or a machine without recipes.");
