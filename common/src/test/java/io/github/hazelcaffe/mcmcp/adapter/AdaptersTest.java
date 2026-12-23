@@ -1,6 +1,7 @@
 package io.github.hazelcaffe.mcmcp.adapter;
 
 import com.google.gson.JsonObject;
+import io.github.hazelcaffe.mcmcp.api.AdapterException;
 import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
 import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
 import io.github.hazelcaffe.mcmcp.api.McMcpApi;
@@ -10,6 +11,7 @@ import io.github.hazelcaffe.mcmcp.tool.ToolRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,7 +28,14 @@ class AdaptersTest {
 
     @Test void goodAdaptersWorkAndBadOnesAreLeftOut() {
         McMcpApi.registerAdapter(adapter("my-mod", r -> r.tool("scan").description("Scans.").param(Param.integer("size", "Size.", 1, 9).required()).readOnly().handler(c -> new JsonObject())));
+        McMcpApi.registerAdapter(adapter("worker", r -> {
+            r.hint("Use worker_dig to dig.");
+            r.tool("dig").description("Digs.").task(c -> { throw new AdapterException("no"); });
+        }));
+        McMcpApi.registerAdapter(adapter("lazy", r -> r.tool("x").description("x").readOnly().task(c -> null)));
+        McMcpApi.registerAdapter(adapter("chatty", r -> r.hint("x".repeat(201))));
         McMcpApi.registerAdapter(adapter("crash", r -> {
+            r.hint("never seen");
             r.tool("one").description("x").handler(c -> null);
             throw new NoClassDefFoundError("test");
         }));
@@ -44,8 +53,11 @@ class AdaptersTest {
         assertDoesNotThrow(() -> Adapters.load(tools));
         tools.freeze();
         List<ToolDefinition> list = tools.definitions();
-        assertEquals(List.of("my_mod_scan"), list.stream().map(ToolDefinition::name).toList());
+        assertEquals(List.of("my_mod_scan", "worker_dig"), list.stream().map(ToolDefinition::name).toList());
         assertTrue(list.getFirst().readOnly());
+        assertFalse(list.get(1).readOnly());
+        assertTrue(list.get(1).description().contains("task_id"));
+        assertEquals(Map.of("worker", "Use worker_dig to dig."), Adapters.hints());
         assertEquals(List.of("size"), list.getFirst().inputSchema().getAsJsonArray("required").asList().stream().map(e -> e.getAsString()).toList());
 
         assertThrows(IllegalStateException.class, () -> McMcpApi.registerAdapter(adapter("late", r -> {})));

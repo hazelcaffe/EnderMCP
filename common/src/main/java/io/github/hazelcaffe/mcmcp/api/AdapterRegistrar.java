@@ -10,6 +10,12 @@ public interface AdapterRegistrar {
      */
     ToolBuilder tool(String name);
 
+    /**
+     * Tells the AI, as soon as it connects, that your tools exist and when to use them. One sentence of at most 200
+     * characters, such as "Use yourmod_open_map to find places the player has visited."
+     */
+    void hint(String hint);
+
     /** Adds information about certain screens to the result of {@code read_screen}. */
     void screenReader(ScreenReader reader);
 }

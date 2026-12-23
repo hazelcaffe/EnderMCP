@@ -1,6 +1,7 @@
 // Looks up mods with everything they require on Modrinth and pins file, address and checksum in mods.lock.json:
 // node resolve-mods.mjs 1.21.1 neoforge ae2 create     Only addresses are stored here, never the mods themselves.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 
 const LOCK = path.join(import.meta.dirname, 'mods.lock.json');
@@ -13,6 +14,16 @@ const get = async p => {
 const [mc, loader, ...wanted] = process.argv.slice(2);
 const lock = existsSync(LOCK) ? JSON.parse(readFileSync(LOCK, 'utf8')) : {};
 const seen = new Map();
+
+/** Baritone (LGPL-3.0) is only on GitHub, without checksums, so this downloads it once to compute one. */
+async function baritone(version) {
+  const file = `baritone-api-${loader}-${version}.jar`, url = `https://github.com/cabaletta/baritone/releases/download/v${version}/${file}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} for ${url}`);
+  const data = Buffer.from(await r.arrayBuffer());
+  lock[`baritone@${mc}-${loader}`] = { version, file, url, size: data.length, sha512: createHash('sha512').update(data).digest('hex'), deps: [] };
+  console.log(`baritone@${mc}-${loader}  ${version}`);
+}
 
 /** Adds a mod, given as slug or slug=version number, and returns its key. */
 async function add(what, versionId) {
@@ -34,5 +45,5 @@ async function add(what, versionId) {
   return key;
 }
 
-for (const w of wanted) await add(w);
+for (const w of wanted) await (w.startsWith('baritone=') ? baritone(w.slice(9)) : add(w));
 writeFileSync(LOCK, JSON.stringify(Object.fromEntries(Object.entries(lock).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n');

@@ -15,9 +15,10 @@ freezeJars();
 let stray = 0;
 process.on('unhandledRejection', e => { stray++; console.log(`  FAIL unhandled: ${e?.stack ?? e}`); });
 const jobs = loaders.flatMap(loader => groups.map(group => ({ loader, group })))
-  // The example mod exists for Fabric only. Baritone is optional and the server rules don't depend on the loader.
+  // The example mod exists for Fabric only. The server rules don't depend on the loader.
   .filter(j => j.group !== 'adapters' || j.loader === 'fabric' || j.loader === 'quilt')
-  .filter(j => !['baritone', 'lan'].includes(j.group) || j.loader === 'fabric');
+  .filter(j => j.group !== 'lan' || j.loader === 'fabric')
+  .filter(j => j.group !== 'baritone' || j.loader !== 'quilt');
 const results = [];
 let next = 0;
 async function worker(k) {

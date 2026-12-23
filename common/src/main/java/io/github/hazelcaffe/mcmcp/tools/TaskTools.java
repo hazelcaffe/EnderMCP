@@ -24,10 +24,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-final class TaskTools {
+public final class TaskTools {
     /** How long a tool waits for its task before it answers with "running". */
     static final double FIRST_WAIT = 8;
-    static final String TASK_NOTE = " Runs as a task: if it takes longer than a few seconds, you get status \"running\" and a task_id for task_status.";
+    public static final String TASK_NOTE = " Runs as a task: if it takes longer than a few seconds, you get status \"running\" and a task_id for task_status.";
 
     private TaskTools() {}
 
@@ -97,7 +97,7 @@ final class TaskTools {
                 .prop("allow_pillar", Schema.bool("May climb by placing dirt or cobblestone from the inventory below the feet. The blocks stay there.").defaults(false));
     }
 
-    static PathOptions options(Args args, boolean digByDefault) {
+    public static PathOptions options(Args args, boolean digByDefault) {
         return new PathOptions(args.bool("allow_dig", digByDefault), args.bool("allow_pillar", false) ? Integer.MAX_VALUE : 0, 3);
     }
 
@@ -106,7 +106,7 @@ final class TaskTools {
         return new GotoTask(ctx.mod(), args.has("y") ? args.pos() : null, args.integer("x"), args.integer("z"), range, options(args, false));
     }
 
-    static ToolResult run(ToolContext ctx, ToolContext.GameWork<Task> make) throws ToolException {
+    public static ToolResult run(ToolContext ctx, ToolContext.GameWork<Task> make) throws ToolException {
         TaskRecord r = ctx.onClient(mc -> {
             ctx.mod().playerControl().requireIdle();
             Task task = make.run(mc);

@@ -16,6 +16,9 @@ export default async function server(t) {
     assert.match(mcp.client.getInstructions(), /_untrusted/);
     const names = async s => (await s.client.listTools()).tools.map(x => x.name);
     assert.deepEqual(await names(mcp), await names(legacy));
+    // Claude Code cuts longer texts.
+    for (const x of (await mcp.client.listTools()).tools) assert(x.description.length <= 2048, `${x.name}: ${x.description.length} characters`);
+    assert(mcp.client.getInstructions().length <= 2048);
   });
   await t.step('status and inventory', async () => {
     for (const s of [mcp, legacy]) {

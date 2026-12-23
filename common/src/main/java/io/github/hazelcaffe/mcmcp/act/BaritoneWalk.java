@@ -4,36 +4,18 @@ import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.path.PathOptions;
 import net.minecraft.core.BlockPos;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-/**
- * Walks with Baritone, if the player has installed its "api" build and allows it in the config. Called by reflection, so
- * mc-mcp neither contains nor needs any of it.
- */
+/** Walks with Baritone instead of the built-in pathfinder, if the player has installed it and allows it in the config. */
 public final class BaritoneWalk {
-    private final Object process;
-    private final Object pathing;
+    private final Baritone baritone;
     private final Object goal;
-    private final Object settings;
-    private final Map<String, Object> wanted = new LinkedHashMap<>();
-    private final Map<String, Object> before = new LinkedHashMap<>();
+    private final PathOptions options;
     private boolean running;
     private int idle;
 
     private BaritoneWalk(BlockPos target, int x, int z, int range, PathOptions options) throws ReflectiveOperationException {
-        Object baritone = get(get(null, "baritone.api.BaritoneAPI", "getProvider"), "baritone.api.IBaritoneProvider", "getPrimaryBaritone");
-        process = get(baritone, "baritone.api.IBaritone", "getCustomGoalProcess");
-        pathing = get(baritone, "baritone.api.IBaritone", "getPathingBehavior");
-        settings = get(null, "baritone.api.BaritoneAPI", "getSettings");
-        goal = target != null ? make("baritone.api.pathing.goals.GoalNear", target, range) : make("baritone.api.pathing.goals.GoalXZ", x, z);
-        wanted.put("allowBreak", options.dig());
-        wanted.put("allowPlace", options.pillar() > 0);
-        wanted.put("allowParkourPlace", false);
-        wanted.put("allowWaterBucketFall", false);
-        wanted.put("maxFallHeightNoWater", options.maxFall());
+        this.baritone = new Baritone();
+        this.goal = target != null ? Baritone.goal("GoalNear", target, range) : Baritone.goal("GoalXZ", x, z);
+        this.options = options;
     }
 
     /** Returns null if Baritone isn't there, isn't wanted or doesn't fit. A null target means any height at x, z. */
@@ -53,14 +35,17 @@ public final class BaritoneWalk {
     public boolean tick() {
         try {
             if (!running) {
-                for (var e : wanted.entrySet()) before.put(e.getKey(), set(e.getKey(), e.getValue()));
                 running = true;
                 idle = 0;
-                call(process, "baritone.api.process.ICustomGoalProcess", "setGoalAndPath", goal);
+                baritone.setting("allowBreak").change(options.dig());
+                baritone.setting("allowPlace").change(options.pillar() > 0);
+                baritone.setting("allowParkourPlace").change(false);
+                baritone.setting("allowWaterBucketFall").change(false);
+                baritone.setting("maxFallHeightNoWater").change(options.maxFall());
+                baritone.walk(goal);
                 return true;
             }
-            boolean active = (boolean) get(process, "baritone.api.process.IBaritoneProcess", "isActive");
-            idle = active ? 0 : idle + 1;
+            idle = baritone.isBusy() ? 0 : idle + 1;
             if (idle < 3) return true;
             stop();
             return false;
@@ -75,46 +60,6 @@ public final class BaritoneWalk {
     public void stop() {
         if (!running) return;
         running = false;
-        try {
-            get(pathing, "baritone.api.behavior.IPathingBehavior", "cancelEverything");
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            McMcp.LOG.error("Baritone could not be stopped", e);
-        }
-        for (var e : before.entrySet()) {
-            try {
-                set(e.getKey(), e.getValue());
-            } catch (ReflectiveOperationException ex) {
-                McMcp.LOG.error("The Baritone setting {} could not be restored", e.getKey(), ex);
-            }
-        }
-        before.clear();
-    }
-
-    /** Changes a setting in memory only and returns what it was. */
-    private Object set(String name, Object value) throws ReflectiveOperationException {
-        Object setting = settings.getClass().getField(name).get(settings);
-        var field = setting.getClass().getField("value");
-        Object old = field.get(setting);
-        field.set(setting, value);
-        return old;
-    }
-
-    private static Object get(Object on, String type, String method) throws ReflectiveOperationException {
-        return Class.forName(type).getMethod(method).invoke(on);
-    }
-
-    private static void call(Object on, String type, String method, Object argument) throws ReflectiveOperationException {
-        for (Method m : Class.forName(type).getMethods())
-            if (m.getName().equals(method) && m.getParameterCount() == 1) {
-                m.invoke(on, argument);
-                return;
-            }
-        throw new NoSuchMethodException(type + "." + method);
-    }
-
-    private static Object make(String type, Object... arguments) throws ReflectiveOperationException {
-        for (Constructor<?> c : Class.forName(type).getConstructors())
-            if (c.getParameterCount() == arguments.length) return c.newInstance(arguments);
-        throw new NoSuchMethodException(type);
+        baritone.stop();
     }
 }

@@ -1,8 +1,10 @@
 package io.github.hazelcaffe.mcmcp.tools;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import io.github.hazelcaffe.mcmcp.adapter.Adapters;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.Ids;
 import io.github.hazelcaffe.mcmcp.game.Recipes;
@@ -53,7 +55,7 @@ final class LookupTools {
 
     static void register(ToolRegistry tools) {
         tools.add(new Tool("list_mods", "List mods",
-                "List the installed mods with ID, name and version. A mod's ID is usually the first part of its block and item IDs.",
+                "List the installed mods with ID, name and version. A mod's ID is usually the first part of its block and item IDs. own_tools tells which mods have tools of their own here, and what for.",
                 page(Schema.object().prop("query", Schema.string("Only mods whose ID or name contains this text.").length(1, 100)), 100),
                 Access.LOOKUP, LookupTools::mods));
 
@@ -101,7 +103,10 @@ final class LookupTools {
                 .filter(m -> (m.id() + "\n" + m.name()).toLowerCase(Locale.ROOT).contains(q))
                 .sorted(Comparator.comparing(Platform.ModInfo::id))
                 .map(m -> Json.obj("id", m.id(), "name", m.name(), "version", m.version())).toList();
-        return ToolResult.json(paged("mods", found, args, 100));
+        JsonObject o = paged("mods", found, args, 100);
+        Map<String, String> hints = Adapters.hints();
+        if (!hints.isEmpty()) o.add("own_tools", new Gson().toJsonTree(hints));
+        return ToolResult.json(o);
     }
 
     private static ToolResult search(Args args, ToolContext ctx) throws ToolException {
