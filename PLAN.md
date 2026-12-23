@@ -6,7 +6,7 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 ## 1. Foundation
 
 - [x] Gradle projects for `common`, `fabric`, `neoforge`, `forge`; one command builds all (`gradlew buildAll`)
-- [ ] All loaders launch with an empty mod (Fabric, Quilt, NeoForge, Forge)
+- [x] All loaders launch with an empty mod (Fabric, Quilt, NeoForge, Forge)
 - [ ] CI builds every loader, runs unit tests, uploads jars
 - [ ] First push to GitHub
 
@@ -14,35 +14,35 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 - [x] MCP protocol layer, both protocol generations, with unit tests
 - [x] HTTP transport: loopback only, token, Origin and Host checks, size cap, with unit tests
-- [ ] Client-thread queue with timeouts
-- [ ] `get_status`, `get_inventory`
-- [ ] `run_command` with allowlist and on-screen approval
-- [ ] Panic key and HUD indicator
+- [x] Client-thread queue with timeouts
+- [x] `get_status`, `get_inventory`
+- [x] `run_command` with allowlist and on-screen approval
+- [x] Panic key and HUD indicator
 - [ ] Verified with official MCP client SDKs, in game, on all four loaders
 
 ## 3. Seeing
 
-- [ ] See: `get_block`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot`
-- [ ] Look up: `list_mods`, `search_registry`, `get_item_info`, `find_recipes`
+- [x] See: `get_block`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot`
+- [x] Look up: `list_mods`, `search_registry`, `get_item_info`, `find_recipes`
 
 ## 4. Tasks and movement
 
-- [ ] Task system: one controller at a time, progress, final reasons, clean end on death, disconnect, dimension change
-- [ ] Pathfinder with unit tests: walk, jump, fall, swim, ladders, doors, hazards, optional dig and pillar
-- [ ] `goto`, `mine`, `collect_items`, `task_status`, `cancel_task`, `stop_everything`
-- [ ] Works while the window isn't focused
-- [ ] Optional Baritone backend
+- [x] Task system: one controller at a time, progress, final reasons, clean end on death, disconnect, dimension change
+- [x] Pathfinder with unit tests: walk, jump, fall, swim, ladders, doors, hazards, optional dig and pillar
+- [x] `goto`, `mine`, `collect_items`, `task_status`, `cancel_task`, `stop_everything`
+- [x] Works while the window isn't focused
+- [x] Optional Baritone backend (run on Fabric only)
 
 ## 5. Playing
 
-- [ ] Act: `follow`, `look_at`, `place_block`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep`
-- [ ] Screens: `read_screen`, `click_slot`, `move_items`, `click_button`, `type_text`, `press_key`, `click_at`, `close_screen`
-- [ ] `send_chat`
+- [x] Act: `follow`, `look_at`, `place_block`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep`
+- [x] Screens: `read_screen`, `click_slot`, `move_items`, `click_button`, `type_text`, `press_key`, `click_at`, `close_screen`
+- [x] `send_chat`
 
 ## 6. Mod support
 
-- [ ] Adapter API with documentation and a compiling example
-- [ ] One real adapter
+- [x] Adapter API with documentation and a compiling example
+- [x] One real adapter: JEI, on Fabric, NeoForge and Forge
 - [ ] Content mod test: find, mine or place a modded block, read a modded screen
 
 ## 7. All loaders
@@ -53,8 +53,8 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 
 ## 8. Release
 
-- [ ] Skeptical review of the whole codebase, findings fixed
-- [ ] README, `docs/ADAPTERS.md`
+- [x] Skeptical review of the whole codebase, findings fixed
+- [x] README, `docs/ADAPTERS.md`
 - [ ] Draft release `v0.1.0` with jars
 
 ## Blocked or waiting

@@ -22,6 +22,16 @@ Significant choices, why they were made, and what was checked. Newest sections g
 where the unit tests run. Each loader module then compiles the same sources again against its own patched
 Minecraft. The jars need no Architectury API and no nested jars.
 
+### Java 25 only for ForgeGradle's own tools
+
+ForgeGradle 7 runs its setup tools on Java 25. Gradle picks an installed one or downloads it for the build only
+(foojay resolver). The mod itself is compiled for, tested on and run with Java 21.
+
+### The example mod is a Gradle project of its own
+
+`example/` holds the code shown in [ADAPTERS.md](ADAPTERS.md). Every build compiles it, a unit test compares it with
+the document, and the in-game tests use it. So the documented example can't go stale.
+
 ### Mixins and accessors instead of access wideners
 
 Fabric, NeoForge and Forge each have a different file format for widening access. Mixin accessors work the
@@ -52,3 +62,129 @@ official launcher downloads (`java-runtime-delta`, on Windows, Linux and macOS a
 The specification lets a server answer any request with a single JSON object. Long actions return a task ID
 after a short wait, so nothing needs a stream. The tool list is fixed once the game has started, so
 `listChanged` isn't advertised and `subscriptions/listen` isn't needed.
+
+### Every result is JSON text
+
+Field names that end in `_untrusted` hold text that players, servers or map makers wrote. The rule is stated once in the
+server instructions and repeated in the descriptions of the tools that return such text.
+
+## Threads and tasks
+
+### One queue, one runner
+
+HTTP threads never touch the game. They queue work for the client thread and wait on a future with a timeout. Long
+searches (blocks, recipes, paths) run in slices of a few milliseconds per tick.
+
+`PlayerControl` runs at most one task, once per tick. It knows the game only through a small interface, so its rules
+(death, world change, open screens, low health, cleaning up) have unit tests.
+
+### Inputs are asked for again on every tick
+
+`Controls` is wiped at the start of each tick and a task has to ask again for each key it wants to hold. A task that ends,
+fails or is cancelled can't leave a key pressed, because nothing has to be released. The game's own key bindings are not
+touched: mixins read `Controls` where Minecraft reads the keys. That also works without window focus.
+
+### Actions go through Minecraft's own click path
+
+Attacks and item use call the same methods as a mouse click, after Minecraft's own crosshair test. Reach, line of sight,
+tool speed and cooldowns are therefore the game's, not ours.
+
+## Movement
+
+### What the pathfinder may dig
+
+Only with `allow_dig`, and only what looks natural. It never breaks blocks people build with, blocks with contents or
+redstone, or anything next to water or lava. `mine` breaks exactly the kinds it was asked for, but leaves blocks next to
+lava alone.
+
+### Climbing up by pillaring, but no bridges
+
+`allow_pillar` places dirt or cobblestone below the feet. Building bridges over gaps was left out: it is slow to do safely
+and a mistake drops the player. This is listed as a limitation in the README.
+
+### Baritone is optional and called by reflection
+
+It is LGPL and not every build exposes its API, so mc-mcp neither contains nor compiles against it. It is off until
+`useBaritone` is set. If it stops short or can't be used, the built-in pathfinder takes over, and Baritone's settings are
+put back afterwards. Only its "api" build works, because the normal one has renamed classes.
+
+## Playing
+
+- **Crafting** lays the ingredients out by clicking slots. The recipe book would need the recipe to be unlocked.
+- **Inventory clicks** for equipping, dropping and 2x2 crafting use the player's own menu without opening the screen, as
+  the hotbar keys do.
+- **Fuel** comes from a short list of ordinary fuels, unless one is named. Otherwise a furnace might eat a wooden tool.
+- **Attack** never picks players, tamed animals or named mobs by itself. Those need their `entity_id`.
+- **Eating** skips food with side effects and golden apples unless it is named.
+
+## Screens
+
+### One coordinate system
+
+`screenshot`, `read_screen` and `click_at` all use the pixels of the screenshot image. Its size depends only on the
+window and the config, not on the GUI scale. `click_at` is refused if the screen or the window size changed since the AI
+last looked, so it can't hit something else.
+
+### Reading text from any screen
+
+For one frame, all text that goes through Minecraft's font is recorded with its position. This finds text in hand-drawn
+screens too. The recording starts and stops in `GameRenderer`, not in `Screen`, because some mods (Mekanism, for example)
+replace the method that draws a screen.
+
+### AI clicks enter where real ones do
+
+They go in through Minecraft's mouse and keyboard handlers, so mods that listen there see them. The computer's own
+pointer isn't moved. When the player touches the mouse, the game sees the player's pointer again, so a click can't land
+where the AI pointed last.
+
+## Safety
+
+### Allowlist, not blocklist
+
+A command runs without asking only if it matches a pattern word by word. `/execute run ...` never does. The exact text
+that is checked is also what the prompt shows and what is sent.
+
+### AiScope: what a click may not cause
+
+While an AI click, key press or task step is being handled, commands, chat, command block edits, links and the clipboard
+are blocked at the point where they would leave the game. Without this, a link in a book or a button of some mod could
+run a command that nobody approved.
+
+### Screens that belong to the player
+
+The chat, settings, command blocks, reports, link warnings and mc-mcp's own prompt take no AI input. Outside of a world
+the AI can't act at all. So it can't rebind the panic key, approve its own command, delete a world or join a server.
+
+### The panic key works everywhere
+
+It is checked before screens see the key, and it also works while the AI holds a key or a text field has the focus. No
+tool can press it or the resume key.
+
+### Servers are allowed by the address the game connects to
+
+It is compared with host and port, without wildcards. If a server hands the player on to another one, that
+address must be allowed as well.
+
+## Adapters
+
+- Tool names start with the mod's ID, so mods can't replace each other's tools or ours.
+- Handlers run on the client thread inside AiScope. Everything they throw is caught, including `StackOverflowError` and
+  `LinkageError`.
+- An adapter whose registration fails is left out as a whole, so half an adapter never shows up.
+- The tool list is fixed at the first client tick, since clients cache it.
+- **JEI** was chosen as the real adapter. It is on every loader, and it knows the recipes of machines from almost any mod,
+  which helps more than an adapter for one machine mod.
+
+## Testing
+
+### The finished jars in real games
+
+`tests/` installs each loader into `.mc-test`, starts the real client with an offline account and drives it through the
+official MCP SDKs. The player's part (keys, mouse, losing focus) is played with window messages sent to that one window,
+so the computer stays usable.
+
+### Forge test worlds are opened by hand
+
+On Forge 52 a world opened with `--quickPlaySingleplayer` has no loot modifiers, so blocks drop nothing. This was
+reproduced without mc-mcp (`tests/forge-loot-check.mjs`). The tests click through the title screen instead, and the README
+warns about it.
