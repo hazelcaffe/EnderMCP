@@ -100,6 +100,7 @@ public final class LevelPathWorld implements PathWorld {
             bottom = (float) shape.min(Direction.Axis.Y);
             top = (float) shape.max(Direction.Axis.Y);
         }
+        else if (!state.canBeReplaced()) flags |= Cell.FILLED;
         if (state.is(BlockTags.CLIMBABLE)) flags |= Cell.CLIMB;
         if (state.is(BlockTags.FIRE) || block == Blocks.CACTUS || block == Blocks.SWEET_BERRY_BUSH || block == Blocks.POWDER_SNOW || block == Blocks.WITHER_ROSE
                 || block == Blocks.LAVA_CAULDRON || block == Blocks.POINTED_DRIPSTONE || block == Blocks.BUBBLE_COLUMN) flags |= Cell.DANGER;

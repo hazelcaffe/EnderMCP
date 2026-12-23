@@ -18,6 +18,7 @@ public final class Approach {
     public interface Sight { Vec3 from(LocalPlayer player); }
 
     private static final int MAX_MISSES = 3;
+    private static final int MAX_LOST = 60;
 
     private final McMcp mod;
     private final String what;
@@ -28,6 +29,8 @@ public final class Approach {
     private BlockPos entityWas;
     private Navigator navigator;
     private int misses;
+    private int lost;
+    private boolean saw;
     private int sinceRetarget;
 
     private Approach(McMcp mod, String what, Sight sight, Goal goal, Entity entity, PathOptions options) {
@@ -40,8 +43,13 @@ public final class Approach {
     }
 
     /** @param face only this side of the block, or null for any */
-    public static Approach block(McMcp mod, LocalPlayer p, BlockPos pos, Direction face, String what, PathOptions options) {
-        return new Approach(mod, what, q -> Aim.visiblePoint(q, pos, face), blockGoal(p, pos, face), null, options);
+    public static Approach block(McMcp mod, LocalPlayer p, BlockPos pos, Direction face, String what, PathOptions options) { return block(mod, p, pos, face, false, what, options); }
+
+    /** @param sneak whether the player will sneak for the click */
+    public static Approach block(McMcp mod, LocalPlayer p, BlockPos pos, Direction face, boolean sneak, String what, PathOptions options) {
+        double reach = p.blockInteractionRange();
+        return new Approach(mod, what, q -> Aim.visiblePoint(q, Aim.eye(q, sneak), pos, face, reach - 0.05),
+                seeing(p, pos, sneak, eye -> Aim.visiblePoint(p, eye, pos, face, reach - 0.4) != null), null, options);
     }
 
     public static Approach spot(McMcp mod, String what, Sight sight, Goal goal, PathOptions options) {
@@ -62,12 +70,15 @@ public final class Approach {
     public interface EyeTest { boolean test(Vec3 eye); }
 
     /** A place near a block where a test of the eye position passes. */
-    public static Goal seeing(LocalPlayer p, BlockPos pos, EyeTest test) {
+    public static Goal seeing(LocalPlayer p, BlockPos pos, EyeTest test) { return seeing(p, pos, false, test); }
+
+    /** @param sneak whether the player will sneak there, which lowers the eyes */
+    public static Goal seeing(LocalPlayer p, BlockPos pos, boolean sneak, EyeTest test) {
         Goal near = Goal.near(pos, 5);
         return new Goal() {
             @Override
             public boolean isReached(int x, int y, int z) {
-                return pos.distToLowCornerSqr(x, y, z) < 36 && test.test(new Vec3(x + 0.5, y + p.getEyeHeight(), z + 0.5));
+                return pos.distToLowCornerSqr(x, y, z) < 36 && test.test(new Vec3(x + 0.5, y + Aim.eyeHeight(p, sneak), z + 0.5));
             }
 
             @Override public double estimate(int x, int y, int z) { return near.estimate(x, y, z); }
@@ -83,8 +94,12 @@ public final class Approach {
         if (seen != null) {
             navigator = null;
             misses = 0;
+            saw = true;
             return seen;
         }
+        // In sight, then not, again and again: something about it changes with every step.
+        if (saw && entity == null && ++lost > MAX_LOST) throw new ToolException("can't keep " + what + " in view");
+        saw = false;
         if (entity != null && ++sinceRetarget >= 10 && steady && (entityWas == null || entityWas.distManhattan(entity.blockPosition()) > 1)) {
             goal = Goal.near(entity.blockPosition(), 2);
             navigator = null;

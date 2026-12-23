@@ -64,17 +64,17 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 The goal: the user tells Claude something like "use Baritone to dig a tunnel" or "make my AE2 network craft 64 processors",
 and Claude finds the right tool and does it. Work happens on the branch `mods-and-versions`.
 
-- [ ] Adapter API: adapters can offer tasks and a short hint for the AI. Instructions and tool texts stay below 2 KB each,
+- [x] Adapter API: adapters can offer tasks and a short hint for the AI. Instructions and tool texts stay below 2 KB each,
   because Claude Code cuts them there
-- [ ] Baritone: run its commands (mine, build, farm, explore, follow, tunnel) as tasks. Fabric and NeoForge
-- [ ] AE2: search the network, take, put, autocraft, crafting status, device state, guide pages
-- [ ] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
+- [x] Baritone: run its commands (mine, build, farm, explore, follow, tunnel) as tasks. Fabric, NeoForge and Forge
+- [x] AE2: search the network, take, put, autocraft, crafting status, device state, guide pages
+- [x] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
 - [ ] Create: Estrogen: its items, machines and recipes work
-- [ ] Litematica: placements, materials, build them
+- [x] Litematica: placements, materials, build them
 - [ ] Axiom: works next to mc-mcp, and the AI can edit with it
 - [ ] Xaero's Minimap and World Map: read and add waypoints, go to them
 - [ ] VeinMiner: `mine` counts right when whole veins break
-- [ ] Cobblemon: party, battles, catching
+- [x] Cobblemon: party, battles, catching
 
 Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica only for Fabric.
 

@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -30,6 +31,16 @@ public final class Aim {
 
     private Aim() {}
 
+    /**
+     * How high the eyes will be for a click. Sneaking lowers them, so what is in sight while standing may not be while sneaking.
+     */
+    public static double eyeHeight(LocalPlayer p, boolean sneak) {
+        Pose now = p.getPose();
+        return now == Pose.STANDING || now == Pose.CROUCHING ? p.getEyeHeight(sneak ? Pose.CROUCHING : Pose.STANDING) : p.getEyeHeight();
+    }
+
+    public static Vec3 eye(LocalPlayer p, boolean sneak) { return p.position().add(0, eyeHeight(p, sneak), 0); }
+
     public static float yaw(Vec3 from, Vec3 to) { return (float) (Mth.atan2(to.z - from.z, to.x - from.x) * Mth.RAD_TO_DEG) - 90; }
 
     public static float pitch(Vec3 from, Vec3 to) {
@@ -39,6 +50,17 @@ public final class Aim {
     /** Turns towards a point. Returns true once the player looks at it. */
     public static boolean at(LocalPlayer p, Vec3 target) {
         return to(p, yaw(p.getEyePosition(), target), pitch(p.getEyePosition(), target), TURN_SPEED);
+    }
+
+    /**
+     * Like {@link #at}, but true only once the server knows it too. It hears of a turn at the end of a tick, which matters
+     * where it decides by the direction, such as which way a block faces.
+     *
+     * @param tolerance how far the last turn may have been, in degrees
+     */
+    public static boolean steadyAt(LocalPlayer p, Vec3 target, float tolerance) {
+        float yaw = p.getYRot(), pitch = p.getXRot();
+        return at(p, target) && Math.abs(Mth.wrapDegrees(p.getYRot() - yaw)) <= tolerance && Math.abs(p.getXRot() - pitch) <= tolerance;
     }
 
     public static boolean to(LocalPlayer p, float yaw, float pitch, float speed) {

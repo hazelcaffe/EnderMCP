@@ -40,6 +40,7 @@ export default async function litematica(t) {
     const check = await until(async () => { try { return await t.call('litematica_check'); } catch { return null; } }, { what: 'the hologram is there' });
     if (t.verbose) console.log('       ' + JSON.stringify(check));
     assert(check.right === 0 && check.missing > 40 && check.materials_to_get['minecraft:oak_door'] === 1 && check.materials_to_get['minecraft:torch'] === 1, JSON.stringify(check));
+    await t.cmd(`tp @s ${x + 1.5} ${y} ${z - 1.5} 50 5`);
     await t.shot('litematica-hologram');
     const lacking = await t.task('litematica_build', {}).catch(e => ({ reason: e.message }));
     assert.match(lacking.reason, /Missing: /);
@@ -53,9 +54,10 @@ export default async function litematica(t) {
     assert.equal(built.right, built.blocks, JSON.stringify(built));
     const after = await t.call('litematica_check', { placement: 'hut' });
     assert(after.missing === 0 && after.wrong === 0, JSON.stringify(after));
+    await t.cmd(`tp @s ${x + 1.5} ${y} ${z - 1.5} 50 5`);
     await t.shot('litematica-built');
     // Turned by 90 degrees, stairs that faced south now face west.
-    assert((await t.call('find_blocks', { blocks: ['cobblestone_stairs[facing=west]'], radius: 16, limit: 10 })).found === 4, 'stairs');
+    assert((await t.call('find_blocks', { blocks: ['cobblestone_stairs[facing=west]'], radius: 16, limit: 10 })).found.length === 4, 'stairs');
   });
   await t.step('litematica: moves and removes a placement', async () => {
     const o = (await t.call('litematica_place', { placement: 'hut', y: y + 1, rotation: '0' }));

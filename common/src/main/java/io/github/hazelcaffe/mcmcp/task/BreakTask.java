@@ -29,6 +29,7 @@ public final class BreakTask extends Task {
     private final BlockPos pos;
     private final BlockState before;
     private final PathOptions options;
+    private final boolean collect;
     private final Map<Item, Integer> carried;
     private Approach approach;
     private Breaker breaker;
@@ -37,8 +38,12 @@ public final class BreakTask extends Task {
     private Vein vein;
     private final Set<BlockPos> spots = new HashSet<>();
 
-    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException {
+    public BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options) throws ToolException { this(mod, mc, pos, options, true); }
+
+    /** @param collect whether to wait for the drops and pick them up */
+    BreakTask(McMcp mod, Minecraft mc, BlockPos pos, PathOptions options, boolean collect) throws ToolException {
         super(mod);
+        this.collect = collect;
         this.pos = pos;
         this.options = options;
         this.carried = Items.totals(mc.player.getInventory());
@@ -68,11 +73,11 @@ public final class BreakTask extends Task {
             breaker = null;
             return null;
         }
-        if (breaker.tick(mc)) {
-            vein.broken(mc.level, pos);
-            spots.add(pos);
-            collector = new Collector(mod, e -> spots.stream().anyMatch(s -> e.blockPosition().closerThan(s, 5)), options);
-        }
+        if (!breaker.tick(mc)) return null;
+        if (!collect) return "broke " + Describe.id(before.getBlock());
+        vein.broken(mc.level, pos);
+        spots.add(pos);
+        collector = new Collector(mod, e -> spots.stream().anyMatch(s -> e.blockPosition().closerThan(s, 5)), options);
         return null;
     }
 

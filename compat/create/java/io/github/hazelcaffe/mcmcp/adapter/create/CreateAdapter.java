@@ -10,7 +10,10 @@ import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.belt.BeltBlockEntity;
+import com.simibubi.create.content.kinetics.belt.transport.TransportedItemStack;
 import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.content.logistics.depot.DepotBlockEntity;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBehaviour.ValueSettings;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
@@ -110,6 +113,17 @@ public final class CreateAdapter implements McMcpAdapter {
         }
         if (e instanceof FluidTankBlockEntity && !mc.player.isCreative())
             Json.put(o, "by_hand", "Clicking a tank with a bucket does nothing to it in survival, and spills the bucket. An item drain with a mechanical pump and pipes fills it, a spout or a pump empties it.");
+        if (e instanceof DepotBlockEntity depot) {
+            Json.put(o, "holds", depot.getHeldItem().isEmpty() ? "nothing" : Describe.stack(depot.getHeldItem()));
+            Json.put(o, "how", "Put an item on it with interact_block and face up, and take it again the same way without an item.");
+        }
+        if (e instanceof BeltBlockEntity belt) {
+            BeltBlockEntity all = belt.getControllerBE();
+            JsonArray items = new JsonArray();
+            if (all != null && all.getInventory() != null) for (TransportedItemStack t : all.getInventory().getTransportedItems()) items.add(Describe.stack(t.stack));
+            o.add("carries", items);
+            Json.put(o, "how", "Throw items onto it: look_at its middle, then drop_item. Funnels, chutes and arms load it too.");
+        }
         goggles(mc, e, o);
         if (e instanceof SmartBlockEntity smart) {
             JsonArray boxes = new JsonArray();

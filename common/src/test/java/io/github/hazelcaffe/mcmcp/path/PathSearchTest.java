@@ -164,6 +164,20 @@ class PathSearchTest {
         assertEquals(2, p.stream().filter(s -> s.kind() == Kind.PILLAR).count());
     }
 
+    @Test void pillarsOnlyWhereItMay() {
+        String[] map = {"####", "S.B#", "..B#", "..BG", "....", "...."};
+        BlockPos first = path(new GridWorld(map), new PathOptions(false, 2, 3)).stream().filter(s -> s.kind() == Kind.PILLAR).findFirst().orElseThrow().pos().below();
+        List<PathStep> other = path(new GridWorld(new String[]{"#### ####", "S.B# ..B#", "..B# ..B#", "..BG ..B#", ".... ....", ".... ...."}), new PathOptions(false, 3, 3).keeping(first));
+        assertTrue(other.stream().noneMatch(s -> s.kind() == Kind.PILLAR && s.pos().below().equals(first)));
+    }
+
+    @Test void walksThroughTorchesButDoesNotPillarThere() {
+        assertEquals(2, path(new GridWorld("###", "StG", "..."), PathOptions.WALK).size());
+        // The only free spot for climbing is next to the torch.
+        String[] map = {"#####", "StB##", "t.B##", "..BG#", ".....", "....."};
+        noPath(new GridWorld(map), new PathOptions(false, 5, 3));
+    }
+
     @Test void walksToTheEdgeOfWhatIsLoaded() {
         PathSearch.Result r = find(new GridWorld("########??", "S.......??", "........??"), PathOptions.WALK, Goal.near(new BlockPos(500, 1, 0), 1));
         assertFalse(r.complete());
