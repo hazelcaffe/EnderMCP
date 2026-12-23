@@ -23,8 +23,12 @@ abstract class KeyboardInputMixin extends ClientInput {
         Controls c = McMcp.get().controls();
         if (!c.isActive()) return;
         keyPresses = new Input(c.forward() > 0, c.forward() < 0, c.strafe() > 0, c.strafe() < 0, c.jumping(), c.sneaking(), keyPresses.sprint());
+        //#if MC >= 1.21.5
+        //$$ moveVector = new net.minecraft.world.phys.Vec2(c.strafe(), c.forward()).normalized();
+        //#else
         forwardImpulse = c.forward();
         leftImpulse = c.strafe();
+        //#endif
         //#if MC < 1.21.4
         if (slow) {
             forwardImpulse *= slowFactor;

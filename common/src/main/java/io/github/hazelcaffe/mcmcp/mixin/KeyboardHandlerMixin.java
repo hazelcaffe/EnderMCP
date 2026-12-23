@@ -23,7 +23,11 @@ abstract class KeyboardHandlerMixin {
     @Shadow @Final private Minecraft minecraft;
 
     @Inject(method = "keyPress", at = @At("HEAD"))
+    //#if MC >= 1.21.9
+    //$$ private void mcmcp$ownKeys(long window, int action, net.minecraft.client.input.KeyEvent event, CallbackInfo ci) {
+    //#else
     private void mcmcp$ownKeys(long window, int key, int scanCode, int action, int modifiers, CallbackInfo ci) {
+    //#endif
         if (action != GLFW.GLFW_PRESS || window != minecraft.getWindow().getWindow() || !McMcp.isReady() || AiScope.isActing()) return;
         McMcp mod = McMcp.get();
         if (mod.panicKey().matches(key, scanCode)) mod.panic();

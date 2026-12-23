@@ -12,7 +12,15 @@ public interface MouseHandlerAccessor {
 
     @Accessor("ypos") void mcmcp$setY(double y);
 
+    //#if MC >= 26.4
+    //$$ @Accessor("xpos") double mcmcp$x();
+    //$$ @Accessor("ypos") double mcmcp$y();
+    //#endif
+    //#if MC >= 1.21.9
+    //$$ @Invoker("onButton") void mcmcp$button(long window, net.minecraft.client.input.MouseButtonInfo button, int action);
+    //#else
     @Invoker("onPress") void mcmcp$press(long window, int button, int action, int modifiers);
+    //#endif
 
     @Invoker("onScroll") void mcmcp$scroll(long window, double x, double y);
 }

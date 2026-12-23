@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
@@ -71,18 +70,29 @@ public final class ClientRecipes {
         return out;
     }
 
+    //#if MC >= 26.3
+    //$$ private static final com.mojang.serialization.Codec<Recipe<?>> CODEC = Recipe.DIRECT_CODEC;
+    //#else
+    private static final com.mojang.serialization.Codec<Recipe<?>> CODEC = Recipe.CODEC;
+    //#endif
+
     private static List<RecipeHolder<?>> read(HolderLookup.Provider registries) {
         List<RecipeHolder<?>> out = new ArrayList<>();
         PackRepository repository = ServerPacksSource.createVanillaTrustedRepository();
         repository.reload();
         // Everything but Minecraft's own experiments, which a world has to turn on.
-        List<PackResources> packs = repository.getAvailablePacks().stream().filter(p -> p.getPackSource() != PackSource.FEATURE).map(p -> p.open()).toList();
+        var packs = repository.getAvailablePacks().stream().filter(p -> p.getPackSource() != PackSource.FEATURE)
+                //#if MC >= 26.3
+                //$$ .flatMap(p -> p.open()).toList();
+                //#else
+                .map(p -> p.open()).toList();
+                //#endif
         RegistryOps<com.google.gson.JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
         try (MultiPackResourceManager data = new MultiPackResourceManager(PackType.SERVER_DATA, packs)) {
             data.listResources("recipe", id -> id.getPath().endsWith(".json")).forEach((file, resource) -> {
                 String path = file.getPath().substring("recipe/".length(), file.getPath().length() - ".json".length());
                 try (BufferedReader in = resource.openAsReader()) {
-                    Recipe.CODEC.parse(ops, JsonParser.parseReader(in)).result().ifPresent(r ->
+                    CODEC.parse(ops, JsonParser.parseReader(in)).result().ifPresent(r ->
                             out.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, ResourceLocation.fromNamespaceAndPath(file.getNamespace(), path)), r)));
                 } catch (Exception e) {
                     McMcp.LOG.debug("Skipping recipe {}", file, e);

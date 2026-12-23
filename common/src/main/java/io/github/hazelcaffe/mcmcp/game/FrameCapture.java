@@ -31,7 +31,20 @@ public final class FrameCapture {
     public void onFrame(Minecraft mc) {
         CompletableFuture<Frame> future = wanted.getAndSet(null);
         if (future == null) return;
-        try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+        //#if MC >= 1.21.5
+        //$$ // The picture comes some frames later.
+        //$$ try { Screenshot.takeScreenshot(mc.getMainRenderTarget(), image -> finish(image, future)); } catch (Throwable t) { future.completeExceptionally(t); }
+        //#else
+        try {
+            finish(Screenshot.takeScreenshot(mc.getMainRenderTarget()), future);
+        } catch (Throwable t) {
+            future.completeExceptionally(t);
+        }
+        //#endif
+    }
+
+    private static void finish(NativeImage picture, CompletableFuture<Frame> future) {
+        try (NativeImage image = picture) {
             int[] px = image.getPixelsRGBA();
             // Red is in the lowest byte here.
             for (int i = 0; i < px.length; i++) px[i] = (px[i] & 0xFF) << 16 | px[i] & 0xFF00 | px[i] >> 16 & 0xFF;

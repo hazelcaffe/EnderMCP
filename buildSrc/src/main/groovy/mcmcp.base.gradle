@@ -116,6 +116,8 @@ tasks.named('processResources', ProcessResources) {
                    'pack.mcmeta', '*.mixins.json', 'mcmcp.properties']) {
         expand expandProps
     }
+    // The heading in the controls menu is named after an ID since 1.21.9.
+    if (mc('>= 1.21.9')) filesMatching('assets/*/lang/*.json') { filter { it.replace("\"key.categories.${mod_id}\"", "\"key.category.${mod_id}.main\"") } }
     if (!is_default_minecraft) {
         // The mixin list follows the sources that are left for this version.
         def mixins = files(tasks.named('preprocessJava'))

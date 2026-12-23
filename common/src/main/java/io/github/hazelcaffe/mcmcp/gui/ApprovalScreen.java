@@ -99,7 +99,12 @@ public final class ApprovalScreen extends Screen implements ProtectedScreen {
 
     /** Only Escape does anything. Enter, Space and Tab can't reach "Allow", so typing never approves a command. */
     @Override
+    //#if MC >= 1.21.9
+    //$$ public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    //$$     int key = event.key();
+    //#else
     public boolean keyPressed(int key, int scanCode, int modifiers) {
+    //#endif
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) finish(false);
         return true;
     }

@@ -13,4 +13,7 @@ public interface MinecraftAccessor {
     @Invoker("startUseItem") void mcmcp$startUseItem();
 
     @Accessor("missTime") void mcmcp$setMissTime(int ticks);
+    //#if MC >= 26.1
+    //$$ @Invoker("pick") void mcmcp$pick(float partialTick);
+    //#endif
 }
