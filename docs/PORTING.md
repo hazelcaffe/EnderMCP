@@ -1,0 +1,78 @@
+# Other Minecraft versions
+
+One set of sources builds every version. It is written for the default version (`default_minecraft` in `gradle.properties`,
+1.21.1), which compiles it as it is. Every other version compiles a changed copy.
+
+```
+./gradlew buildAll -Pmc=1.20.1                   # all loaders of that version, jars in build/release/1.20.1
+./gradlew :common:compileJava -Pmc=1.20.1 -Ploaders=fabric   # quick while porting
+node tools/build-versions.mjs 1.20.1 1.21.4      # several, one after the other
+MCMCP_MC=1.20.1 node tests/run.mjs fabric smoke+server+see   # play it
+```
+
+Build output of other versions is in `<module>/build/mc-<version>`, so changing between versions rebuilds nothing.
+
+## How a version differs
+
+From easy to merge to hard to merge, so prefer the first that works:
+
+1. **`versions/<mc>.properties`**: Java, loaders, loader and library versions, pack format, accepted Minecraft versions, and the
+   adapters from `compat/` that were ported to it (`adapters=`, none if it is missing). Leave out `jei_version` to build without
+   the JEI adapter.
+2. **Rename tables** `versions/renames-newer.txt` and `renames-older.txt`: sections such as `[MC >= 1.21.2]`, rules explained at the top
+   of the file. Rules apply from top to bottom, and later ones see what earlier ones made. `@Name` is a class in the package `version`.
+3. **Helper classes and replaced files** in `versions/src/<range>/<module>/java|resources/...`. Ranges are folders named `from-1.21.2`,
+   `upto-1.20.4`, `1.21.2-1.21.4` or `1.20.1`. A file replaces the one with the same path, or is added. Only whole-word rules
+   apply to these files. Two matching folders with the same file are an error.
+4. **`//#if MC >= 1.21.2` ... `//#else` ... `//#endif`** in the common sources. Lines for other versions start with `//$$ `, so 1.21.1
+   stays plain Java. Mostly for mixins.
+
+The list in `mcmcp.mixins.json` is made from the `@Mixin` classes that are left, so nothing has to be entered there.
+
+## Adding a version
+
+1. Copy the closest `versions/<mc>.properties` and change it. `world_version` in `version.json` of the client jar is `data_version`.
+2. `:common:compileJava -Ploaders=fabric`, then work through the errors. A rule for a rename goes in the section of the version that
+   made the change, not of the version being ported, so its neighbours profit.
+3. `buildAll`, then the suites. Only list a version in `minecraft_accepts` when the jar was run on it. To test one jar on another
+   patch version, add `versions/also/<mc>.properties` with `build=<version of the jar>` and the loader versions.
+4. Adapters: add the mods to `tests/mods.lock.json` (`slug@mc-loader`), port them, then list them in `adapters=`.
+
+## Older Java
+
+The sources use Java 21. If `java_version` is lower, `downgradeJar` rewrites the class files with JvmDowngrader, before
+the jar gets its final names. Newer library methods are replaced by our own classes in `common/src/jdk/java`, and only those in use
+go into the jar. The build fails with a list if one is missing, because it compares every call with that Java's own library. Name a
+class after the package and class, `java.util.List` is `J_U_List`. Java 17 was tried in the game (1.20.1). Java 16 and 8 were not.
+
+## Names at run time
+
+- Fabric: Loom remaps up to 1.21.11. 26.1 and later have no obfuscation, so the plain jar is used.
+- Forge up to 1.20.5 runs on SRG names. `forge/build.gradle` renames the jar and makes a refmap, and the `@Shadow` members of mixins need
+  `mergeMixinMappings`. From 1.20.6 on nothing is renamed.
+
+## What changed when
+
+| Since | What |
+|---|---|
+| 1.20.2 | `RecipeHolder`, `ClientCommonPacketListenerImpl`, `renderBackground` with a mouse position |
+| 1.20.3 | `AbstractSelectionList` is a widget with `getY`, recipes have a codec |
+| 1.20.5 | Items have components instead of NBT, also in commands. Reach is an attribute. Java 21 |
+| 1.21 | `ResourceLocation.fromNamespaceAndPath`, `DeltaTracker`, `CraftingInput`, options screens in their own package |
+| 1.21.2 | The server no longer sends recipes: `ClientRecipes` asks the own server or reads Minecraft's data. `ClientInput`, registries' `getValue` |
+| 1.21.5 | Texts in commands are plain data, not JSON in a string. Screenshots arrive some frames later |
+| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional |
+| 1.21.9 | `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
+| 1.21.11 | `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
+| 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks |
+| 26.2 | Screens belong to `mc.gui`. `ShareToLanScreen` became `WorldOptionsScreen` |
+| 26.3 | SDL instead of GLFW: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
+
+Up to 1.21.4 this was run in the game. The later rows come from Mojang's mappings and from porting 26.4.1, which isn't finished.
+
+## Traps
+
+- Gradle needs Java 25 and fetches it by itself. Loom 1.18 and later can't run on less, and 1.17 can't read 26.4.1.
+- ForgeGradle needs several minutes for the first setup of each version.
+- `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
+- JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
