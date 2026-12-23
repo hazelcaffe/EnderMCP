@@ -251,7 +251,6 @@ public final class Walker {
         if (Aim.at(p, point) && Aim.isOn(mc, door, null) && clickWait == 0) {
             Aim.use(mc);
             clickWait = 4;
-            if (options.onPillar() != null) options.onPillar().accept(from.asLong());
             forgetDoor();
         }
         return true;
@@ -297,6 +296,7 @@ public final class Walker {
         if (p.getY() > from.getY() + 1.0 && clickWait == 0 && Aim.isOn(mc, below, Direction.UP)) {
             Aim.use(mc);
             clickWait = 4;
+            if (options.onPillar() != null) options.onPillar().accept(from.asLong());
         }
     }
 }

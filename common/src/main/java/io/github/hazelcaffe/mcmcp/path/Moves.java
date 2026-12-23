@@ -272,7 +272,7 @@ public final class Moves {
         if (below.has(Cell.CLIMB) && !below.any(AVOID)) out.add(x, y - 1, z, 0, PathStep.Kind.CLIMB, CLIMB_DOWN, List.of());
         boolean onBlock = height == 0 && below.blocks() && below.top() == 1;
         if (options.dig() && onBlock) fall(x, y, z, y, 4, new ArrayList<>(1), out);
-        if (placed < options.pillar() && (onBlock || onPlaced) && cell(x, y, z).flags() == 0) {
+        if (placed < options.pillar() && (onBlock || onPlaced) && cell(x, y, z).flags() == 0 && !new BlockPos(x, y, z).equals(options.keepFree())) {
             List<BlockPos> breaks = new ArrayList<>(1);
             double cost = clear(x, y + 2, z, 1, breaks);
             if (cost < Double.POSITIVE_INFINITY && !cell(x, y + 1, z).blocks()) out.add(x, y + 1, z, 0, PathStep.Kind.PILLAR, cost + PILLAR, breaks);

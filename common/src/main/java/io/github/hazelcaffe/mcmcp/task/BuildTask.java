@@ -60,6 +60,7 @@ public final class BuildTask extends Task {
     private final Set<BlockPos> pillars = new LinkedHashSet<>();
     private boolean tidying;
     private boolean finished;
+    private final Set<BlockPos> stubborn = new HashSet<>();
     private Navigator climbing;
     /** Where drops may lie. */
     private AABB dropped;
@@ -278,6 +279,7 @@ public final class BuildTask extends Task {
     private String done(Minecraft mc) throws ToolException {
         step = null;
         finished = tidying = true;
+        pillars.addAll(stubborn);
         return null;
     }
 
@@ -296,6 +298,8 @@ public final class BuildTask extends Task {
                 if (step.tick(mc) == null) return null;
             } catch (ToolException e) {
                 step.end(mc);
+                // Perhaps it works from where the player ends up later.
+                if (!finished) stubborn.add(at);
             }
             pillars.remove(at);
             step = null;

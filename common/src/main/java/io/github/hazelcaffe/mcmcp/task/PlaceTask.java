@@ -61,7 +61,7 @@ public final class PlaceTask extends Task {
         this.pos = pos;
         this.wanted = wanted;
         this.wish = new Placement.Wish(block, pos, against, sneak, wanted);
-        this.options = options;
+        this.options = options.keeping(pos);
         this.confirmTicks = confirmTicks;
         this.before = mc.level.getBlockState(pos);
         if (!before.canBeReplaced()) throw new ToolException("There is already " + Describe.id(before.getBlock()) + " at " + pos.toShortString() + ". Remove it first with break_block, or choose another position.");

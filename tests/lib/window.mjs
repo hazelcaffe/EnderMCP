@@ -17,9 +17,7 @@ export const player = pid => ({
   click: (x, y) => run(pid, 'click', Math.round(x), Math.round(y)),
   move: (x, y) => run(pid, 'move', Math.round(x), Math.round(y)),
   clickWithoutMoving: () => run(pid, 'button'),
-  toBack: () => run(pid, 'back'),
-  minimize: () => run(pid, 'minimize'),
-  restore: () => run(pid, 'restore'),
+  aside: () => run(pid, 'aside'),
   resize: (w, h) => run(pid, 'resize', w, h),
   info: () => run(pid, 'info'),
 });

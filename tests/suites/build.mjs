@@ -47,7 +47,7 @@ export default async function build(t) {
     assert.match((await failure('break_block', { x: x + 6, y: y - 4, z: z + 6 })).reason, /bedrock can't be broken/);
   });
   await t.step('build puts up a small house', async () => {
-    const { x, z } = await t.arena(1400, 0, { give: ['oak_planks 128', 'oak_log 16', 'oak_door', 'glass_pane 4', 'oak_stairs 64', 'cobblestone 64', 'torch 4', 'oak_slab 8', 'dirt 32'] });
+    const { x, z } = await t.arena(1400, 0, { give: ['iron_shovel', 'oak_planks 128', 'oak_log 16', 'oak_door', 'glass_pane 4', 'oak_stairs 64', 'cobblestone 64', 'torch 4', 'oak_slab 8', 'dirt 32'] });
     const [a, b, c, d] = [x + 3, z + 3, x + 7, z + 7];
     const parts = [
       { block: 'cobblestone', from: [a, y - 1, b], to: [c, y - 1, d] },
