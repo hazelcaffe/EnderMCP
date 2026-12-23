@@ -1,0 +1,15 @@
+{
+  "key.categories.mcmcp": "mc-mcp (AI control)",
+  "key.mcmcp.panic": "Stop the AI now",
+  "key.mcmcp.resume": "Let the AI act again",
+  "mcmcp.hud.connected": "AI connected",
+  "mcmcp.hud.connected_as": "AI connected: %s",
+  "mcmcp.hud.acting": "AI: %s (press %s to stop)",
+  "mcmcp.hud.paused": "AI paused (press %s to resume)",
+  "mcmcp.hud.error": "mc-mcp: %s",
+  "mcmcp.approval.title": "Allow this command?",
+  "mcmcp.approval.client": "Requested by %s",
+  "mcmcp.approval.timeout": "Denied automatically in %s s",
+  "mcmcp.approval.deny": "Deny",
+  "mcmcp.approval.allow": "Allow once"
+}
