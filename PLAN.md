@@ -99,7 +99,8 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] The newest Minecraft versions link to GitHub releases
 - [ ] The other versions link to `https://qwq.sh/u/mc-mcp_mod/...`. The files go to `files/unlisted/mc-mcp_mod/` on the storage that the
   owner's server `wonderhoy` mounts at `/mnt/storage`. Find out how it does that (WSL, Tailscale, SSH), then mount it on Windows
-- [ ] Ask the owner before making the repo or a release public. Downloads from GitHub don't work for visitors before that
+- [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
+  tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it
 
 ## Blocked or waiting
 
