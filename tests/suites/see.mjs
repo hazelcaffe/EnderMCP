@@ -116,6 +116,7 @@ export default async function see(t) {
     // Since 1.21.2 Minecraft itself tells what goes into a smithing recipe.
     if (mcAtLeast('1.21.2')) assert.ok(smithing[0].inputs.includes('1x minecraft:diamond_pickaxe'));
     else assert.equal(smithing[0].data.base.item, 'minecraft:diamond_pickaxe');
-    assert.equal((await t.call('find_recipes', { input: 'netherite_upgrade_smithing_template', type: 'smithing' })).total, 9);
+    // Netherite armor for horses and nautiluses, and the spear, came later.
+    assert.equal((await t.call('find_recipes', { input: 'netherite_upgrade_smithing_template', type: 'smithing' })).total, mcAtLeast('1.21.11') ? 12 : 9);
   });
 }

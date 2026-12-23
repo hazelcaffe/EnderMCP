@@ -14,5 +14,9 @@ public interface AbstractContainerScreenAccessor {
     @Accessor("topPos") int mcmcp$top();
 
     /** Screens with special slots override this, so it is called instead of sending a click directly. */
+    //#if MC >= 26.4
+    //$$ @Invoker("slotClicked") void mcmcp$clickSlot(net.minecraft.client.gui.components.inventory.SlotWidget slot, int slotId, int button, ClickType type);
+    //#else
     @Invoker("slotClicked") void mcmcp$clickSlot(Slot slot, int slotId, int button, ClickType type);
+    //#endif
 }

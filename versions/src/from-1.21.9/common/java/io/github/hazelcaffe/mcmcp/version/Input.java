@@ -55,6 +55,14 @@ public final class Input {
 
     private static final net.minecraft.client.KeyMapping.Category KEYS = net.minecraft.client.KeyMapping.Category.register(ResourceLocation.fromNamespaceAndPath(McMcp.MOD_ID, "main"));
 
+    /** The headings of Minecraft's own keys. */
+    public static final java.util.Set<net.minecraft.client.KeyMapping.Category> VANILLA = java.util.Set.of(net.minecraft.client.KeyMapping.Category.MOVEMENT, net.minecraft.client.KeyMapping.Category.MISC,
+        net.minecraft.client.KeyMapping.Category.MULTIPLAYER, net.minecraft.client.KeyMapping.Category.GAMEPLAY, net.minecraft.client.KeyMapping.Category.INVENTORY,
+        //#if MC >= 1.21.11
+        net.minecraft.client.KeyMapping.Category.DEBUG,
+        //#endif
+        net.minecraft.client.KeyMapping.Category.CREATIVE, net.minecraft.client.KeyMapping.Category.SPECTATOR);
+
     /** Our heading in the controls menu. Its translation key is key.category.mcmcp.main, see mcmcp.base.gradle. */
     public static net.minecraft.client.KeyMapping.Category category() { return KEYS; }
 
