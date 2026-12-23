@@ -17,12 +17,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Places one block by clicking a side of a neighbour, as a player does. */
 public final class PlaceTask extends Task {
@@ -68,6 +70,15 @@ public final class PlaceTask extends Task {
         for (Direction d : Direction.values()) if ((against == null || d == against) && Placement.canClick(mc, pos.relative(d))) any = true;
         if (!any) throw new ToolException(against == null ? "Nothing next to " + pos.toShortString() + " to place it against. Place another block there first."
                 : "There is nothing to place it against on the side '" + against.getName() + "'.");
+        if (wanted == null) return;
+        // A log only lies down against a wall, for example.
+        List<String> helpful = new ArrayList<>();
+        for (Direction d : Direction.values()) {
+            if (against != null && d != against || !Placement.wouldHelp(mc.player, wish, d)) continue;
+            if (Placement.canClick(mc, pos.relative(d))) return;
+            helpful.add(d.getName());
+        }
+        if (!helpful.isEmpty()) throw new ToolException("Nothing next to " + pos.toShortString() + " lets it come out with " + wanted.label() + ". For that it is placed against a block to the " + String.join(" or ", helpful) + ", so put one there first. It can go away afterwards.");
     }
 
     private boolean isInTheWay(LocalPlayer p) {
@@ -123,11 +134,10 @@ public final class PlaceTask extends Task {
             mod.controls().sneak();
             if (sneaked++ < 3) return null;
         }
-        float yaw = p.getYRot(), pitch = p.getXRot();
-        if (!Aim.at(p, click.point()) || !Aim.isOn(mc, click.neighbour(), click.face())) return null;
-        // The server hears of a turn at the end of the tick, and uses it to decide which way the block faces.
-        boolean turned = Math.abs(Mth.wrapDegrees(p.getYRot() - yaw)) > 0.5 || Math.abs(p.getXRot() - pitch) > 0.5;
-        if (wanted != null && turned && turning++ < 10) return null;
+        // The way a block faces depends on where the server thinks the player looks.
+        boolean steady = wanted == null || turning > 10 ? Aim.at(p, click.point()) : Aim.steadyAt(p, click.point(), 0.5f);
+        turning++;
+        if (!steady || !Aim.isOn(mc, click.neighbour(), click.face())) return null;
         turning = 0;
         Aim.use(mc);
         clicks++;

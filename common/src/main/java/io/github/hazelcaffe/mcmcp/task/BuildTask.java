@@ -4,11 +4,13 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.act.Items;
+import io.github.hazelcaffe.mcmcp.act.Navigator;
 import io.github.hazelcaffe.mcmcp.act.Placement;
 import io.github.hazelcaffe.mcmcp.act.Walker;
 import io.github.hazelcaffe.mcmcp.game.Describe;
 import io.github.hazelcaffe.mcmcp.game.Wanted;
 import io.github.hazelcaffe.mcmcp.game.Worlds;
+import io.github.hazelcaffe.mcmcp.path.Goal;
 import io.github.hazelcaffe.mcmcp.path.PathOptions;
 import io.github.hazelcaffe.mcmcp.tool.Json;
 import io.github.hazelcaffe.mcmcp.tool.ToolException;
@@ -54,6 +56,10 @@ public final class BuildTask extends Task {
     /** Blocks that only served for climbing. They go away again at the end. */
     private final Set<BlockPos> pillars = new LinkedHashSet<>();
     private boolean tidying;
+    private boolean finished;
+    private Navigator climbing;
+    /** Tried again after coming down. */
+    private final Set<BlockPos> again = new HashSet<>();
     /** Sides where a helping block has been tried. */
     private final Map<BlockPos, Set<Direction>> helped = new HashMap<>();
     private boolean helping;
@@ -156,6 +162,12 @@ public final class BuildTask extends Task {
                     step = null;
                     return null;
                 }
+                // From the top of the scaffolding there may be no way to anywhere else.
+                if (!pillars.isEmpty() && again.add(at)) {
+                    step = null;
+                    tidying = true;
+                    return null;
+                }
                 skipped.add(at);
                 problems.put(at, e.getMessage());
                 if (++failures >= MAX_FAILURES) return done(mc);
@@ -236,7 +248,7 @@ public final class BuildTask extends Task {
         if (w.item() == null || w.comesWithOther()) return false;
         if (w.needsMore(now)) return has(mc, w.item());
         // What came out wrong just now may go again.
-        if (!now.canBeReplaced()) return replace || tries.containsKey(pos);
+        if (!now.canBeReplaced()) return replace || tries.containsKey(pos) || pillars.contains(pos);
         if (!has(mc, w.item()) || !w.state().canSurvive(mc.level, pos)) return false;
         if (w.state().getBlock() instanceof FallingBlock && FallingBlock.isFree(mc.level.getBlockState(pos.below()))) return false;
         for (Direction d : Direction.values()) if (Placement.canClick(mc, pos.relative(d))) return true;
@@ -254,11 +266,20 @@ public final class BuildTask extends Task {
 
     private String done(Minecraft mc) throws ToolException {
         step = null;
-        tidying = true;
-        return tidy(mc);
+        finished = tidying = true;
+        return null;
     }
 
+    /** Takes the climbing blocks away, each column by standing on top of it, which also brings the player back down. */
     private String tidy(Minecraft mc) throws ToolException {
+        if (climbing != null) {
+            try {
+                if (!climbing.tick(mc)) return null;
+            } catch (ToolException e) {
+                // Then from wherever it can be reached.
+            }
+            climbing = null;
+        }
         if (step != null) {
             try {
                 if (step.tick(mc) == null) return null;
@@ -267,11 +288,19 @@ public final class BuildTask extends Task {
             }
             pillars.remove(at);
             step = null;
+            return null;
         }
-        // From the top down, so that the player comes down with them.
+        BlockPos last = at;
         at = pillars.stream().filter(p -> !plan.containsKey(p) && !mc.level.getBlockState(p).canBeReplaced()).max(Comparator.comparingInt(BlockPos::getY)).orElse(null);
-        if (at == null) return finish(mc);
+        if (at == null) {
+            pillars.clear();
+            tidying = false;
+            return finished ? finish(mc) : null;
+        }
         step = new BreakTask(mod, mc, at, new PathOptions(false, 0, 3));
+        BlockPos top = at.above();
+        if ((last == null || !last.equals(top)) && !mc.player.blockPosition().equals(top) && mc.level.getBlockState(top).canBeReplaced())
+            climbing = new Navigator(mod, Goal.near(top, 0), new PathOptions(false, 0, 3));
         return null;
     }
 

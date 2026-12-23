@@ -18,11 +18,15 @@ export default async function build(t) {
   await t.step('place_block turns blocks the way they are wanted', async () => {
     const { x, z } = await t.arena(1400, 0, { give: ['furnace 2', 'oak_stairs 3', 'oak_log 2', 'oak_slab', 'observer 2', 'oak_trapdoor', 'stone', 'lever'] });
     let dx = -4;
-    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['oak_log', 'axis=z'], ['observer', 'facing=up'], ['observer', 'facing=west']]) {
+    for (const [item, properties] of [['furnace', 'facing=north'], ['furnace', 'facing=south'], ['oak_stairs', 'facing=east,half=bottom'], ['oak_stairs', 'facing=west'], ['oak_log', 'axis=x'], ['observer', 'facing=up'], ['observer', 'facing=west']]) {
       const r = await done('place_block', { item, x: x + dx, y, z: z + 4, properties });
       for (const p of properties.split(',')) assert.equal(r.properties[p.split('=')[0]], p.split('=')[1], JSON.stringify(r));
       dx += 1;
     }
+    // A log only lies down against something at its end.
+    assert.match((await failure('place_block', { item: 'oak_log', x: x - 6, y, z: z + 6, properties: 'axis=z' })).reason, /north or south/);
+    await t.cmd(`setblock ${x - 6} ${y} ${z + 7} stone`);
+    assert.equal((await done('place_block', { item: 'oak_log', x: x - 6, y, z: z + 6, properties: 'axis=z' })).properties.axis, 'z');
     await done('place_block', { item: 'stone', x: x - 6, y, z: z + 2 });
     assert.equal((await done('place_block', { item: 'oak_slab', x: x - 6, y, z: z + 1, properties: 'type=top' })).properties.type, 'top');
     assert.equal((await done('place_block', { item: 'oak_stairs', x: x - 6, y, z: z + 3, properties: 'facing=north,half=top' })).properties.half, 'top');
@@ -73,7 +77,8 @@ export default async function build(t) {
     const { x, z } = await t.arena(1400, 0, { give: ['stone_bricks 20', 'dirt 32'] });
     const parts = [{ block: 'stone_bricks', from: [x + 3, y, z + 3], to: [x + 3, y + 7, z + 3] }];
     const low = await failure('build', { parts });
-    assert(low.right >= 5 && low.right < 8 && low.problems.length > 0, JSON.stringify(low));
+    // Without jumping, a player on the ground sees the top of one block, not of two.
+    assert(low.right === 2 && low.problems.length > 0, JSON.stringify(low));
     assert.equal((await done('build', { parts, allow_pillar: true })).right, 8);
     assert.equal(await t.count('minecraft:dirt'), 32, 'the scaffolding is still there');
     // Floating blocks have nothing to be placed against.

@@ -93,7 +93,8 @@ final class BattleTask extends Task {
         Vec3 point = approach.tick(mc);
         if (point == null) return null;
         mod.controls().take();
-        if (!Aim.at(mc.player, point)) return null;
+        // The server checks whom the player looks at.
+        if (!Aim.steadyAt(mc.player, point, 4)) return null;
         Pokemon own = State.party().get(slot);
         if (own == null || own.isFainted()) throw new ToolException("the own Pokémon in this slot can't fight");
         CobblemonClient.INSTANCE.getStorage().setSelectedSlot(slot);

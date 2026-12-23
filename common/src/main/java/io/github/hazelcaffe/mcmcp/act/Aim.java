@@ -41,6 +41,17 @@ public final class Aim {
         return to(p, yaw(p.getEyePosition(), target), pitch(p.getEyePosition(), target), TURN_SPEED);
     }
 
+    /**
+     * Like {@link #at}, but true only once the server knows it too. It hears of a turn at the end of a tick, which matters
+     * where it decides by the direction, such as which way a block faces.
+     *
+     * @param tolerance how far the last turn may have been, in degrees
+     */
+    public static boolean steadyAt(LocalPlayer p, Vec3 target, float tolerance) {
+        float yaw = p.getYRot(), pitch = p.getXRot();
+        return at(p, target) && Math.abs(Mth.wrapDegrees(p.getYRot() - yaw)) <= tolerance && Math.abs(p.getXRot() - pitch) <= tolerance;
+    }
+
     public static boolean to(LocalPlayer p, float yaw, float pitch, float speed) {
         float dy = Mth.wrapDegrees(yaw - p.getYRot()), dp = Mth.clamp(pitch, -90, 90) - p.getXRot();
         p.setYRot(p.getYRot() + Mth.clamp(dy, -speed, speed));

@@ -9,7 +9,9 @@ import { player } from './window.mjs';
 
 /** Commands the tests need to set up the world. They are on the allowlist of the test instances only. */
 const SETUP_COMMANDS = ['time set *', 'setblock **', 'fill **', 'give **', 'tp **', 'summon **', 'kill **', 'clear **', 'effect **', 'data **',
-  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival', 'gamemode creative', 'experience **'];
+  'item **', 'difficulty *', 'gamerule **', 'tellraw **', 'damage **', 'spawnpoint **', 'execute in **', 'enchant **', 'gamemode survival', 'gamemode creative', 'experience **',
+  // Cobblemon
+  'spawnpokemonat **', 'givepokemon **', 'clearparty **', 'healpokemon'];
 
 export const results = path.resolve(import.meta.dirname, '..', 'results');
 

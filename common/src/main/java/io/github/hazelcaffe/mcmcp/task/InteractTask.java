@@ -125,6 +125,8 @@ public final class InteractTask extends Task {
         JsonObject gained = CollectTask.gained(before, mc);
         if (!gained.isEmpty()) o.add("gained", gained);
         messages(o, chatBefore);
+        if (o.size() == 1 && pos != null && !o.get("block_changed").getAsBoolean() && item != null && Items.count(mc.player.getInventory(), s -> s.is(item)) >= before.getOrDefault(item, 0) && !mc.player.isCreative())
+            Json.put(o, "note", "Nothing seems to have happened. Some blocks react only to a click on a certain side: try face up");
         return o;
     }
 
