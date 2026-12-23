@@ -4,13 +4,6 @@ import groovy.json.JsonSlurper
 // every loader checks the shared code against its own patched Minecraft.
 plugins { id 'mcmcp.base' }
 
-def commonMain = project(':common').file('src/main')
-
-sourceSets.main {
-    java.srcDir new File(commonMain, 'java')
-    resources.srcDir new File(commonMain, 'resources')
-}
-
 repositories {
     maven {
         name = 'Modrinth'
@@ -22,13 +15,14 @@ repositories {
 // Adapters for other mods are in compat/<name>. Each one is compiled for the loaders that its mods exist for, against
 // the versions the tests use. The mods are only needed for compiling: BuiltInAdapters loads an adapter when its mod is there.
 def lock = new JsonSlurper().parse(rootProject.file('tests/mods.lock.json')) as Map
-def adapters = new JsonSlurper().parse(rootProject.file('compat/adapters.json')) as Map
+def adapters = (new JsonSlurper().parse(rootProject.file('compat/adapters.json')) as Map).findAll { name, about ->
+    about.mods.every { lock["${it}@${minecraft_version}-${project.name}".toString()] }
+}
+versionSources(sourceSets.main, ['common', project.name], adapters.keySet().collect { rootProject.file("compat/$it/java") })
 afterEvaluate {
     def scope = configurations.findByName('modCompileOnly') ? 'modCompileOnly' : 'compileOnly'
     adapters.each { name, about ->
         def mods = about.mods.collect { lock["${it}@${minecraft_version}-${project.name}".toString()] }
-        if (mods.any { it == null }) return
-        sourceSets.main.java.srcDir rootProject.file("compat/${name}/java")
         about.libraries?.each { dependencies.add('compileOnly', it) }
         [about.mods, mods].transpose().each { slug, mod ->
             def notation = "maven.modrinth:${slug}:${mod.version}"

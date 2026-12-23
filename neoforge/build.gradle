@@ -16,3 +16,5 @@ neoForge {
         "${mod_id}" { sourceSet sourceSets.main }
     }
 }
+
+ext.releaseJar = tasks.named('jar')

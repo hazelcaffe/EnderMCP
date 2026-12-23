@@ -5,6 +5,11 @@ pluginManagement {
         maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases' }
         maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' }
     }
+    // A Minecraft version can ask for a newer Loom. This block runs before everything below, so it reads the file by itself.
+    def chosen = new Properties()
+    def file = new File(settingsDir, "versions/${providers.gradleProperty('mc').getOrElse(default_minecraft)}.properties")
+    if (file.file) file.withInputStream { chosen.load(it) }
+    resolutionStrategy.eachPlugin { if (requested.id.namespace == 'net.fabricmc') useVersion(chosen.loom_version ?: loom_version) }
 }
 
 plugins {
@@ -14,4 +19,25 @@ plugins {
 
 rootProject.name = 'mc-mcp'
 
-include 'common', 'fabric', 'neoforge', 'forge', 'example'
+// -Pmc=<version> picks versions/<version>.properties. See docs/PORTING.md.
+def selected = providers.gradleProperty('mc').getOrElse(default_minecraft)
+def versionFile = file("versions/${selected}.properties")
+if (!versionFile.file) {
+    def known = file('versions').listFiles().findAll { it.name.endsWith('.properties') }.collect { it.name - '.properties' }.sort()
+    throw new GradleException("There is no ${versionFile}. Known Minecraft versions: ${known.join(', ')}")
+}
+def version = new Properties()
+versionFile.withInputStream { version.load(it) }
+version.minecraft_version = selected
+gradle.beforeProject { p ->
+    version.each { key, value -> p.ext.set(key, value) }
+    p.ext.is_default_minecraft = selected == default_minecraft
+    // Every other version gets a build folder of its own, so changing the version doesn't rebuild everything.
+    if (selected != default_minecraft && p != p.rootProject) p.layout.buildDirectory = p.layout.projectDirectory.dir("build/mc-${selected}")
+}
+
+// -Ploaders=fabric leaves the others out, which is quicker while porting.
+include 'common'
+providers.gradleProperty('loaders').getOrElse(version.loaders).split(',').findAll { it != 'quilt' }.each { include it }
+// The example is for the default version, like the document it comes from.
+if (selected == default_minecraft) include 'example'

@@ -16,6 +16,25 @@ public static class W {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int t, uint f);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint c);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint a, uint b, bool on);
+  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  static bool IsGame(IntPtr h) { var s = new System.Text.StringBuilder(64); GetClassName(h, s, 64); return s.ToString().StartsWith("GLFW"); }
+  /** Gives the keyboard back to the window that had it before a game opened. The game stays visible. */
+  public static void GiveBackFocus() {
+    IntPtr now = GetForegroundWindow();
+    if (now == IntPtr.Zero || !IsGame(now)) return;
+    IntPtr next = now;
+    while ((next = GetWindow(next, 2)) != IntPtr.Zero) if (IsWindowVisible(next) && !IsIconic(next) && GetWindowTextLength(next) > 0 && !IsGame(next)) break;
+    if (next == IntPtr.Zero) return;
+    uint pid, owner = GetWindowThreadProcessId(now, out pid), me = GetCurrentThreadId();
+    AttachThreadInput(me, owner, true);
+    SetForegroundWindow(next);
+    AttachThreadInput(me, owner, false);
+  }
   public static IntPtr Find(int pid) {
     IntPtr found = IntPtr.Zero;
     EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); var s = new System.Text.StringBuilder(64); GetClassName(h, s, 64);
@@ -44,9 +63,8 @@ switch ($Action) {
     [void][W]::PostMessage($h, 0x201, [IntPtr]1, (Pos 0 0)); Start-Sleep -Milliseconds 40
     [void][W]::PostMessage($h, 0x202, [IntPtr]0, (Pos 0 0))
   }
-  'back' { [void][W]::ShowWindow($h, 6); Start-Sleep -Milliseconds 300; [void][W]::ShowWindow($h, 4); [void][W]::SetWindowPos($h, [IntPtr]1, 0, 0, 0, 0, 0x13) }
-  'minimize' { [void][W]::ShowWindow($h, 7) }
-  'restore' { [void][W]::ShowWindow($h, 4) }
+  # The person can go on working, and still watch: above other windows, but without the keyboard
+  'aside' { [W]::GiveBackFocus(); foreach ($z in -1, -2) { [void][W]::SetWindowPos($h, [IntPtr]$z, 0, 0, 0, 0, 0x13) } }
   'resize' { [void][W]::SetWindowPos($h, [IntPtr]1, 0, 0, $A, $B, 0x12) }
   'info' { }
 }

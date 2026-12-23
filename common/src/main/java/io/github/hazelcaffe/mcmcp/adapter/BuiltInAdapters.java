@@ -3,7 +3,6 @@ package io.github.hazelcaffe.mcmcp.adapter;
 import io.github.hazelcaffe.mcmcp.McMcp;
 import io.github.hazelcaffe.mcmcp.act.Baritone;
 import io.github.hazelcaffe.mcmcp.adapter.baritone.BaritoneAdapter;
-import io.github.hazelcaffe.mcmcp.adapter.jei.JeiAdapter;
 import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
 import io.github.hazelcaffe.mcmcp.platform.Platform;
 
@@ -14,11 +13,11 @@ public final class BuiltInAdapters {
     private BuiltInAdapters() {}
 
     /**
-     * Adapters in compat/, by mod ID. They are compiled against the mod itself, so a jar only has the ones whose mod
+     * Adapters in compat/ and the one for JEI, by mod ID. They are compiled against the mod itself, so a jar only has the ones whose mod
      * exists for its loader and Minecraft version.
      */
     private static final Map<String, String> COMPAT = Map.of("ae2", "ae2.Ae2Adapter", "create", "create.CreateAdapter", "litematica", "litematica.LitematicaAdapter",
-            "cobblemon", "cobblemon.CobblemonAdapter");
+            "cobblemon", "cobblemon.CobblemonAdapter", "jei", "jei.JeiAdapter");
 
     public static void add(Platform platform) {
         COMPAT.forEach((mod, name) -> {
@@ -38,7 +37,6 @@ public final class BuiltInAdapters {
                 }
             });
         });
-        if (platform.isModLoaded("jei")) Adapters.addBuiltIn("jei", () -> new JeiAdapter());
         if (Baritone.isUsable()) Adapters.addBuiltIn("baritone", () -> new BaritoneAdapter());
         // On NeoForge and Forge, Baritone spells its mod ID like this.
         else if (platform.isModLoaded("baritone") || platform.isModLoaded("baritoe"))

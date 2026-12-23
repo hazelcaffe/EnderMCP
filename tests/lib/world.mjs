@@ -1,6 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as n from './nbt.mjs';
+import { MC, props } from './versions.mjs';
 
 const layer = (block, height) => n.compound({ block: n.str(block), height: n.int(height) });
 
@@ -19,11 +20,11 @@ export async function createWorld(instanceDir, { name = 'mcmcp-test', seed } = {
   };
   await writeFile(path.join(dir, 'level.dat'), n.writeNbt(n.compound({
     Data: n.compound({
-      DataVersion: n.int(3955), version: n.int(19133), LevelName: n.str(name), GameType: n.int(0), allowCommands: n.byte(1),
+      DataVersion: n.int(+props.data_version), version: n.int(19133), LevelName: n.str(name), GameType: n.int(0), allowCommands: n.byte(1),
       Difficulty: n.byte(2), hardcore: n.byte(0), initialized: n.byte(seed === undefined ? 1 : 0), Time: n.long(0), DayTime: n.long(1000), LastPlayed: n.long(Date.now()),
       SpawnX: n.int(0), SpawnY: n.int(-60), SpawnZ: n.int(0), SpawnAngle: n.float(0),
       raining: n.byte(0), thundering: n.byte(0), clearWeatherTime: n.int(1000000),
-      Version: n.compound({ Id: n.int(3955), Name: n.str('1.21.1'), Series: n.str('main'), Snapshot: n.byte(0) }),
+      Version: n.compound({ Id: n.int(+props.data_version), Name: n.str(MC), Series: n.str('main'), Snapshot: n.byte(0) }),
       GameRules: n.compound(Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, n.str(v)]))),
       WorldGenSettings: n.compound({
         seed: n.long(seed ?? 1), generate_features: n.byte(0), bonus_chest: n.byte(0),

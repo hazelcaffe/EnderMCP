@@ -26,3 +26,5 @@ dependencies {
 tasks.named('jar', Jar) {
     manifest.attributes('MixinConfigs': "${mod_id}.mixins.json")
 }
+
+ext.releaseJar = tasks.named('jar')

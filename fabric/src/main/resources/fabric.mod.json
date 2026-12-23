@@ -15,7 +15,7 @@
   "mixins": ["${mod_id}.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_min}",
-    "minecraft": "${minecraft_version}",
+    "minecraft": ["${minecraft_json}"],
     "java": ">=${java_version}",
     "fabric-api": "*"
   }

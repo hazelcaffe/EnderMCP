@@ -1,13 +1,19 @@
-plugins {
-    id 'mcmcp.base'
-    id 'net.neoforged.moddev'
-}
+plugins { id 'mcmcp.base' }
+
+versionSources(sourceSets.main, ['common'])
+versionSources(sourceSets.test, ['common'])
 
 // Plain Minecraft with Mojang mappings and no loader. Loader classes can't be used by accident.
-neoForge {
-    neoFormVersion = neoform_version
-    // Lets unit tests use Minecraft's libraries, such as Gson.
-    addModdingDependenciesTo(sourceSets.test)
+if (is_default_minecraft) {
+    apply plugin: 'net.neoforged.moddev'
+    neoForge {
+        neoFormVersion = neoform_version
+        // Lets unit tests use Minecraft's libraries, such as Gson.
+        addModdingDependenciesTo(sourceSets.test)
+    }
+} else {
+    // Loom can do this for every version, and the Fabric module has set it up anyway.
+    apply from: rootProject.file('gradle/loom.gradle')
 }
 
 dependencies {

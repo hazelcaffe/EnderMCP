@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
+import { QUICK_PLAY, close, closeNormally, launch, prepareInstance, waitForLog } from './launcher.mjs';
 import { createWorld } from './world.mjs';
 import { connect, readToken, sleep, until, waitForWorld } from './mcp.mjs';
 import { player } from './window.mjs';
@@ -106,7 +106,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
     // Forge 52 starts its event bus only after opening a --quickPlaySingleplayer world, and then block drops are missing
     // (see forge-loot-check.mjs). So on Forge the world is opened from the title screen, like a player does it.
-    const byHand = loader === 'forge';
+    const byHand = loader === 'forge' || !QUICK_PLAY;
     game = await launch(instance, byHand ? {} : { world });
     await waitForLog(game, /MCP server ready/);
     const token = await readToken(instance);
@@ -114,7 +114,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const me = player(game.pid);
     if (byHand) await openOnlyWorld(mcp, me);
     await waitForWorld(mcp);
-    await me.toBack();
+    await me.aside();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });
     done.passed = t.passed;
     done.failed = t.failed;

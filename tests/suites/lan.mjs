@@ -20,7 +20,7 @@ export default async function lan(t) {
       await waitForLog(game, /MCP server ready/);
       const mcp = await connect(await readToken(instance), { port });
       await until(async () => (await mcp.call('get_status').catch(() => ({}))).in_world !== false, { timeoutMs: 60000, what: 'guest joined' });
-      await player(game.pid).toBack();
+      await player(game.pid).aside();
       await check(mcp, game);
       await mcp.close();
     } finally { await close(game); }

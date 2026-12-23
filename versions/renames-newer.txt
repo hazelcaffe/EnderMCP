@@ -1,0 +1,2 @@
+# Names that changed after 1.21.1. "Old -> New" replaces whole words (dots allowed) in the Java sources for versions that match
+# the section above it. Only for names that mean the same thing everywhere; use //#if for the rest. See docs/PORTING.md.

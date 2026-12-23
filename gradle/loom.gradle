@@ -1,0 +1,9 @@
+// Fabric's Loom, for the Fabric module and for plain Minecraft. Since 26.1 the game isn't obfuscated and needs no mappings.
+def obfuscated = mc('< 26.1')
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    if (obfuscated) mappings loom.officialMojangMappings()
+}
+ext.modScope = { String name -> obfuscated ? 'mod' + name.capitalize() : name }
