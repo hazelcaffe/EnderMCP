@@ -1,7 +1,7 @@
 // A small offline launcher for tests. It installs Minecraft and each mod loader under .mc-test/ in this project and
 // runs the finished release jars there. It never reads or writes the real .minecraft folder and never signs in.
 import { spawn, spawnSync } from 'node:child_process';
-import { createWriteStream, existsSync, readFileSync } from 'node:fs';
+import { createWriteStream, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -179,8 +179,39 @@ async function waitForMemory(gigabytes = 4, minutes = 5) {
   }
 }
 
+/** All test runs on this computer together open at most this many games. MCMCP_MAX_GAMES changes it. */
+const MAX_GAMES = Number(process.env.MCMCP_MAX_GAMES ?? 2);
+
+/** Waits for one of the places for a game. A place is a file with the process ID of the run that has it. */
+async function takePlace() {
+  const dir = path.join(WORK, 'places');
+  await mkdir(dir, { recursive: true });
+  for (let i = 0; ; i++) {
+    for (let n = 1; n <= MAX_GAMES; n++) {
+      const file = path.join(dir, String(n));
+      try {
+        writeFileSync(file, String(process.pid), { flag: 'wx' });
+        const free = () => rmSync(file, { force: true });
+        process.on('exit', free);
+        return () => { process.off('exit', free); free(); };
+      } catch (e) {
+        if (e.code !== 'EEXIST' && e.code !== 'EPERM') throw e;
+        try {
+          process.kill(Number(readFileSync(file, 'utf8')) || process.pid, 0); // only asks whether it still runs
+        } catch (gone) {
+          if (gone.code === 'ESRCH') rmSync(file, { force: true });
+        }
+      }
+    }
+    if (i === 0) console.log(`  (waiting, ${MAX_GAMES} games are open already)`);
+    if (i > 900) throw new Error('No place for a game became free in 30 minutes');
+    await new Promise(r => setTimeout(r, 2000));
+  }
+}
+
 /** Starts the game. Returns the process and its log file. */
 export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'McMcpTest' } = {}) {
+  const leave = await takePlace();
   await waitForMemory();
   const v = await resolveVersion(instance.versionId);
   const cp_ = await classpath(v);
@@ -204,7 +235,7 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   const child = spawn(java, args, { cwd: instance.dir, stdio: ['ignore', 'pipe', 'pipe'] });
   child.stdout.pipe(log, { end: false });
   child.stderr.pipe(log, { end: false });
-  const exited = new Promise(res => child.on('exit', code => res(code)));
+  const exited = new Promise(res => child.on('exit', code => { leave(); res(code); }));
   return { child, pid: child.pid, logFile, exited, readLog: () => readFile(logFile, 'utf8').catch(() => '') };
 }
 

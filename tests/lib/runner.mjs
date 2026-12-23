@@ -1,4 +1,5 @@
 // Runs in-game suites: one real game per loader, driven only through MCP and the keyboard and mouse.
+import './headless.mjs'; // first, because it may start everything again
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -121,7 +122,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   // Whatever happens, a test game never outlives its run.
   const tooLong = async () => { console.log(`  FAIL ${loader}: took longer than ${maxMinutes} minutes`); if (game) await close(game); process.exit(1); };
   // Until the game starts there may be a wait for memory and downloads.
-  let watchdog = setTimeout(tooLong, (maxMinutes + 10) * 60000);
+  let watchdog = setTimeout(tooLong, (maxMinutes + 35) * 60000);
   try {
     const instance = await prepareInstance(loader, { name, mods, options, config: { port, approvalTimeoutSeconds: 5, commandAllowlist: SETUP_COMMANDS, ...config } });
     const world = await createWorld(instance.dir, { seed: suites.find(s => s.seed)?.seed });
