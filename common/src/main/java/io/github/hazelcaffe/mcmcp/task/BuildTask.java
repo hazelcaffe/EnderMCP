@@ -325,7 +325,7 @@ public final class BuildTask extends Task {
         step = breaking(mc, at, new PathOptions(false, 0, 3), false);
         BlockPos top = at.above();
         // From below a column can be broken without getting on it.
-        if (mc.player.getY() > at.getY() - 0.5 && (last == null || !last.equals(top)) && !mc.player.blockPosition().equals(top) && mc.level.getBlockState(top).canBeReplaced())
+        if (mc.player.getY() > at.getY() + 0.5 && (last == null || !last.equals(top)) && !mc.player.blockPosition().equals(top) && mc.level.getBlockState(top).canBeReplaced())
             climbing = new Navigator(mod, Goal.near(top, 0), new PathOptions(false, 0, 3));
         return null;
     }
