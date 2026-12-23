@@ -48,8 +48,9 @@ public final class TaskTools {
                         .require("blocks", Schema.array(Schema.string("Block ID, #tag, or either with properties, as in find_blocks.").length(1, 200),
                                 "Kinds to mine. Include variants, such as minecraft:iron_ore and minecraft:deepslate_iron_ore.").items(1, 20))
                         .prop("count", Schema.integer("How many blocks to break.").range(1, 2304).defaults(1))
-                        .prop("radius", Schema.integer("How far from the start to look, in blocks.").range(1, 128).defaults(48)), true),
-                Access.ACT, (args, ctx) -> run(ctx, mc -> new MineTask(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.integer("radius", 48), options(args, true)))));
+                        .prop("radius", Schema.integer("How far from the start to look, in blocks.").range(1, 128).defaults(48))
+                        .prop("sneak", Schema.bool("Sneak while breaking. Some mods break whole veins or trees only then, or only without.").defaults(false)), true),
+                Access.ACT, (args, ctx) -> run(ctx, mc -> new MineTask(ctx.mod(), mc, Ids.blocks(args.strings("blocks")), args.integer("count", 1), args.integer("radius", 48), args.bool("sneak", false), options(args, true)))));
 
         tools.add(new Tool("collect_items", "Collect items",
                 "Walk to dropped items nearby and pick them up." + TASK_NOTE,
