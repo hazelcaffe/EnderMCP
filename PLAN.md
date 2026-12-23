@@ -59,6 +59,35 @@ Milestones as checklists. A box is ticked only when the thing was built **and** 
 - [x] README, `docs/ADAPTERS.md`
 - [x] Draft release `v0.1.0` with jars (publishing it is up to the owner)
 
+## 9. Popular mods (asked for on 2026-12-23, first on 1.21.1)
+
+The goal: the user tells Claude something like "use Baritone to dig a tunnel" or "make my AE2 network craft 64 processors",
+and Claude finds the right tool and does it. Work happens on the branch `mods-and-versions`.
+
+- [ ] Adapter API: adapters can offer tasks and a short hint for the AI. Instructions and tool texts stay below 2 KB each,
+  because Claude Code cuts them there
+- [ ] Baritone: run its commands (mine, build, farm, explore, follow, tunnel) as tasks. Fabric and NeoForge
+- [ ] AE2: search the network, take, put, autocraft, crafting status, device state, guide pages
+- [ ] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
+- [ ] Create: Estrogen: its items, machines and recipes work
+- [ ] Litematica: placements, materials, build them
+- [ ] Axiom: works next to mc-mcp, and the AI can edit with it
+- [ ] Xaero's Minimap and World Map: read and add waypoints, go to them
+- [ ] VeinMiner: `mine` counts right when whole veins break
+- [ ] Cobblemon: party, battles, catching
+
+Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica only for Fabric.
+
+## 10. Other Minecraft versions
+
+- [ ] One source tree for all versions, a build and CI per version
+- [ ] 1.21 to 1.21.11
+- [ ] 26.1 to 26.4.1
+- [ ] 1.20 to 1.20.6
+- [ ] Older, as far back as possible: 1.19.x, 1.18.x, 1.17.1, 1.16.5, then see what older ones would take
+- [ ] Smoke test of every loader on every version that the README lists
+- [ ] The mods above on versions besides 1.21.1
+
 ## Blocked or waiting
 
 - Nothing at the moment.
