@@ -89,7 +89,7 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] 1.21 to 1.21.11
 - [ ] 26.1 to 26.4.1
 - [ ] 1.20 to 1.20.6
-- [ ] Older, as far back as possible: 1.19.x, 1.18.x, 1.17.1, 1.16.5, then see what older ones would take
+- Older than 1.20 is not planned. The owner dropped it on 2026-12-23
 - [ ] Smoke test of every loader on every version that the README lists
 - [ ] The mods above on versions besides 1.21.1
 
