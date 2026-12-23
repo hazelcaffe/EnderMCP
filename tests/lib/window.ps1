@@ -73,6 +73,8 @@ switch ($Action) {
   # The person can go on working, and still watch: above other windows, but without the keyboard
   'aside' { [W]::GiveBackFocus(); foreach ($z in -1, -2) { [void][W]::SetWindowPos($h, [IntPtr]$z, 0, 0, 0, 0, 0x13) } }
   'resize' { [void][W]::SetWindowPos($h, [IntPtr]1, 0, 0, $A, $B, 0x12) }
+  # What the X in the title bar sends
+  'close' { [void][W]::PostMessage($h, 0x10, [IntPtr]0, [IntPtr]0) }
   'info' { }
 }
 $r = New-Object W+RECT; [void][W]::GetClientRect($h, [ref]$r)

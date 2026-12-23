@@ -20,4 +20,5 @@ export const player = pid => ({
   aside: () => run(pid, 'aside'),
   resize: (w, h) => run(pid, 'resize', w, h),
   info: () => run(pid, 'info'),
+  close: () => run(pid, 'close'),
 });

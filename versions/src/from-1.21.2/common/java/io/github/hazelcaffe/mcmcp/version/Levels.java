@@ -18,7 +18,13 @@ public final class Levels {
     //$$ public static boolean canInteract(Player p, BlockPos pos, double extra) { return p.isWithinBlockInteractionRange(pos, extra); }
     //$$ /** Whether a bed is for sleeping here. If not, using it destroys it with an explosion. */
     //$$ public static boolean bedWorks(Level level, Player p) {
-    //$$     return !level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, p.position()).destroyOnUse();
+    //$$     var rule = level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, p.position());
+    //#endif
+    //#if MC >= 26.3
+    //$$     return !rule.destroyOnUse();
+    //$$ }
+    //#elseif MC >= 1.21.11
+    //$$     return !rule.explodes();
     //$$ }
     //#endif
 

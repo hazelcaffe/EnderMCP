@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { download, json, pool } from './net.mjs';
 import { MC, WORK, jarFor, mcAtLeast, props } from './versions.mjs';
+import { player } from './window.mjs';
 
 const HOME = path.join(WORK, 'home');
 const LIBS = path.join(HOME, 'libraries');
@@ -249,7 +250,8 @@ export async function close(game) {
 
 /** Asks the window to close, and returns the exit code or 'still running'. */
 export async function closeNormally(game, timeoutMs = 20000) {
-  spawnSync('taskkill', ['/PID', String(game.child.pid)]);
+  // Not taskkill: on the hidden desktop it doesn't reach the windows of SDL (26.3).
+  await player(game.child.pid).close();
   return Promise.race([game.exited, new Promise(r => setTimeout(() => r('still running'), timeoutMs))]);
 }
 

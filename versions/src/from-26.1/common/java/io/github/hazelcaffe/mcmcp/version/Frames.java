@@ -8,6 +8,10 @@ public final class Frames {
     private Frames() {}
 
     public static GuiGraphicsExtractor graphics(Minecraft mc) {
+        //#if MC >= 26.2
         return new GuiGraphicsExtractor(mc, mc.gameRenderer.gameRenderState().guiRenderState, 0, 0);
+        //#else
+        //$$ return new GuiGraphicsExtractor(mc, mc.gameRenderer.getGameRenderState().guiRenderState, 0, 0);
+        //#endif
     }
 }
