@@ -109,7 +109,8 @@ def expandProps = [
         java_version: java_version, mixin_java: mixinJava, minecraft_version: minecraft_version, pack_meta: pack_meta,
         // The same list of versions in the way of Fabric and in the way of Forge.
         minecraft_json: accepts.join('", "'),
-        minecraft_range: accepts.collect { "[$it]" }.join(','),
+        // Maven refuses ranges that are not in order.
+        minecraft_range: accepts.sort(false) { a, b -> McVersion.compare(a, b) }.collect { "[$it]" }.join(','),
         fabric_loader_min: findProperty('fabric_loader_min'), neoforge_min: findProperty('neoforge_min'), forge_min: findProperty('forge_min')
 ]
 tasks.named('processResources', ProcessResources) {
