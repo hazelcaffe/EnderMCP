@@ -1,5 +1,12 @@
 # Names that were different before 1.21.1. See renames-newer.txt for the format. Newest sections first.
 
+[MC >= 1.21.2 && MC < 1.21.4]
+# Some of what renames-newer.txt does from 1.21.2 on only holds from 1.21.4: ingredients can't be empty here,
+# and scrolling text still has its old name.
+/ && !i\.isEmpty\(\)\) out\.add\(/ -> ) out.add(
+/ && !all\.get\(i\)\.isEmpty\(\) \?/ -> ?
+AbstractScrollArea -> AbstractScrollWidget
+
 [MC < 1.21]
 /ResourceLocation\.fromNamespaceAndPath\(/ -> new ResourceLocation(
 net.minecraft.client.gui.screens.options -> net.minecraft.client.gui.screens
