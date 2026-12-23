@@ -168,11 +168,11 @@ restart the game to get a new one.
 | --- | --- |
 | See | `get_status`, `get_inventory`, `get_block`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot` |
 | Look up | `list_mods`, `search_registry`, `get_item_info`, `find_recipes` |
-| Act | `goto`, `follow`, `look_at`, `mine`, `collect_items`, `place_block`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep` |
+| Act | `goto`, `follow`, `look_at`, `mine`, `break_block`, `collect_items`, `place_block`, `build`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep` |
 | Screens | `read_screen`, `click_slot`, `move_items`, `click_button`, `type_text`, `press_key`, `click_at`, `close_screen` |
 | Chat and commands | `run_command`, `send_chat` |
 | Tasks | `task_status`, `cancel_task`, `stop_everything` |
-| With JEI installed | `jei_find_recipes`, `jei_show` |
+| With certain mods | see [Other mods](#other-mods) |
 
 Long actions run as tasks. The AI gets an answer after a few seconds at most, then asks for the progress. One task runs at a
 time, and it ends with a clear reason, such as "stopped: inventory full, mined 21/32".
@@ -182,8 +182,20 @@ time, and it ends with a clear reason, such as "stopped: inventory full, mined 2
 1. Blocks, items, entities, tags and recipes of any mod work through the normal tools, by ID.
 2. `read_screen` lists the slots, buttons, fields and text of most screens.
 3. For screens drawn as pictures, the AI looks at a `screenshot` and uses `click_at` with its pixels.
-4. Mods can add their own tools with a small [adapter](docs/ADAPTERS.md). mc-mcp brings one for
-   [JEI](https://modrinth.com/mod/jei), which knows the recipes of most machine mods.
+4. For some mods there are extra tools. The AI learns about them by itself, so just say what you want: "Use Baritone to dig
+   a tunnel to the north", "Have my ME system craft 64 logic processors and tell me why it is stuck", "Build the schematic
+   that I placed". The pages in [docs/mods](docs/mods/README.md) say what it can do with each.
+
+   | Mod | Tools |
+   | --- | --- |
+   | [Baritone](docs/mods/baritone.md) | `baritone_run` |
+   | [Applied Energistics 2](docs/mods/ae2.md) | `ae2_guide`, `ae2_storage`, `ae2_take`, `ae2_put`, `ae2_craft`, `ae2_crafting`, `ae2_encode_pattern`, `ae2_place_part`, `ae2_use_part`, `ae2_set_filter`, `ae2_network`, `ae2_inspect` |
+   | [Create](docs/mods/create.md) and its add-ons | `create_guide`, `create_inspect`, `create_kinetics`, `create_set_value`, `create_set_filter` |
+   | [Litematica](docs/mods/litematica.md) | `litematica_list`, `litematica_place`, `litematica_remove`, `litematica_check`, `litematica_build`, `litematica_save` |
+   | [Cobblemon](docs/mods/cobblemon.md) | `cobblemon_status`, `cobblemon_starter`, `cobblemon_send_out`, `cobblemon_start_battle`, `cobblemon_battle_turn`, `cobblemon_catch` |
+   | [JEI](https://modrinth.com/mod/jei) | `jei_find_recipes`, `jei_show` |
+
+5. Other mods can add their own tools with a small [adapter](docs/ADAPTERS.md).
 
 ## Tested
 

@@ -202,7 +202,7 @@ public final class BuildTask extends Task {
 
     /** Where there is nothing to place a block against, or only on the wrong side, puts a block there that goes away again later. */
     private boolean help(Minecraft mc) {
-        int slot = options.pillar() == 0 ? -1 : Items.find(mc.player.getInventory(), Walker::isFiller);
+        int slot = options.pillar() == 0 ? -1 : Walker.findFiller(mc.player);
         if (slot < 0) return false;
         BlockItem filler = (BlockItem) mc.player.getInventory().getItem(slot).getItem();
         for (Map.Entry<BlockPos, Wanted> e : plan.entrySet()) {

@@ -97,7 +97,8 @@ export default async function create(t) {
       `setblock ${x - 1} ${y + 3} ${z + 2} water`);
     const problem = async () => (await done('create_kinetics', {})).networks.map(n => n.problem ?? '').join('');
     await until(async () => /overstressed/.test(await problem()), { timeoutMs: 15000, what: 'the wheel is too weak' });
-    assert.match((await t.call('create_inspect', { x, y: y + 1, z: z + 5 })).problem, /overstressed/);
+    // Create connects one press after the other.
+    await until(async () => /overstressed/.test((await t.call('create_inspect', { x, y: y + 1, z: z + 5 })).problem), { timeoutMs: 15000, what: 'the press knows it too' });
     const all = await done('create_kinetics', {});
     assert(all.not_turning.some(b => b.id === 'create:shaft'), JSON.stringify(all));
     await done('break_block', { x, y: y + 1, z: z + 5 });

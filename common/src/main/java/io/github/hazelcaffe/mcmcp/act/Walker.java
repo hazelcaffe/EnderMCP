@@ -12,6 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -273,16 +274,24 @@ public final class Walker {
                 || b == Blocks.COBBLESTONE || b == Blocks.COBBLED_DEEPSLATE || b == Blocks.NETHERRACK || b == Blocks.END_STONE);
     }
 
+    /** The slot with the filler that is quickest to take away again, such as dirt before cobblestone, or -1. */
+    public static int findFiller(LocalPlayer p) {
+        int best = -1;
+        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++)
+            if (isFiller(p.getInventory().getItem(i)) && (best < 0 || hardness(p.getInventory().getItem(i)) < hardness(p.getInventory().getItem(best)))) best = i;
+        return best;
+    }
+
+    private static float hardness(ItemStack s) { return ((BlockItem) s.getItem()).getBlock().defaultDestroyTime(); }
+
     static int fillers(LocalPlayer p) { return Items.count(p.getInventory(), Walker::isFiller); }
 
     private void pillar(Minecraft mc, LocalPlayer p, PathStep step) throws ToolException {
         Controls keys = mod.controls();
         BlockPos below = from.below();
-        if (!isFiller(p.getMainHandItem())) {
-            int slot = Items.find(p.getInventory(), Walker::isFiller);
-            if (slot < 0) throw new ToolException("no blocks left to pillar up with. Carry dirt or cobblestone");
-            Items.hold(mc, slot);
-        }
+        int slot = findFiller(p);
+        if (slot < 0) throw new ToolException("no blocks left to pillar up with. Carry dirt or cobblestone");
+        if (!p.getMainHandItem().is(p.getInventory().getItem(slot).getItem())) Items.hold(mc, slot);
         double dx = from.getX() + 0.5 - p.getX(), dz = from.getZ() + 0.5 - p.getZ();
         if (Math.hypot(dx, dz) > 0.25 && p.onGround()) {
             Aim.to(p, (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90, 60, 60);
