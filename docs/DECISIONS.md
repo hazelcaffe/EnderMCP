@@ -33,7 +33,12 @@ matching. Its replacements for library methods are under the LGPL, so ours are u
 where the unit tests run. Each loader module then compiles the same sources again against its own patched
 Minecraft. The jars need no Architectury API and no nested jars.
 
-### Package `io.github.hazelcaffe.mcmcp`
+### The name EnderMCP
+
+The project was called mc-mcp, with the mod ID `mcmcp`, until 23 December 2026. The owner renamed it before anything was
+published, so the mod ID, packages, jars, settings folder and repo changed too, and nothing reads the old settings.
+
+### Package `io.github.hazelcaffe.endermcp`
 
 The brief said `hazelcaffle`, but the GitHub account is `hazelcaffe`. Everything was renamed before the first push, because
 a new package name later would break the adapters of other mods.
@@ -155,7 +160,7 @@ slopes, so the `nature` suite plays a normal world with a fixed seed from an emp
 
 ### Baritone is optional and called by reflection
 
-It is LGPL and not every build exposes its API, so mc-mcp neither contains nor compiles against it. It is off until
+It is LGPL and not every build exposes its API, so EnderMCP neither contains nor compiles against it. It is off until
 `useBaritone` is set. If it stops short or can't be used, the built-in pathfinder takes over, and Baritone's settings are
 put back afterwards. Only its "api" build works, because the normal one has renamed classes.
 
@@ -203,7 +208,7 @@ run a command that nobody approved.
 
 ### Screens that belong to the player
 
-The chat, settings, command blocks, reports, link warnings and mc-mcp's own prompt take no AI input. Outside of a world
+The chat, settings, command blocks, reports, link warnings and EnderMCP's own prompt take no AI input. Outside of a world
 the AI can't act at all. So it can't rebind the panic key, approve its own command, delete a world or join a server.
 
 ### The panic key works everywhere
@@ -267,5 +272,5 @@ so the computer stays usable.
 ### Forge test worlds are opened by hand
 
 On Forge 52 a world opened with `--quickPlaySingleplayer` has no loot modifiers, so blocks drop nothing. This was
-reproduced without mc-mcp (`tests/forge-loot-check.mjs`). The tests click through the title screen instead, and the README
+reproduced without EnderMCP (`tests/forge-loot-check.mjs`). The tests click through the title screen instead, and the README
 warns about it.

@@ -1,8 +1,8 @@
 {
-  "name": "mc-mcp-tests",
+  "name": "endermcp-tests",
   "private": true,
   "type": "module",
-  "description": "Drives mc-mcp in a real Minecraft client through the official MCP SDKs.",
+  "description": "Drives EnderMCP in a real Minecraft client through the official MCP SDKs.",
   "scripts": {
     "test": "node run.mjs fabric",
     "smoke": "node run.mjs all smoke"

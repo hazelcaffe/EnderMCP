@@ -41,8 +41,8 @@ AttributeModifier.Operation.ADD_VALUE -> AttributeModifier.Operation.ADDITION
 /\bm\.operation\(\)/ -> m.getOperation()
 
 [MC < 1.20.3]
-/list\.getY\(\) \+ list\.getHeight\(\)/ -> a.mcmcp\$bottom()
-/\blist\.getY\(\)/ -> a.mcmcp\$top()
+/list\.getY\(\) \+ list\.getHeight\(\)/ -> a.endermcp\$bottom()
+/\blist\.getY\(\)/ -> a.endermcp\$top()
 /Recipe\.CODEC\.encodeStart\(.*\)\.result\(\)\.orElse\(null\)/ -> @RecipeData.of(recipe)
 
 [MC < 1.20.2]

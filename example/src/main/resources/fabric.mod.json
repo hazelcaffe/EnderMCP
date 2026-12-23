@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "waypoints",
   "version": "1.0.0",
-  "name": "Waypoints (mc-mcp example)",
-  "description": "Shows how a mod adds its own tools to mc-mcp.",
+  "name": "Waypoints (EnderMCP example)",
+  "description": "Shows how a mod adds its own tools to EnderMCP.",
   "license": "MIT",
   "environment": "client",
   "entrypoints": { "client": ["com.example.waypoints.WaypointsMod", "com.example.broken.BrokenMod"] },
   "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0" },
-  "suggests": { "mcmcp": "*" }
+  "suggests": { "endermcp": "*" }
 }

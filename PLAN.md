@@ -71,7 +71,7 @@ and Claude finds the right tool and does it. Work happens on the branch `mods-an
 - [x] Create: speed, stress and goggle text, value boxes, filters, contraptions, ponder text
 - [x] Create: Estrogen: its items, machines and recipes work
 - [x] Litematica: placements, materials, build them
-- [x] Axiom: works next to mc-mcp, and the AI can edit with it
+- [x] Axiom: works next to EnderMCP, and the AI can edit with it
 - [x] Xaero's Minimap and World Map: read and add waypoints, go to them
 - [x] VeinMiner: `mine` counts right when whole veins break
 - [x] Cobblemon: party, battles, catching
@@ -97,7 +97,7 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 
 - [ ] GitHub Pages site, deployed with GitHub Actions: explains the mod, with a download index for all versions and all four loaders
 - [ ] The newest Minecraft versions link to GitHub releases
-- [ ] The other versions link to `https://qwq.sh/u/mc-mcp_mod/...`. The files go to `files/unlisted/mc-mcp_mod/` on the storage that the
+- [ ] The other versions link to `https://qwq.sh/u/endermcp_mod/...`. The files go to `files/unlisted/endermcp_mod/` on the storage that the
   owner's server `wonderhoy` mounts at `/mnt/storage`. Find out how it does that (WSL, Tailscale, SSH), then mount it on Windows
 - [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
   tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it

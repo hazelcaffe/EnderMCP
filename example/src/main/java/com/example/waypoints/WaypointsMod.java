@@ -13,7 +13,7 @@ public final class WaypointsMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // The check comes first, so that no mc-mcp class is loaded when it isn't installed.
-        if (FabricLoader.getInstance().isModLoaded("mcmcp")) WaypointsAdapter.register();
+        // The check comes first, so that no EnderMCP class is loaded when it isn't installed.
+        if (FabricLoader.getInstance().isModLoaded("endermcp")) WaypointsAdapter.register();
     }
 }

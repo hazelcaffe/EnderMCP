@@ -1,5 +1,5 @@
 # Runs a program on a Windows desktop of its own, so that the games it starts neither show up nor take the focus.
-# headless.mjs uses it. The command line comes in MCMCP_HEADLESS. Everything that was started ends with this script or its parent.
+# headless.mjs uses it. The command line comes in ENDERMCP_HEADLESS. Everything that was started ends with this script or its parent.
 param([int]$ParentPid)
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
@@ -25,11 +25,11 @@ public static class Headless {
   static void Check(bool ok) { if (!ok) throw new Win32Exception(Marshal.GetLastWin32Error()); }
   static IntPtr Std(int n) { IntPtr h = GetStdHandle(n); SetHandleInformation(h, 1, 1); return h; }
   public static int Run(string line, int parent) {
-    Check(CreateDesktop("mcmcp-tests", IntPtr.Zero, IntPtr.Zero, 0, 0x01FF, IntPtr.Zero) != IntPtr.Zero);
+    Check(CreateDesktop("endermcp-tests", IntPtr.Zero, IntPtr.Zero, 0, 0x01FF, IntPtr.Zero) != IntPtr.Zero);
     IntPtr job = CreateJobObject(IntPtr.Zero, null);
     var limits = new LIMITS { flags = 0x2000 }; // kill on close
     Check(SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(LIMITS))));
-    var si = new STARTUPINFO { desktop = "winsta0\\mcmcp-tests", flags = 0x100, stdin = Std(-10), stdout = Std(-11), stderr = Std(-12) };
+    var si = new STARTUPINFO { desktop = "winsta0\\endermcp-tests", flags = 0x100, stdin = Std(-10), stdout = Std(-11), stderr = Std(-12) };
     si.cb = Marshal.SizeOf(typeof(STARTUPINFO));
     PROCESS_INFORMATION pi;
     Check(CreateProcess(null, new System.Text.StringBuilder(line), IntPtr.Zero, IntPtr.Zero, true, 4 /* suspended */, IntPtr.Zero, null, ref si, out pi));
@@ -42,4 +42,4 @@ public static class Headless {
   }
 }
 '@
-exit [Headless]::Run($env:MCMCP_HEADLESS, $ParentPid)
+exit [Headless]::Run($env:ENDERMCP_HEADLESS, $ParentPid)

@@ -1,4 +1,4 @@
-plugins { id 'mcmcp.base' }
+plugins { id 'endermcp.base' }
 
 versionSources(sourceSets.main, ['common'])
 versionSources(sourceSets.test, ['common'])

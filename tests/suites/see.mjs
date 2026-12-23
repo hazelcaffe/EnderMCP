@@ -70,8 +70,8 @@ export default async function see(t) {
   });
   await t.step('list_mods', async () => {
     const r = await t.call('list_mods');
-    assert(r.mods.some(m => m.id === 'mcmcp' && m.version === '0.1.0'));
-    assert.equal((await t.call('list_mods', { query: 'mc-mcp' })).total, 1);
+    assert(r.mods.some(m => m.id === 'endermcp' && m.version === '0.1.0'));
+    assert.equal((await t.call('list_mods', { query: 'EnderMCP' })).total, 1);
   });
   await t.step('search_registry', async () => {
     const ids = async a => (await t.call('search_registry', a)).ids;

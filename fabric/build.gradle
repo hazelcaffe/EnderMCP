@@ -1,4 +1,4 @@
-plugins { id 'mcmcp.loader' }
+plugins { id 'endermcp.loader' }
 
 apply from: rootProject.file('gradle/loom.gradle')
 
@@ -13,7 +13,7 @@ loom {
         client {
             client()
             runDir 'runs/client'
-            programArgs '--username', 'McMcpDev'
+            programArgs '--username', 'EnderMcpDev'
         }
     }
 }

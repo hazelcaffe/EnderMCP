@@ -94,7 +94,7 @@ export default async function baritone(t) {
   });
   await t.step('what Baritone can not do is explained', async () => {
     assert.match(await t.fails('baritone_run', { command: 'set allowBreak true' }), /settings/);
-    assert.match(await t.fails('baritone_run', { command: 'gc' }), /not a Baritone command that mc-mcp allows/);
+    assert.match(await t.fails('baritone_run', { command: 'gc' }), /not a Baritone command that EnderMCP allows/);
     assert.match(await t.fails('baritone_run', { command: 'build ../x.schem' }), /schematics/);
     assert.match(await t.fails('baritone_run', { command: 'mine dirt', settings: ['chatControl=false'] }), /not a setting/);
     assert.match(await t.fails('baritone_run', { command: 'mine 3 iron_oree' }), /iron_ore/);

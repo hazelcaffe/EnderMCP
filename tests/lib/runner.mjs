@@ -162,7 +162,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
   } finally {
     if (game) {
       const log = await game.readLog();
-      const lines = log.split('\n').filter(l => /\[mc-mcp\/?\].*|\tat io\.github\.hazelcaffe|mcmcp.*(Exception|Error)/.test(l) && /ERROR|\tat |Exception/.test(l));
+      const lines = log.split('\n').filter(l => /\[EnderMCP\/?\].*|\tat io\.github\.hazelcaffe|endermcp.*(Exception|Error)/.test(l) && /ERROR|\tat |Exception/.test(l));
       if (lines.length) console.log(`  log of ${loader}:\n    ` + lines.slice(0, 12).map(l => l.slice(0, 300)).join('\n    '));
       await close(game);
     }

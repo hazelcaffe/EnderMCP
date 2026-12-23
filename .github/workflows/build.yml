@@ -70,7 +70,7 @@ jobs:
         run: ./gradlew :common:test buildAll -Pmc=${{ matrix.minecraft }} --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
       - uses: actions/upload-artifact@v7
         with:
-          name: mc-mcp-jars-${{ matrix.minecraft }}
+          name: endermcp-jars-${{ matrix.minecraft }}
           path: build/release/${{ matrix.minecraft }}/*.jar
           if-no-files-found: error
       - uses: actions/upload-artifact@v7

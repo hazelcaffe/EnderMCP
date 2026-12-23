@@ -7,7 +7,7 @@ One set of sources builds every version. It is written for the default version (
 ./gradlew buildAll -Pmc=1.20.1                   # all loaders of that version, jars in build/release/1.20.1
 ./gradlew :common:compileJava -Pmc=1.20.1 -Ploaders=fabric   # quick while porting
 node tools/build-versions.mjs 1.20.1 1.21.4      # several, one after the other
-MCMCP_MC=1.20.1 node tests/run.mjs fabric smoke+server+see   # play it
+ENDERMCP_MC=1.20.1 node tests/run.mjs fabric smoke+server+see   # play it
 ```
 
 Build output of other versions is in `<module>/build/mc-<version>`, so changing between versions rebuilds nothing.
@@ -27,7 +27,7 @@ From easy to merge to hard to merge, so prefer the first that works:
 4. **`//#if MC >= 1.21.2` ... `//#else` ... `//#endif`** in the common sources. Lines for other versions start with `//$$ `, so 1.21.1
    stays plain Java. Mostly for mixins.
 
-The list in `mcmcp.mixins.json` is made from the `@Mixin` classes that are left, so nothing has to be entered there.
+The list in `endermcp.mixins.json` is made from the `@Mixin` classes that are left, so nothing has to be entered there.
 
 ## Adding a version
 
@@ -76,7 +76,7 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 
 - Since 26.3 (SDL) the window ignores mouse messages that are only posted to it, keys still work. So the tests can't click as the person there, which the
   approval steps of `server` need.
-- Forge has Mixin 0.8.7, which knows no level above `JAVA_21`. `mixin_java` in `mcmcp.base.gradle` takes care of it, and newer class files work.
+- Forge has Mixin 0.8.7, which knows no level above `JAVA_21`. `mixin_java` in `endermcp.base.gradle` takes care of it, and newer class files work.
 - Names in mixins are strings, so a wrong one compiles and only fails when the game starts, or silently with `require = 0`. After porting, compare every
   `@Inject`, `@Invoker` and `@Accessor` with `javap -p -s` of the game's jar, types too. The ones in `ClientPacketListenerMixin` and `UtilOsMixin` are safety guards.
 - Gradle needs Java 25 and fetches it by itself. Loom 1.18 and later can't run on less, and 1.17 can't read 26.4.1.

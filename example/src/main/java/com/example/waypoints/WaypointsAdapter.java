@@ -3,21 +3,21 @@ package com.example.waypoints;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.hazelcaffe.mcmcp.api.AdapterException;
-import io.github.hazelcaffe.mcmcp.api.AdapterRegistrar;
-import io.github.hazelcaffe.mcmcp.api.McMcpAdapter;
-import io.github.hazelcaffe.mcmcp.api.McMcpApi;
-import io.github.hazelcaffe.mcmcp.api.Param;
-import io.github.hazelcaffe.mcmcp.api.ScreenReader;
-import io.github.hazelcaffe.mcmcp.api.ToolCall;
+import io.github.hazelcaffe.endermcp.api.AdapterException;
+import io.github.hazelcaffe.endermcp.api.AdapterRegistrar;
+import io.github.hazelcaffe.endermcp.api.EnderMcpAdapter;
+import io.github.hazelcaffe.endermcp.api.EnderMcpApi;
+import io.github.hazelcaffe.endermcp.api.Param;
+import io.github.hazelcaffe.endermcp.api.ScreenReader;
+import io.github.hazelcaffe.endermcp.api.ToolCall;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 
 import java.util.Map;
 
-/** Teaches mc-mcp about waypoints. Only this class refers to mc-mcp. */
-final class WaypointsAdapter implements McMcpAdapter {
-    static void register() { McMcpApi.registerAdapter(new WaypointsAdapter()); }
+/** Teaches EnderMCP about waypoints. Only this class refers to EnderMCP. */
+final class WaypointsAdapter implements EnderMcpAdapter {
+    static void register() { EnderMcpApi.registerAdapter(new WaypointsAdapter()); }
 
     @Override public String modId() { return "waypoints"; }
 

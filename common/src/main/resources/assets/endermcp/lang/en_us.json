@@ -1,0 +1,15 @@
+{
+  "key.categories.endermcp": "EnderMCP (AI control)",
+  "key.endermcp.panic": "Stop the AI now",
+  "key.endermcp.resume": "Let the AI act again",
+  "endermcp.hud.connected": "AI connected",
+  "endermcp.hud.connected_as": "AI connected: %s",
+  "endermcp.hud.acting": "AI: %s (press %s to stop)",
+  "endermcp.hud.paused": "AI paused (press %s to resume)",
+  "endermcp.hud.error": "EnderMCP: %s",
+  "endermcp.approval.title": "Allow this command?",
+  "endermcp.approval.client": "Requested by %s",
+  "endermcp.approval.timeout": "Denied automatically in %s s",
+  "endermcp.approval.deny": "Deny",
+  "endermcp.approval.allow": "Allow once"
+}

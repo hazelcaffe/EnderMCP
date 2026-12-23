@@ -1,0 +1,141 @@
+import endermcp.DowngradeJar
+import endermcp.McVersion
+import endermcp.Preprocess
+
+// Settings shared by every module. Which Minecraft version is built: see settings.gradle and docs/PORTING.md.
+plugins { id 'java' }
+
+group = mod_group
+version = mod_version
+base.archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+
+// The sources use Java 21. Newer games need a newer compiler to read their class files, older ones get downgraded class files.
+def compileJava = Math.max(21, java_version as int)
+java.toolchain.languageVersion = JavaLanguageVersion.of(compileJava)
+
+/** For the build scripts: does the selected Minecraft version match, such as mc('>= 1.21.2')? */
+ext.mc = { String condition -> McVersion.matches(minecraft_version, condition) }
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/repository/maven-public'
+        content { includeGroupAndSubgroups 'org.spongepowered' }
+    }
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    // Only for compiling the JEI adapter. Players may have JEI or not.
+    if (project.hasProperty('jei_version')) compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+}
+
+/**
+ * Points a source set to the sources for the selected version. The default version compiles them as they are,
+ * other versions compile a changed copy.
+ */
+ext.versionSources = { SourceSet set, List<String> modules, List extraJava = [] ->
+    def dirs = { String kind -> modules.collect { rootProject.file("$it/src/${set.name}/$kind") } }
+    if (is_default_minecraft) {
+        set.java.srcDirs = dirs('java') + extraJava
+        set.resources.srcDirs = dirs('resources')
+        return
+    }
+    ['java', 'resources'].each { kind ->
+        def task = tasks.register(set.getTaskName('preprocess', kind), Preprocess) {
+            minecraft = minecraft_version
+            it.modules = modules
+            it.kind = kind
+            sources.from(dirs(kind))
+            if (kind == 'java') sources.from(extraJava)
+            overrides.from(Preprocess.overrideDirs(rootProject.file('versions/src'), minecraft_version, modules, set.name == 'main' ? kind : "${set.name}-${kind}"))
+            renames.from(rootProject.files('versions/renames-newer.txt', 'versions/renames-older.txt'))
+            excluded = project.hasProperty('jei_version') ? [] : ['io/github/hazelcaffe/endermcp/adapter/jei/']
+            output = layout.buildDirectory.dir("sources/${set.name}/$kind")
+        }
+        set[kind].srcDirs = [task]
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = compileJava
+    options.compilerArgs += ['-Xlint:deprecation', '-Xlint:unchecked', '-Xmaxerrs', '1000']
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) { rename { "LICENSE_${mod_id}" } }
+    manifest.attributes(
+            'Implementation-Title': mod_name,
+            'Implementation-Version': mod_version,
+            'Implementation-Vendor': mod_author)
+}
+
+if ((java_version as int) < 21) {
+    // Our own versions of library methods that older Java doesn't have.
+    sourceSets.create('jdk') { java.srcDirs = [rootProject.file('common/src/jdk/java')] }
+    tasks.named('compileJdkJava', JavaCompile) {
+        options.release = 8
+        options.compilerArgs += '-Xlint:-options'
+    }
+    configurations { jvmdowngrader }
+    dependencies { jvmdowngrader "xyz.wagyourtail.jvmdowngrader:jvmdowngrader:${jvmdowngrader_version}:all@jar" }
+    tasks.register('downgradeJar', DowngradeJar) {
+        input = tasks.named('jar', Jar).flatMap { it.archiveFile }
+        javaVersion = java_version as int
+        downgrader.from(configurations.jvmdowngrader)
+        classpath.from(sourceSets.main.compileClasspath)
+        replacements.from(sourceSets.jdk.output.classesDirs)
+        output = layout.buildDirectory.file("devlibs/${base.archivesName.get()}-${version}-java${java_version}.jar")
+    }
+}
+
+def accepts = (minecraft_accepts as String).split(',') as List
+// Forge has the original Mixin, whose newest level is Java 18 up to 1.20.6 and Java 21 after it. It takes newer classes all the same.
+def mixinJava = project.name == 'forge' ? Math.min(mc('< 1.21') ? 18 : 21, java_version as int) : java_version
+def expandProps = [
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_author: mod_author,
+        mod_license: mod_license, mod_description: mod_description, mod_url: mod_url,
+        java_version: java_version, mixin_java: mixinJava, minecraft_version: minecraft_version, pack_meta: pack_meta,
+        // The same list of versions in the way of Fabric and in the way of Forge.
+        minecraft_json: accepts.join('", "'),
+        minecraft_range: accepts.collect { "[$it]" }.join(','),
+        fabric_loader_min: findProperty('fabric_loader_min'), neoforge_min: findProperty('neoforge_min'), forge_min: findProperty('forge_min')
+]
+tasks.named('processResources', ProcessResources) {
+    inputs.properties expandProps.findAll { it.value != null }
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml',
+                   'pack.mcmeta', '*.mixins.json', 'endermcp.properties']) {
+        expand expandProps
+    }
+    // The heading in the controls menu is named after an ID since 1.21.9.
+    if (mc('>= 1.21.9')) filesMatching('assets/*/lang/*.json') { filter { it.replace("\"key.categories.${mod_id}\"", "\"key.category.${mod_id}.main\"") } }
+    if (!is_default_minecraft) {
+        // The mixin list follows the sources that are left for this version.
+        def mixins = files(tasks.named('preprocessJava'))
+        inputs.files(mixins)
+        // Loom writes this line by itself. forge/build.gradle makes the file.
+        def refmap = project.name == 'forge' && mc('< 1.20.6') ? "${mod_id}.refmap.json".toString() : null
+        def listFile = "${mod_id}.mixins.json"
+        doLast {
+            def file = new File(destinationDir, listFile) // ForgeGradle moves this folder
+            def json = new groovy.json.JsonSlurper().parse(file)
+            def names = []
+            mixins.singleFile.eachFileRecurse { f -> if (f.name.endsWith('.java') && f.text =~ /(?m)^@Mixin\b/) names << f }
+            def folder = new File(mixins.singleFile, json.package.replace('.', '/')).toPath()
+            json.client = names.collect { folder.relativize(it.toPath()).toString().replace('\\', '.').replace('/', '.') - '.java' }.sort()
+            if (refmap) json.refmap = refmap
+            file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json))
+        }
+    }
+}

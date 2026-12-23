@@ -3,15 +3,15 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-// MCMCP_TEST_DIR lets several checkouts share the downloaded games.
-export const WORK = process.env.MCMCP_TEST_DIR ?? path.join(ROOT, '.mc-test');
+// ENDERMCP_TEST_DIR lets several checkouts share the downloaded games.
+export const WORK = process.env.ENDERMCP_TEST_DIR ?? path.join(ROOT, '.mc-test');
 
 const read = file => Object.fromEntries(readFileSync(path.join(ROOT, file), 'utf8')
   .split(/\r?\n/).filter(l => /^[a-z_.]+=/i.test(l)).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const mod = read('gradle.properties');
 
-/** The Minecraft version to play: MCMCP_MC=1.20.1 node run.mjs ... The default is the default of the build. */
-export const MC = process.env.MCMCP_MC ?? mod.default_minecraft;
+/** The Minecraft version to play: ENDERMCP_MC=1.20.1 node run.mjs ... The default is the default of the build. */
+export const MC = process.env.ENDERMCP_MC ?? mod.default_minecraft;
 /** A jar can accept several versions. versions/also/<version>.properties then names the build, and the loaders to test it with. */
 const also = existsSync(path.join(ROOT, 'versions', 'also', MC + '.properties')) ? read(`versions/also/${MC}.properties`) : { build: MC };
 export const BUILD = also.build;
@@ -59,4 +59,4 @@ export function freezeJars() {
   jars = copy;
 }
 export const jarFor = loader => path.join(jars,
-  `mcmcp-${loader === 'quilt' ? 'fabric' : loader}-${BUILD}-${props.mod_version}.jar`);
+  `endermcp-${loader === 'quilt' ? 'fabric' : loader}-${BUILD}-${props.mod_version}.jar`);

@@ -2,7 +2,7 @@
 #   OldName -> NewName               whole words, dots allowed
 #   .method( -> @Class.method(       a.b().method(c) becomes our helper @Class.method(a.b(), c)
 #   /regular expression/ -> $1       the last way out, keep it narrow. A plain dollar sign on the right is \$
-# @Class is a class in the package io.github.hazelcaffe.mcmcp.version, see versions/src. docs/PORTING.md has more.
+# @Class is a class in the package io.github.hazelcaffe.endermcp.version, see versions/src. docs/PORTING.md has more.
 
 [MC >= 1.21.2]
 # Registries and tags
@@ -52,17 +52,17 @@ getPixelsRGBA -> getPixelsABGR
 /\bg\.pose\(\)\.popPose\(\)/ -> g.pose().popMatrix()
 /\bg\.pose\(\)\.translate\(0, 0, 9000\)/ -> g.nextStratum()
 /\bg\.flush\(\);/ ->
-/\(\(TooltipAccessor\) a\.getTooltip\(\)\)/ -> ((TooltipAccessor) ((io.github.hazelcaffe.mcmcp.mixin.TooltipHolderAccessor) a).mcmcp\$tooltip().get())
-/\ba\.getTooltip\(\)/ -> ((io.github.hazelcaffe.mcmcp.mixin.TooltipHolderAccessor) a).mcmcp\$tooltip().get()
+/\(\(TooltipAccessor\) a\.getTooltip\(\)\)/ -> ((TooltipAccessor) ((io.github.hazelcaffe.endermcp.mixin.TooltipHolderAccessor) a).endermcp\$tooltip().get())
+/\ba\.getTooltip\(\)/ -> ((io.github.hazelcaffe.endermcp.mixin.TooltipHolderAccessor) a).endermcp\$tooltip().get()
 
 [MC >= 1.21.9]
 /getWindow\(\)\.getWindow\(\)/ -> getWindow().handle()
 /"onPress"/ -> "onButton"
 /InputConstants\.getKey\(key, / -> @Input.getKey(key, 
-/\ba\.mcmcp\$rowHeight\(\)/ -> ((net.minecraft.client.gui.layouts.LayoutElement) row).getHeight()
+/\ba\.endermcp\$rowHeight\(\)/ -> ((net.minecraft.client.gui.layouts.LayoutElement) row).getHeight()
 .keyPress( -> @Input.keyPress(
-.mcmcp$press( -> @Input.press(
-.mcmcp$type( -> @Input.type(
+.endermcp$press( -> @Input.press(
+.endermcp$type( -> @Input.type(
 .mouseDragged( -> @Input.drag(
 /\.matches\(key, scanCode\)/ -> .matches(event)
 /\.matches\(key, scan\)/ -> .matches(@Input.event(key, scan))
@@ -93,7 +93,7 @@ GuiGraphics -> GuiGraphicsExtractor
 .getTags( -> @Levels.tags(
 RecipeIngredientRole.CATALYST -> RecipeIngredientRole.CRAFTING_STATION
 handleInventoryMouseClick -> handleContainerInput
-/\bmc\.gameRenderer\.pick\(1\)/ -> ((io.github.hazelcaffe.mcmcp.mixin.MinecraftAccessor) mc).mcmcp\$pick(1)
+/\bmc\.gameRenderer\.pick\(1\)/ -> ((io.github.hazelcaffe.endermcp.mixin.MinecraftAccessor) mc).endermcp\$pick(1)
 /\be\.getType\(\)\.is\(tag\)/ -> e.typeHolder().is(tag)
 
 [MC >= 26.2]
@@ -116,9 +116,9 @@ InputConstants.Type.KEYSYM -> InputConstants.Type.KEYBOARD
 [MC >= 26.4]
 /\(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick\)/ -> (GuiGraphicsExtractor g)
 /\(g, mouseX, mouseY, partialTick\)/ -> (g)
-/\(\(TooltipAccessor\) (\(\(.*?\.get\(\))\)\.mcmcp\$message\(\)/ -> @Tooltips.message($1)
+/\(\(TooltipAccessor\) (\(\(.*?\.get\(\))\)\.endermcp\$message\(\)/ -> @Tooltips.message($1)
 # Slots are widgets
-/\bc\)\.mcmcp\$clickSlot\(s, / -> c).mcmcp\$clickSlot(@SlotWidgets.of(c, s), 
+/\bc\)\.endermcp\$clickSlot\(s, / -> c).endermcp\$clickSlot(@SlotWidgets.of(c, s), 
 /!\(w instanceof AbstractStringWidget\)/ -> !(w instanceof AbstractStringWidget) && !(w instanceof net.minecraft.client.gui.components.inventory.SlotWidget)
 Mth.clamp -> Math.clamp
 /new Slot\(items, i, 0, 0\)/ -> new Slot(items, i, 0, 0, Slot.Section.INVENTORY)

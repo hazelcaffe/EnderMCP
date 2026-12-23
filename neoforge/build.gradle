@@ -1,5 +1,5 @@
 plugins {
-    id 'mcmcp.loader'
+    id 'endermcp.loader'
     id 'net.neoforged.moddev' apply false
 }
 
@@ -12,7 +12,7 @@ if (mc('>= 1.20.4')) {
             client {
                 client()
                 gameDirectory = file('runs/client')
-                programArguments.addAll '--username', 'McMcpDev'
+                programArguments.addAll '--username', 'EnderMcpDev'
             }
         }
         mods {

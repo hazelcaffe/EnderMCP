@@ -12,7 +12,7 @@ import { player } from './window.mjs';
 const HOME = path.join(WORK, 'home');
 const LIBS = path.join(HOME, 'libraries');
 /** The game's Java, set by findJava: JAVA_HOME if it is the right version, else the one Mojang's launcher uses, inside .mc-test. */
-let java = process.env.MCMCP_TEST_JAVA;
+let java = process.env.ENDERMCP_TEST_JAVA;
 const RUNTIMES = 'https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json';
 
 async function findJava({ component, majorVersion } = { component: 'jre-legacy', majorVersion: 8 }) {
@@ -158,9 +158,9 @@ export async function prepareInstance(loader, { name = loader, mods = [], config
   const dir = path.join(WORK, 'instances', name);
   await rm(dir, { recursive: true, force: true });
   await mkdir(path.join(dir, 'mods'), { recursive: true });
-  await mkdir(path.join(dir, 'config', 'mcmcp'), { recursive: true });
+  await mkdir(path.join(dir, 'config', 'endermcp'), { recursive: true });
   await writeFile(path.join(dir, 'options.txt'), Object.entries({ ...OPTIONS, ...options }).map(([k, v]) => `${k}:${v}`).join('\n') + '\n');
-  await writeFile(path.join(dir, 'config', 'mcmcp', 'config.json'), JSON.stringify(config, null, 2));
+  await writeFile(path.join(dir, 'config', 'endermcp', 'config.json'), JSON.stringify(config, null, 2));
   if (withMod) await cp(jarFor(loader), path.join(dir, 'mods', path.basename(jarFor(loader))));
   const extra = [...mods];
   if (loader === 'fabric' || loader === 'quilt') extra.push(FABRIC_API());
@@ -180,8 +180,8 @@ async function waitForMemory(gigabytes = 4, minutes = 5) {
   }
 }
 
-/** All test runs on this computer together open at most this many games. MCMCP_MAX_GAMES changes it. */
-const MAX_GAMES = Number(process.env.MCMCP_MAX_GAMES ?? 2);
+/** All test runs on this computer together open at most this many games. ENDERMCP_MAX_GAMES changes it. */
+const MAX_GAMES = Number(process.env.ENDERMCP_MAX_GAMES ?? 2);
 
 /** Waits for one of the places for a game. A place is a file with the process ID of the run that has it. */
 async function takePlace() {
@@ -211,7 +211,7 @@ async function takePlace() {
 }
 
 /** Starts the game. Returns the process and its log file. */
-export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'McMcpTest' } = {}) {
+export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'EnderMcpTest' } = {}) {
   const leave = await takePlace();
   await waitForMemory();
   const v = await resolveVersion(instance.versionId);
@@ -221,7 +221,7 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   const vars = {
     auth_player_name: username, version_name: instance.versionId, game_directory: instance.dir, assets_root: path.join(HOME, 'assets'),
     assets_index_name: v.assetIndex.id, auth_uuid: '00000000-0000-3000-8000-000000000001', auth_access_token: '0', clientid: '0', auth_xuid: '0',
-    user_type: 'legacy', version_type: 'release', natives_directory: natives, launcher_name: 'mcmcp-test', launcher_version: '1',
+    user_type: 'legacy', version_type: 'release', natives_directory: natives, launcher_name: 'endermcp-test', launcher_version: '1',
     classpath: cp_.join(path.delimiter), library_directory: LIBS, classpath_separator: path.delimiter,
   };
   const fill = args => args.flatMap(a => typeof a === 'string' ? [a] : allowed(a.rules) ? [a.value].flat() : [])

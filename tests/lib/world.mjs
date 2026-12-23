@@ -6,7 +6,7 @@ import { MC, mcAtLeast, props, rule } from './versions.mjs';
 const layer = (block, height) => n.compound({ block: n.str(block), height: n.int(height) });
 
 /** Writes a new survival world with cheats, without monsters: superflat with the surface at y = -60, or natural if a seed is given. */
-export async function createWorld(instanceDir, { name = 'mcmcp-test', seed } = {}) {
+export async function createWorld(instanceDir, { name = 'endermcp-test', seed } = {}) {
   const dir = path.join(instanceDir, 'saves', name);
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });
