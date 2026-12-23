@@ -95,7 +95,8 @@ class McpHttpServerTest {
         }
     }
 
-    @Test void capsRequestSize() throws Exception {
+    // Repeated, because the answer once got lost when the server closed the connection too early.
+    @org.junit.jupiter.api.RepeatedTest(20) void capsRequestSize() throws Exception {
         byte[] big = new byte[McpHttpServer.MAX_BODY + 1];
         java.util.Arrays.fill(big, (byte) ' ');
         var declared = request("/mcp").header("Authorization", "Bearer secret").header("Content-Type", "application/json");

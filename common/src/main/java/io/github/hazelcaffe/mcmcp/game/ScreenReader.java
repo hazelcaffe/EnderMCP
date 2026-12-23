@@ -157,11 +157,19 @@ public final class ScreenReader {
         AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) screen;
         JsonArray container = new JsonArray(), player = new JsonArray(), equipment = new JsonArray();
         List<Integer> emptyContainer = new ArrayList<>(), emptyPlayer = new ArrayList<>(), emptyEquipment = new ArrayList<>();
-        for (Slot s : menu.slots) {
-            if (!s.isActive()) continue;
+        JsonArray shown = new JsonArray();
+        for (int i = 0; i < menu.slots.size(); i++) {
+            Slot s = menu.slots.get(i);
             double x = a.mcmcp$left() + s.x, y = a.mcmcp$top() + s.y;
+            // Some mods hide slots by moving them far away.
+            if (!s.isActive() || !view.contains(view.toImage(x + 8), view.toImage(y + 8))) continue;
             // The count and other small signs on the item.
             texts.removeIf(p -> p.x() >= x - 8 && p.x() < x + 18 && p.y() >= y - 1 && p.y() < y + 18 && p.text().strip().length() <= 5 && p.text().strip().matches("[0-9.,]+[kKmMbB]?"));
+            if (s.index != i) {
+                // Added by the screen alone. The server doesn't know it, so click_slot can't use it.
+                if (s.hasItem()) shown.add(at(Describe.stack(s.getItem()), view, x, y));
+                continue;
+            }
             boolean mine = Clicks.isPlayerSlot(s), worn = !mine && s.container instanceof Inventory;
             if (!s.hasItem()) {
                 (mine ? emptyPlayer : worn ? emptyEquipment : emptyContainer).add(s.index);
@@ -169,18 +177,22 @@ public final class ScreenReader {
             }
             JsonObject slot = Json.obj("slot", s.index);
             Describe.stack(s.getItem()).entrySet().forEach(e -> slot.add(e.getKey(), e.getValue()));
-            if (!mine && !worn) {
-                Json.put(slot, "x", view.toImage(x + 8));
-                Json.put(slot, "y", view.toImage(y + 8));
-            }
+            if (!mine && !worn) at(slot, view, x, y);
             (mine ? player : worn ? equipment : container).add(slot);
         }
         group(o, "container", container, emptyContainer);
         group(o, "player", player, emptyPlayer);
         group(o, "equipment", equipment, emptyEquipment);
+        if (!shown.isEmpty()) o.add("shown_without_slot", shown);
         if (!menu.getCarried().isEmpty()) o.add("cursor", Describe.stack(menu.getCarried()));
         if (menu instanceof AbstractFurnaceMenu f) Json.put(o, "furnace", Json.obj("burning", f.isLit(), "progress_percent", Math.round(f.getBurnProgress() * 100)));
         if (menu instanceof MerchantMenu m) trades(m, o);
+    }
+
+    private static JsonObject at(JsonObject slot, ScreenView view, double x, double y) {
+        Json.put(slot, "x", view.toImage(x + 8));
+        Json.put(slot, "y", view.toImage(y + 8));
+        return slot;
     }
 
     private static void group(JsonObject o, String name, JsonArray filled, List<Integer> empty) {
