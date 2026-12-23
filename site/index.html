@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnderMCP: let an AI play your Minecraft game</title>
+<meta name="description" content="A client-side Minecraft mod with an MCP server inside. Claude and other AI apps can see and play your running game. For Fabric, Quilt, NeoForge and Forge.">
+<meta property="og:title" content="EnderMCP">
+<meta property="og:description" content="A Minecraft mod that lets an AI see and play your running game.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#download">Skip to downloads</a>
+<header class="top">
+  <a class="brand" href="#"><img src="icon.svg" alt="" width="28" height="28">EnderMCP</a>
+  <nav aria-label="Page">
+    <a href="#download">Download</a>
+    <a href="#setup">Setup</a>
+    <a href="#control">Safety</a>
+    <a href="{{REPO}}">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div class="pitch">
+    <h1>Tell an AI what to do in your Minecraft world</h1>
+    <p>EnderMCP is a mod with an MCP server inside. Connect Claude or another AI app, say “get 32 iron and craft a bucket”, and it plays your running game to get there. The AI plans. The mod walks, aims, digs and clicks.</p>
+    <p class="actions"><a class="button" href="#download">Download</a> <a href="#setup">How to set it up</a></p>
+  </div>
+  <figure class="log">
+    <ol>
+      <li class="you"><b>You</b> My AE2 system just stopped working, the terminal is dark. Can you fix it? Then make it craft 40 sticks.</li>
+      <li><code>ae2_network</code> 14 devices without power</li>
+      <li><code>find_blocks</code> <code>ae2_inspect</code> a cable is missing at 1196, -60, 4</li>
+      <li><code>move_items</code> takes a spare cable from the chest</li>
+      <li><code>ae2_place_part</code> closes the gap</li>
+      <li><code>ae2_network</code> no problems</li>
+      <li><code>ae2_encode_pattern</code> oak log to planks, planks to sticks</li>
+      <li><code>ae2_craft</code> 40 sticks made, 59 of 64 logs left</li>
+    </ol>
+    <figcaption>Shortened from a real test in Minecraft 1.21.1. The AI had never seen the mod before.</figcaption>
+  </figure>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p>EnderMCP {{RELEASE}} for {{COUNT}} Minecraft versions, from {{OLDEST}} to {{NEWEST}}. A version is listed for a loader once the mod has run and passed its test in that game.</p>
+
+  <form class="pick" hidden>
+    <label>Minecraft <select name="mc"></select></label>
+    <fieldset>
+      <legend>Mod loader</legend>
+      <label><input type="radio" name="loader" value="fabric" checked><span>Fabric</span></label>
+      <label><input type="radio" name="loader" value="quilt"><span>Quilt</span></label>
+      <label><input type="radio" name="loader" value="neoforge"><span>NeoForge</span></label>
+      <label><input type="radio" name="loader" value="forge"><span>Forge</span></label>
+    </fieldset>
+    <div class="result" aria-live="polite"></div>
+  </form>
+
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="all">
+    <table>
+      <caption id="all">All files</caption>
+      <thead><tr><th scope="col">Minecraft</th><th scope="col">Fabric</th><th scope="col">Quilt</th><th scope="col">NeoForge</th><th scope="col">Forge</th></tr></thead>
+      <tbody>
+{{TABLE}}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Fabric and Quilt use the same jar and also need <a href="https://modrinth.com/mod/fabric-api">Fabric API</a>. NeoForge and Forge need nothing else. The mod goes on your own computer only, so servers don't need it.</p>
+</section>
+
+<section id="does">
+  <h2>What it can do</h2>
+  <dl class="does">
+    <div><dt>Gather</dt><dd>Mines, chops, collects and fetches exact amounts, and tells you why if it has to stop. Ask for <em>fair</em> mining and it searches by digging tunnels instead of knowing where the ore is.</dd></div>
+    <div><dt>Make and build</dt><dd>Crafts, smelts, places blocks and puts up small buildings from a plan.</dd></div>
+    <div><dt>Get around</dt><dd>Finds its way over obstacles, through doors and water, follows you, fights, eats and sleeps.</dd></div>
+    <div><dt>Understand</dt><dd>Reads your inventory, the world, recipes, chests and machine screens, and can take a screenshot when text isn't enough.</dd></div>
+  </dl>
+
+  <h3>With other mods, if you have them</h3>
+  <p>EnderMCP needs no other mods. Blocks, items, recipes and most screens of any mod work through the general tools. On Minecraft 1.21.1, these mods also get tools of their own:</p>
+  <ul class="mods">
+    <li><b>Applied Energistics 2</b> storage, autocrafting, patterns, fault finding</li>
+    <li><b>Create</b> speed and stress, filters, value settings</li>
+    <li><b>Baritone</b> mine, build, farm and explore</li>
+    <li><b>Litematica</b> place schematics and build them</li>
+    <li><b>Cobblemon</b> party, battles, catching</li>
+    <li><b>Xaero's maps</b> waypoints</li>
+    <li><b>Axiom</b> edits in creative mode</li>
+    <li><b>JEI</b> recipes of every machine</li>
+  </ul>
+</section>
+
+<section id="setup">
+  <h2>Setup</h2>
+  <ol class="steps">
+    <li><h3>Install the mod</h3><p>Put the jar into the <code>mods</code> folder of your game and start it once. The mod then creates a token, which is the password for AI apps, in <code>config/endermcp/token.txt</code>.</p></li>
+    <li><h3>Connect Claude Code</h3><p>With the game open, run these two lines in PowerShell. If you use a launcher such as Prism, change the path to your own game folder.</p>
+<pre tabindex="0"><code>$token = (Get-Content "$env:APPDATA\.minecraft\config\endermcp\token.txt").Trim()
+claude mcp add --transport http --scope user minecraft http://127.0.0.1:25599/mcp --header "Authorization: Bearer $token"</code></pre>
+    <p>For Claude Desktop and other apps, see <a href="{{REPO}}#connect">the instructions on GitHub</a>.</p></li>
+    <li><h3>Open a world and ask</h3><p>A label in the top left corner shows that the AI is connected. Try “What do you see around me?” or “Chop down that tree and make a crafting table.”</p></li>
+  </ol>
+</section>
+
+<section id="control">
+  <h2>You stay in control</h2>
+  <ul class="control">
+    <li><kbd>End</kbd> stops the AI at once, and only you can let it go on, with <kbd>Home</kbd>.</li>
+    <li>It plays by survival rules: real reach, line of sight, tool speed and inventory clicks.</li>
+    <li>A few harmless commands run without asking. For any other, the game shows you the exact text, and no answer means no.</li>
+    <li>It is off on multiplayer servers until you add a server's address yourself. Check the rules first, because many servers forbid automation.</li>
+    <li>The server only listens on your own computer and wants the token every time. No tool can run code, read your files or show your Minecraft session.</li>
+    <li>Other players can write things to trick an AI. EnderMCP marks such text as untrusted, but keep an eye on it around strangers.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>EnderMCP is free and open source under the MIT license. <a href="{{REPO}}">Source code</a>, <a href="{{REPO}}/issues">report a problem</a>, <a href="{{REPO}}/blob/main/CHANGELOG.md">what's new</a>.</p>
+  <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+<script type="application/json" id="data">{{DATA}}</script>
+<script src="pick.js"></script>
+</body>
+</html>
