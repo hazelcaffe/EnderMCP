@@ -114,7 +114,7 @@ export async function runLoader(loader, suites, { port, verbose = false, mods = 
     const me = player(game.pid);
     if (byHand) await openOnlyWorld(mcp, me);
     await waitForWorld(mcp);
-    await me.toBack();
+    await me.aside();
     const t = new Test({ loader, instance, game, token, port, mcp, me, verbose });
     done.passed = t.passed;
     done.failed = t.failed;
