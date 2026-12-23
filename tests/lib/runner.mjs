@@ -79,6 +79,8 @@ class Test {
     await until(async () => (await this.status()).position, { timeoutMs: 60000, what: 'world joined' });
     await sleep(1500);
     await this.me.press('home');
+    await sleep(1000);
+    if ((await this.status()).open_screen === 'minecraft:pause_menu') await this.call('close_screen');
     await waitForWorld(this.mcp);
   }
 

@@ -16,7 +16,7 @@ Add the mc-mcp jar for your loader to the compile classpath only. Don't bundle i
 
 ```groovy
 dependencies {
-    modCompileOnly files('libs/mcmcp-fabric-1.21.1-0.1.0.jar')
+    modCompileOnly files('libs/mcmcp-fabric-1.21.1-0.2.0.jar')
 }
 ```
 

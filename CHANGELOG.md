@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.2.0
+
+- Tools for other mods: Baritone, Applied Energistics 2, Create and its add-ons, Litematica, Cobblemon, Xaero's Minimap and
+  World Map, and Axiom. VeinMiner and Estrogen work with the general tools. See [Other mods](docs/mods/README.md).
+- Fair mining: ask for mining without x-ray, or set `fairMining` in the config file. The AI then searches by digging and only
+  takes ore that has come into view.
+- `build` puts up whole structures from a plan, `place_block` can choose directions and other properties, and `break_block`
+  removes single blocks.
+- Whole veins and trees that a mod breaks at once are counted and collected.
+- Other mods can offer longer tasks, hints for the AI, and keys that only the player may press.
+
+## 0.1.0
+
+- First version, for Minecraft 1.21.1 on Fabric, Quilt, NeoForge and Forge.
