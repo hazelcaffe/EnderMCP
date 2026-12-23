@@ -1,0 +1,47 @@
+# Build output
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# Minecraft run folders, test installs, downloaded game files and other people's mods
+run/
+runs/
+.mc-test/
+logs/
+crash-reports/
+*.log
+hs_err_pid*
+*.jfr
+
+# Decompiled source and mapping caches must never be committed
+.decompiled/
+minecraft-src/
+
+# Jars, except the Gradle wrapper
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Secrets
+token.txt
+*.token
+.env
+.env.*
+
+# Node test client
+node_modules/
+tests/results/
+
+# IDE and OS
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.eclipse/
+.project
+.classpath
+.settings/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,62 @@
+# Plan
+
+Milestones as checklists. A box is ticked only when the thing was built **and** run, not when it compiled.
+"Tested on" always means the finished jar in a real game, started by `tests/`.
+
+## 1. Foundation
+
+- [x] Gradle projects for `common`, `fabric`, `neoforge`, `forge`; one command builds all (`gradlew buildAll`)
+- [ ] All loaders launch with an empty mod (Fabric, Quilt, NeoForge, Forge)
+- [ ] CI builds every loader, runs unit tests, uploads jars
+- [ ] First push to GitHub
+
+## 2. Server
+
+- [x] MCP protocol layer, both protocol generations, with unit tests
+- [x] HTTP transport: loopback only, token, Origin and Host checks, size cap, with unit tests
+- [ ] Client-thread queue with timeouts
+- [ ] `get_status`, `get_inventory`
+- [ ] `run_command` with allowlist and on-screen approval
+- [ ] Panic key and HUD indicator
+- [ ] Verified with official MCP client SDKs, in game, on all four loaders
+
+## 3. Seeing
+
+- [ ] See: `get_block`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot`
+- [ ] Look up: `list_mods`, `search_registry`, `get_item_info`, `find_recipes`
+
+## 4. Tasks and movement
+
+- [ ] Task system: one controller at a time, progress, final reasons, clean end on death, disconnect, dimension change
+- [ ] Pathfinder with unit tests: walk, jump, fall, swim, ladders, doors, hazards, optional dig and pillar
+- [ ] `goto`, `mine`, `collect_items`, `task_status`, `cancel_task`, `stop_everything`
+- [ ] Works while the window isn't focused
+- [ ] Optional Baritone backend
+
+## 5. Playing
+
+- [ ] Act: `follow`, `look_at`, `place_block`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep`
+- [ ] Screens: `read_screen`, `click_slot`, `move_items`, `click_button`, `type_text`, `press_key`, `click_at`, `close_screen`
+- [ ] `send_chat`
+
+## 6. Mod support
+
+- [ ] Adapter API with documentation and a compiling example
+- [ ] One real adapter
+- [ ] Content mod test: find, mine or place a modded block, read a modded screen
+
+## 7. All loaders
+
+- [ ] Automated scenarios 1 to 8 on at least one loader
+- [ ] Smoke test on Fabric, Quilt, NeoForge, Forge
+- [ ] Screenshots checked by eye: HUD, approval prompt, click coordinates
+
+## 8. Release
+
+- [ ] Skeptical review of the whole codebase, findings fixed
+- [ ] README, `docs/ADAPTERS.md`
+- [ ] Draft release `v0.1.0` with jars
+
+## Blocked or waiting
+
+- GitHub login: `gh auth login` was started but not finished (2026-12-23). Nothing is pushed yet.
