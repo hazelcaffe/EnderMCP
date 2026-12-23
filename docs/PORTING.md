@@ -69,7 +69,8 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 26.3 | Links are opened by `Blaze3D`. SDL instead of GLFW, also for the window that the tests look for: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
 | 26.4 | Every slot of a container screen is a widget and gets the clicks. Tooltips have a title and several texts, a fluid only names its bucket |
 
-1.20.1, 1.21.1, 1.21.4 and 26.4.1 were run in the game. Which version made the changes in between comes from Mojang's mappings and jars.
+1.20.1, 1.21.1, 1.21.4, 26.3, 26.4 and 26.4.1 were run in the game, 26.2 only on Fabric and Quilt so far. Not finished: 26.1 to 26.1.2 and
+1.21.5 to 1.21.11 have files in `versions/`, but were never run. Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
