@@ -1,14 +1,16 @@
 /* End stone, obsidian, and the teal of an ender pearl. Purple is only for what the AI does, like the particles around an enderman. */
 @font-face { font-family: Pixelify; src: url(fonts/pixelify-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(fonts/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+/* Follows the system, unless the switch at the top set data-theme. */
 :root {
   color-scheme: light dark;
-  --ground: #eef0c8; --raised: #f8f9e2; --line: #c5c98f; --ink: #1c1226; --soft: #57504f; --pearl: #0a5f57; --on-pearl: #f8f9e2; --spark: #7a2bb0;
-  --night: #1c1226; --night-line: #40304f; --night-ink: #efe9f3; --night-soft: #b9aac6; --night-spark: #cf93ff;
+  --ground: light-dark(#eef0c8, #140d1c); --raised: light-dark(#f8f9e2, #1f152b); --line: light-dark(#c5c98f, #3d2f4b);
+  --ink: light-dark(#1c1226, #eceecb); --soft: light-dark(#57504f, #b3b195);
+  --pearl: light-dark(#0a5f57, #6fd6c3); --on-pearl: light-dark(#f8f9e2, #10201d); --spark: light-dark(#7a2bb0, #cf93ff);
+  --night: light-dark(#1c1226, #0c0712); --night-line: light-dark(#40304f, #3d2f4b); --night-ink: #efe9f3; --night-soft: #b9aac6; --night-spark: #cf93ff;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --ground: #140d1c; --raised: #1f152b; --line: #3d2f4b; --ink: #eceecb; --soft: #b3b195; --pearl: #6fd6c3; --on-pearl: #10201d; --spark: #cf93ff; --night: #0c0712; --night-line: #3d2f4b; }
-}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 1.5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -26,7 +28,9 @@ a:hover { text-decoration-thickness: 2px; }
 .brand img { image-rendering: pixelated; }
 nav { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; }
 nav a { color: var(--ink); text-decoration: none; padding-block: .25rem; }
-nav a:hover { text-decoration: underline; }
+nav a:hover, .theme:hover { text-decoration: underline; }
+.theme { font: inherit; color: inherit; background: none; border: 0; padding: .25rem 0; cursor: pointer; }
+.theme[hidden] { display: none; }
 
 h1, h2 { font-family: Pixelify, monospace; font-weight: 600; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2.3rem, 5.4vw, 3.9rem); line-height: 1.02; }
