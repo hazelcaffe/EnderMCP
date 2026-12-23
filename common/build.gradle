@@ -19,5 +19,8 @@ dependencies {
 
 tasks.named('test', Test) {
     useJUnitPlatform()
+    // AdapterDocTest compares these two.
+    inputs.file(rootProject.file('docs/ADAPTERS.md'))
+    inputs.dir(rootProject.file('example/src'))
     testLogging { events 'failed', 'skipped'; exceptionFormat = 'full' }
 }

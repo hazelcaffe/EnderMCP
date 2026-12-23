@@ -325,9 +325,9 @@ final class ScreenTools {
                 else if (!focused && fields.size() > 1) throw new ToolException("There are several text fields. Say which one with field.");
             }
             if (field != null && !field.widget().isFocused()) ctx.mod().input().click(mc, field.centerX(), field.centerY(), 0, 0, 1);
-            if (args.bool("clear", true) && screen.getFocused() != null) {
+            if (args.bool("clear", true) && mc.screen == screen && screen.getFocused() != null) {
                 ctx.mod().input().key(mc, GLFW.GLFW_KEY_A, GLFW.GLFW_MOD_CONTROL);
-                ctx.mod().input().key(mc, GLFW.GLFW_KEY_BACKSPACE, 0);
+                if (mc.screen == screen) ctx.mod().input().key(mc, GLFW.GLFW_KEY_BACKSPACE, 0);
             }
             text.codePoints().forEach(c -> {
                 // The screen may close or change in the middle, as after Enter. Don't type into another one.
@@ -384,19 +384,23 @@ final class ScreenTools {
         String blocked = ctx.onClient(mc -> {
             ctx.mod().playerControl().requireIdle();
             int key = key(mc, args.str("key"));
+            int scan = GLFW.glfwGetKeyScancode(key);
+            for (KeyMapping k : new KeyMapping[]{ctx.mod().panicKey(), ctx.mod().resumeKey()}) if (k.matches(key, scan)) throw new ToolException("This key belongs to mc-mcp's safety controls. Only the player may press it.");
+            if (key == GLFW.GLFW_KEY_B && (mods & GLFW.GLFW_MOD_CONTROL) != 0) throw new ToolException("Ctrl+B turns the narrator on, which is the player's setting.");
+            if (mc.options.keyFullscreen.matches(key, scan)) throw new ToolException("This key changes the window, which is up to the player.");
             if (mc.screen != null) {
                 usable(mc, ctx.mod());
-                if (key == GLFW.GLFW_KEY_B && (mods & GLFW.GLFW_MOD_CONTROL) != 0) throw new ToolException("Ctrl+B turns the narrator on, which is the player's setting.");
                 return AiScope.run(() -> ctx.mod().input().key(mc, key, mods));
             }
             if (key == GLFW.GLFW_KEY_ESCAPE) throw new ToolException("No screen is open that Escape could close.");
-            int scan = GLFW.glfwGetKeyScancode(key);
             for (KeyMapping k : new KeyMapping[]{mc.options.keyChat, mc.options.keyCommand}) if (k.matches(key, scan)) throw new ToolException("This key opens the chat. Use send_chat or run_command.");
-            for (KeyMapping k : new KeyMapping[]{ctx.mod().panicKey(), ctx.mod().resumeKey()}) if (k.matches(key, scan)) throw new ToolException("This key belongs to mc-mcp's safety controls. Only the player may press it.");
-            if (mc.options.keyFullscreen.matches(key, scan)) throw new ToolException("This key changes the window, which is up to the player.");
             return AiScope.run(() -> ctx.mod().input().hold(mc, key, mods, Math.max(2, (int) (args.number("hold_seconds", 0) * 20))));
         });
-        return ToolResult.json(after(ctx, blocked));
+        JsonObject o = after(ctx, blocked);
+        // Key bindings are handled a tick later, so this is only known now.
+        String late = ctx.onClient(mc -> AiScope.takeBlockedLate());
+        if (late != null) throw new ToolException("mc-mcp blocked " + late + ".");
+        return ToolResult.json(o);
     }
 
     // ---- pointer ----

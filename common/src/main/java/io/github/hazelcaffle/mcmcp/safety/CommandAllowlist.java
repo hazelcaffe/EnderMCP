@@ -44,9 +44,11 @@ public final class CommandAllowlist {
             int type = Character.getType(c);
             boolean invisible = Character.isISOControl(c) || c == '\u00A7' || type == Character.FORMAT
                     || type == Character.LINE_SEPARATOR || type == Character.PARAGRAPH_SEPARATOR
+                    // Resource packs use these for symbols with any width, also a negative one that would cover other text.
+                    || type == Character.PRIVATE_USE || type == Character.SURROGATE || type == Character.UNASSIGNED
                     || (Character.isSpaceChar(c) && c != ' ');
             if (invisible) throw new IllegalArgumentException(
-                    "The command contains a control or invisible character at position " + (i + 1) + ". Use plain text.");
+                    "The command contains a character at position " + (i + 1) + " that is invisible or may be shown wrong. Use plain text.");
         }
         if (s.startsWith("/") || s.startsWith(" "))
             throw new IllegalArgumentException("The command must start with its name, with at most one slash.");

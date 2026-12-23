@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Settings from {@code config/mcmcp/config.json}. They are read once at startup and only a person editing the file can
- * change them: no tool and no in-game screen writes them.
+ * Settings from {@code config/mcmcp/config.json}. They are read at startup and again whenever a world is joined or left,
+ * except for the port. Only a person editing the file can change them: no tool and no in-game screen writes them.
  */
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();

@@ -1,5 +1,6 @@
 // Connects to the mod with the official MCP SDKs: v2 speaks the 2026-07-28 protocol, v1 the older handshake.
 import { Client as LegacyClient } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { StreamableHTTPClientTransport as LegacyTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { existsSync } from 'node:fs';
@@ -52,6 +53,18 @@ class Session {
   }
 
   close() { return this.client.close(); }
+}
+
+/** The way the README connects Claude Desktop: a program that Claude Desktop starts passes everything on. */
+export async function connectThroughBridge(token, port) {
+  const bridge = path.join(import.meta.dirname, '..', 'node_modules', 'mcp-remote', 'dist', 'proxy.js');
+  const client = new LegacyClient({ name: 'bridge test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({
+    command: process.execPath, stderr: 'ignore',
+    args: [bridge, `http://127.0.0.1:${port}/mcp`, '--transport', 'http-only', '--no-oauth', '--header', 'Authorization:${AUTH_HEADER}'],
+    env: { ...process.env, AUTH_HEADER: `Bearer ${token}` },
+  }));
+  return new Session(client, 'legacy');
 }
 
 export async function connect(token, { era = 'modern', port = 25599, name = 'mc-mcp tests' } = {}) {

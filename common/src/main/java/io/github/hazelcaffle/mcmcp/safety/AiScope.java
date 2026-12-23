@@ -2,6 +2,7 @@ package io.github.hazelcaffle.mcmcp.safety;
 
 import io.github.hazelcaffle.mcmcp.McMcp;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandSignedPacket;
@@ -22,6 +23,7 @@ public final class AiScope {
     private static int depth;
     private static int heldTicks;
     private static String blocked;
+    private static String blockedLate;
 
     private AiScope() {}
 
@@ -29,6 +31,7 @@ public final class AiScope {
 
     /** Runs a click or key press for the AI. Returns what was blocked, or null. Client thread only. */
     public static String run(Action action) throws Exception {
+        String outer = blocked;
         depth++;
         blocked = null;
         try {
@@ -36,21 +39,41 @@ public final class AiScope {
             return blocked;
         } finally {
             depth--;
+            // One action can happen inside another. The outer one has to hear about both.
+            if (blocked == null) blocked = outer;
+            if (depth == 0) blocked = null;
         }
     }
 
     /** Keeps the scope open for a few ticks, for key bindings that Minecraft or a mod handles on a later tick. */
-    public static void hold(int ticks) { heldTicks = Math.max(heldTicks, ticks); }
+    public static void hold(int ticks) {
+        heldTicks = Math.max(heldTicks, ticks);
+        blockedLate = null;
+    }
+
+    /** What was blocked on the ticks after a key press, or null. Asking clears it. */
+    public static String takeBlockedLate() {
+        String late = blockedLate;
+        blockedLate = null;
+        return late;
+    }
 
     public static void tick() { if (heldTicks > 0) heldTicks--; }
 
-    /** Whether the AI's input is being handled right now. */
+    /** Whether an input that is being handled right now was made by the AI. Otherwise it is the player's own. */
+    public static boolean isActing() { return depth > 0 && Minecraft.getInstance().isSameThread(); }
+
+    /**
+     * Whether something that happens right now could be caused by the AI's input. The chat screen is an exception while a
+     * key is held, because the AI can't use it. So the player can still send messages and commands then.
+     */
     public static boolean isOpen() {
-        return (depth > 0 || heldTicks > 0) && Minecraft.getInstance().isSameThread();
+        return isActing() || heldTicks > 0 && Minecraft.getInstance().isSameThread() && !(Minecraft.getInstance().screen instanceof ChatScreen);
     }
 
     private static boolean block(String what) {
-        blocked = what;
+        if (depth > 0) blocked = what;
+        else blockedLate = what;
         McMcp.LOG.warn("Blocked during an AI click or key press: {}", what);
         return true;
     }

@@ -18,6 +18,7 @@
     "MinecraftAccessor",
     "MinecraftMixin",
     "MouseHandlerAccessor",
+    "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "ScreenMixin",
     "TooltipAccessor",

@@ -31,7 +31,7 @@ class CommandAllowlistTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "/", "//time set day", "/ time set day", "time set day\nop Steve", "time set day\rop Steve",
-            "time\tset day", "time set day\0", "time\u00A0set day", "time set\u200B day", "time set day\u2028op x", "\u202Etime set day",
+            "time\tset day", "time set day\0", "time\u00A0set day", "time set\u200B day", "time set day\u2028op x", "\u202Etime set day", "time set day\uF801", "time set \uDB80\uDC01day",
             "\u00A7ktime set day"})
     void refusesTextThatCouldMislead(String command) {
         assertThrows(IllegalArgumentException.class, () -> CommandAllowlist.normalize(command));

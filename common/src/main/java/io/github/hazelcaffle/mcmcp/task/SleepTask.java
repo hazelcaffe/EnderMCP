@@ -1,5 +1,6 @@
 package io.github.hazelcaffle.mcmcp.task;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.McMcp;
 import io.github.hazelcaffle.mcmcp.act.Aim;
@@ -27,6 +28,7 @@ public final class SleepTask extends Task {
     private Approach approach;
     private long chatBefore;
     private int sinceClick = -1;
+    private final JsonArray messages = new JsonArray();
     private int slept;
     private int awake;
 
@@ -57,9 +59,8 @@ public final class SleepTask extends Task {
         }
         if (sinceClick >= 0) {
             if (++sinceClick <= ENTER_TICKS) return null;
-            StringBuilder why = new StringBuilder();
-            for (ChatLog.Entry e : mod.chat().after(chatBefore, 3)) if (e.kind() == ChatLog.Kind.SYSTEM) why.append(why.isEmpty() ? "" : " ").append(Json.untrusted(e.text()));
-            throw new ToolException("could not get into the bed" + (why.isEmpty() ? "" : ". The game said: \"" + why + "\""));
+            for (ChatLog.Entry e : mod.chat().after(chatBefore, 3)) if (e.kind() == ChatLog.Kind.SYSTEM) messages.add(Json.untrusted(e.text()));
+            throw new ToolException("could not get into the bed" + (messages.isEmpty() ? "" : ". See game_messages_untrusted for why"));
         }
         if (bed == null) {
             if (scan == null) scan = new BlockScan(mc.level, mc.player.blockPosition(), radius, 1, s -> s.getBlock() instanceof BedBlock && !s.getValue(BedBlock.OCCUPIED), p -> true);
@@ -88,5 +89,5 @@ public final class SleepTask extends Task {
         return Math.abs(feet.x - bed.getX() - 0.5) <= 2.2 && Math.abs(feet.z - bed.getZ() - 0.5) <= 2.2 && Math.abs(feet.y - bed.getY()) <= 1.6;
     }
 
-    @Override public JsonObject progress(Minecraft mc) { return Json.obj("bed", bed, "in_bed", mc.player.isSleeping(), "time", mc.level.getDayTime() % 24000); }
+    @Override public JsonObject progress(Minecraft mc) { return Json.obj("bed", bed, "in_bed", mc.player.isSleeping(), "time", mc.level.getDayTime() % 24000, "game_messages_untrusted", messages.isEmpty() ? null : messages); }
 }

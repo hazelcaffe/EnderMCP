@@ -15,6 +15,8 @@ const KEYS = { end: [0x23, 0x14F], home: [0x24, 0x147], escape: [0x1B, 0x01], en
 export const player = pid => ({
   press: key => run(pid, 'key', ...KEYS[key]),
   click: (x, y) => run(pid, 'click', Math.round(x), Math.round(y)),
+  move: (x, y) => run(pid, 'move', Math.round(x), Math.round(y)),
+  clickWithoutMoving: () => run(pid, 'button'),
   toBack: () => run(pid, 'back'),
   minimize: () => run(pid, 'minimize'),
   restore: () => run(pid, 'restore'),

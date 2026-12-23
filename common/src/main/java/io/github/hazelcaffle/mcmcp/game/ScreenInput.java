@@ -6,6 +6,8 @@ import io.github.hazelcaffle.mcmcp.mixin.KeyboardHandlerAccessor;
 import io.github.hazelcaffle.mcmcp.mixin.MouseHandlerAccessor;
 import io.github.hazelcaffle.mcmcp.safety.AiScope;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.screens.Screen;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
@@ -35,12 +37,35 @@ public final class ScreenInput {
         }
     }
 
+    /** Where the player's own pointer is while the game believes in the AI's. */
+    private static double playerX, playerY, aiX = Double.NaN, aiY;
+
+    private static boolean isMovedByAi(MouseHandler mouse) { return mouse.xpos() == aiX && mouse.ypos() == aiY; }
+
+    /**
+     * Puts the pointer back when the player uses the mouse. Without this, a click made without moving the mouse would land
+     * where the AI pointed last, which could be the "Allow" button of the next prompt.
+     */
+    public static void returnPointer(MouseHandler mouse) {
+        if (isMovedByAi(mouse)) {
+            ((MouseHandlerAccessor) mouse).mcmcp$setX(playerX);
+            ((MouseHandlerAccessor) mouse).mcmcp$setY(playerY);
+        }
+        aiX = Double.NaN;
+    }
+
     /** Moves the pointer that the game sees, in GUI coordinates. */
     public void point(Minecraft mc, double x, double y) {
         Window w = mc.getWindow();
         MouseHandlerAccessor mouse = (MouseHandlerAccessor) mc.mouseHandler;
-        mouse.mcmcp$setX(x * w.getScreenWidth() / w.getGuiScaledWidth());
-        mouse.mcmcp$setY(y * w.getScreenHeight() / w.getGuiScaledHeight());
+        if (!isMovedByAi(mc.mouseHandler)) {
+            playerX = mc.mouseHandler.xpos();
+            playerY = mc.mouseHandler.ypos();
+        }
+        aiX = x * w.getScreenWidth() / w.getGuiScaledWidth();
+        aiY = y * w.getScreenHeight() / w.getGuiScaledHeight();
+        mouse.mcmcp$setX(aiX);
+        mouse.mcmcp$setY(aiY);
         if (mc.screen != null) mc.screen.mouseMoved(x, y);
     }
 
@@ -48,8 +73,10 @@ public final class ScreenInput {
         point(mc, x, y);
         MouseHandlerAccessor mouse = (MouseHandlerAccessor) mc.mouseHandler;
         long window = mc.getWindow().getWindow();
+        // A click may open another screen, which must not get the clicks that were meant for this one.
+        Screen screen = mc.screen;
         with(modifiers, () -> {
-            for (int i = 0; i < times && mc.screen != null; i++) {
+            for (int i = 0; i < times && mc.screen != null && mc.screen == screen; i++) {
                 mouse.mcmcp$press(window, button, GLFW.GLFW_PRESS, modifiers);
                 mouse.mcmcp$press(window, button, GLFW.GLFW_RELEASE, modifiers);
             }
@@ -60,10 +87,11 @@ public final class ScreenInput {
         point(mc, x, y);
         MouseHandlerAccessor mouse = (MouseHandlerAccessor) mc.mouseHandler;
         long window = mc.getWindow().getWindow();
+        Screen screen = mc.screen;
         with(modifiers, () -> {
             mouse.mcmcp$press(window, button, GLFW.GLFW_PRESS, modifiers);
             int steps = 10;
-            for (int i = 1; i <= steps && mc.screen != null; i++) {
+            for (int i = 1; i <= steps && mc.screen != null && mc.screen == screen; i++) {
                 double nx = x + (toX - x) * i / steps, ny = y + (toY - y) * i / steps;
                 point(mc, nx, ny);
                 mc.screen.mouseDragged(nx, ny, button, (toX - x) / steps, (toY - y) / steps);
@@ -75,8 +103,9 @@ public final class ScreenInput {
     /** @param notches positive is up, as with a mouse wheel */
     public void scroll(Minecraft mc, double x, double y, double notches, int modifiers) {
         point(mc, x, y);
+        Screen screen = mc.screen;
         with(modifiers, () -> {
-            for (int i = 0; i < Math.ceil(Math.abs(notches)); i++) ((MouseHandlerAccessor) mc.mouseHandler).mcmcp$scroll(mc.getWindow().getWindow(), 0, Math.signum(notches));
+            for (int i = 0; i < Math.ceil(Math.abs(notches)) && mc.screen == screen; i++) ((MouseHandlerAccessor) mc.mouseHandler).mcmcp$scroll(mc.getWindow().getWindow(), 0, Math.signum(notches));
         });
     }
 

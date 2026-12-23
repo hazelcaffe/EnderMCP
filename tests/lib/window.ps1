@@ -38,6 +38,12 @@ switch ($Action) {
     [void][W]::PostMessage($h, 0x201, [IntPtr]1, (Pos $A $B)); Start-Sleep -Milliseconds 40
     [void][W]::PostMessage($h, 0x202, [IntPtr]0, (Pos $A $B))
   }
+  'move' { [void][W]::PostMessage($h, 0x200, [IntPtr]0, (Pos $A $B)) }
+  # The button alone, without moving the pointer first
+  'button' {
+    [void][W]::PostMessage($h, 0x201, [IntPtr]1, (Pos 0 0)); Start-Sleep -Milliseconds 40
+    [void][W]::PostMessage($h, 0x202, [IntPtr]0, (Pos 0 0))
+  }
   'back' { [void][W]::ShowWindow($h, 6); Start-Sleep -Milliseconds 300; [void][W]::ShowWindow($h, 4); [void][W]::SetWindowPos($h, [IntPtr]1, 0, 0, 0, 0, 0x13) }
   'minimize' { [void][W]::ShowWindow($h, 7) }
   'restore' { [void][W]::ShowWindow($h, 4) }

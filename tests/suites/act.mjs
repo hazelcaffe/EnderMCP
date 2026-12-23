@@ -154,7 +154,7 @@ export default async function act(t) {
     await t.cmd(`setblock ${x + 4} ${y} ${z + 5} red_bed[facing=south,part=head]`, `setblock ${x + 4} ${y} ${z + 4} red_bed[facing=south,part=foot]`, 'time set day');
     let r = await t.task('sleep');
     assert.equal(r.status, 'failed');
-    assert.match(r.reason, /only at night|The game said/);
+    assert.match(JSON.stringify(r.game_messages_untrusted), /only at night|You can sleep/);
     // The night only ends in a world where time passes.
     await t.cmd('time set night', 'gamerule doDaylightCycle true');
     r = await done('sleep', {}, 40000);

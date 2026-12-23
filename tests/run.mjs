@@ -6,7 +6,7 @@ import { LOADERS, freezeJars } from './lib/versions.mjs';
 const args = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const verbose = process.argv.includes('-v');
 const loaders = !args[0] || args[0] === 'all' ? LOADERS : args[0].split(',');
-const groups = !args[1] || args[1] === 'all' ? ['server+smoke+see', 'move', 'mine+screen', 'act', 'content', 'adapters', 'baritone'] : args[1].split(',');
+const groups = !args[1] || args[1] === 'all' ? ['server+smoke+see', 'move', 'mine+screen', 'act', 'content', 'adapters', 'baritone', 'lan'] : args[1].split(',');
 // Two games at a time: twice as fast, without filling the memory.
 const parallel = Number(process.env.JOBS ?? 2);
 
@@ -15,9 +15,9 @@ freezeJars();
 let stray = 0;
 process.on('unhandledRejection', e => { stray++; console.log(`  FAIL unhandled: ${e?.stack ?? e}`); });
 const jobs = loaders.flatMap(loader => groups.map(group => ({ loader, group })))
-  // The example mod exists for Fabric only, and Baritone is optional, so one loader is enough.
+  // The example mod exists for Fabric only. Baritone is optional and the server rules don't depend on the loader.
   .filter(j => j.group !== 'adapters' || j.loader === 'fabric' || j.loader === 'quilt')
-  .filter(j => j.group !== 'baritone' || j.loader === 'fabric');
+  .filter(j => !['baritone', 'lan'].includes(j.group) || j.loader === 'fabric');
 const results = [];
 let next = 0;
 async function worker(k) {

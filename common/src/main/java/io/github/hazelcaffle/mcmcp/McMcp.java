@@ -69,7 +69,7 @@ public final class McMcp {
     private final KeyMapping panicKey = key("panic", GLFW.GLFW_KEY_END);
     private final KeyMapping resumeKey = key("resume", GLFW.GLFW_KEY_HOME);
 
-    private Config config = new Config();
+    private volatile Config config = new Config();
     private volatile CommandAllowlist commands = new CommandAllowlist(java.util.List.of());
     private AuthToken token;
     private McpHttpServer server;
@@ -123,6 +123,8 @@ public final class McMcp {
         input.tick(mc);
         clientThread.runQueued();
         playerControl.tick(mc);
+        // Whatever the AI did above, it can't have pressed the player's own two keys. Real presses arrive between ticks.
+        while (panicKey.consumeClick() || resumeKey.consumeClick()) LOG.warn("Ignored a safety key that the AI pressed");
     }
 
     public void onClientStopping() {

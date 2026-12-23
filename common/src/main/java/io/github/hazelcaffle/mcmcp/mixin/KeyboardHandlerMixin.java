@@ -24,7 +24,7 @@ abstract class KeyboardHandlerMixin {
 
     @Inject(method = "keyPress", at = @At("HEAD"))
     private void mcmcp$ownKeys(long window, int key, int scanCode, int action, int modifiers, CallbackInfo ci) {
-        if (action != GLFW.GLFW_PRESS || window != minecraft.getWindow().getWindow() || !McMcp.isReady() || AiScope.isOpen()) return;
+        if (action != GLFW.GLFW_PRESS || window != minecraft.getWindow().getWindow() || !McMcp.isReady() || AiScope.isActing()) return;
         McMcp mod = McMcp.get();
         if (mod.panicKey().matches(key, scanCode)) mod.panic();
         else if (minecraft.screen instanceof PauseScreen && mod.resumeKey().matches(key, scanCode)) mod.resume();

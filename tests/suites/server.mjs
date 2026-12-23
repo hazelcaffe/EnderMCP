@@ -1,6 +1,7 @@
 // Connection, token, protocol versions, commands and their approval, panic key.
 import assert from 'node:assert/strict';
-import { connect } from '../lib/mcp.mjs';
+import { readFile } from 'node:fs/promises';
+import { connect, connectThroughBridge } from '../lib/mcp.mjs';
 import { sleep, until } from '../lib/runner.mjs';
 
 export default async function server(t) {
@@ -69,6 +70,45 @@ export default async function server(t) {
     await me.press('home');
     await until(async () => (await t.status()).ai_control === 'on');
     await t.cmd('time set day');
+  });
+  await t.step('the panic key works in a screen while the AI holds a key', async () => {
+    await t.call('press_key', { key: 'key.inventory', hold_seconds: 9 });
+    await until(async () => (await t.status()).open_screen === 'minecraft:inventory');
+    for (const key of ['home', 'end', 'key.mcmcp.resume']) assert.match(await t.fails('press_key', { key }), /safety controls/);
+    await me.press('end');
+    await until(async () => (await t.status()).ai_control === 'off', { timeoutMs: 3000 });
+    await me.press('escape');
+    // Without focus the game may open its pause menu now, since the AI no longer keeps it running.
+    await until(async () => (await t.status()).open_screen !== 'minecraft:inventory');
+    assert.equal((await t.status()).ai_control, 'off');
+    await me.press('home');
+    await until(async () => (await t.status()).ai_control === 'on');
+  });
+  await t.step('a click lands where the player points, not where the AI pointed', async () => {
+    const { width, height } = await me.info();
+    await t.call('press_key', { key: 'key.inventory' });
+    await until(async () => (await t.status()).open_screen === 'minecraft:inventory');
+    await me.move(20, height - 20);
+    const shot = await t.shot('pointer'), scale = shot.width / width;
+    const gw = width / 2, gh = height / 2;
+    // The AI puts the pointer on the place where "Allow once" is going to be.
+    await t.call('click_at', { action: 'hover', x: Math.round((gw / 2 + 77) * 2 * scale), y: Math.round((Math.floor((gh - 106) / 2) + 106 - 18) * 2 * scale) });
+    const pending = t.fails('run_command', { command: 'xp add @s 7' });
+    await sleep(1800);
+    await me.clickWithoutMoving();
+    assert.match(await pending, /did not allow/);
+    await t.call('close_screen');
+  });
+  await t.step('the README lists every tool', async () => {
+    const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
+    const documented = new Set(readme.match(/\| (See|Look up|Act|Screens|Chat and commands|Tasks) \|.*/g).flatMap(row => row.match(/`[a-z_]+`/g)).map(name => name.slice(1, -1)));
+    assert.deepEqual([...documented].sort(), (await mcp.client.listTools()).tools.map(x => x.name).sort());
+  });
+  await t.step('Claude Desktop can connect through mcp-remote', async () => {
+    const bridge = await connectThroughBridge(token, port);
+    assert.equal((await bridge.client.listTools()).tools.length, (await mcp.client.listTools()).tools.length);
+    assert.equal((await bridge.call('get_status')).ai_control, 'on');
+    await bridge.close();
   });
   await t.step('the game runs without focus', async () => assert.equal((await me.info()).focused, false));
   await legacy.close();

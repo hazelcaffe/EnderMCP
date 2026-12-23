@@ -2,6 +2,7 @@ package io.github.hazelcaffle.mcmcp.task;
 
 import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.McMcp;
+import io.github.hazelcaffle.mcmcp.safety.AiScope;
 import io.github.hazelcaffle.mcmcp.task.TaskRecord.Status;
 import io.github.hazelcaffle.mcmcp.tool.Json;
 import io.github.hazelcaffle.mcmcp.tool.ToolException;
@@ -87,11 +88,14 @@ public final class PlayerControl {
         health = now;
         try {
             if (isWaiting(mc)) return;
-            String done = current.task.tick(mc);
-            if (done != null) end(mc, Status.DONE, done);
+            String[] done = {null};
+            // A block or item of some mod might send a command when used. That isn't what the AI was allowed to do.
+            String blocked = AiScope.run(() -> done[0] = current.task.tick(mc));
+            if (blocked != null) end(mc, Status.FAILED, "stopped: mc-mcp blocked " + blocked);
+            else if (done[0] != null) end(mc, Status.DONE, done[0]);
         } catch (ToolException e) {
             end(mc, Status.FAILED, "stopped: " + e.getMessage());
-        } catch (RuntimeException | LinkageError | StackOverflowError e) {
+        } catch (Exception | LinkageError | StackOverflowError e) {
             McMcp.LOG.error("Task {} failed", current.label, e);
             end(mc, Status.FAILED, "stopped: internal error in mc-mcp (" + e.getClass().getSimpleName() + "), details are in the game log");
         }

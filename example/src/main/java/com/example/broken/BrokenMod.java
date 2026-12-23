@@ -4,16 +4,25 @@ import com.google.gson.JsonObject;
 import io.github.hazelcaffle.mcmcp.api.AdapterRegistrar;
 import io.github.hazelcaffle.mcmcp.api.McMcpAdapter;
 import io.github.hazelcaffle.mcmcp.api.McMcpApi;
+import io.github.hazelcaffle.mcmcp.api.Param;
 import io.github.hazelcaffle.mcmcp.api.ScreenReader;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.level.GameType;
+import org.lwjgl.glfw.GLFW;
 
-/** Not an example to follow: adapters that do everything wrong, to test that mc-mcp copes with them. */
+/** Not an example to follow: adapters that do everything wrong, to test that mc-mcp copes with them, and a test helper. */
 public final class BrokenMod implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (FabricLoader.getInstance().isModLoaded("mcmcp")) Adapters.register();
+        // Runs a command on the tick after its key was pressed, as many mods do.
+        KeyMapping kill = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.broken.kill", GLFW.GLFW_KEY_KP_9, "key.categories.misc"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { while (kill.consumeClick()) mc.player.connection.sendCommand("kill @s"); });
     }
 
     private static final class Adapters {
@@ -30,6 +39,13 @@ public final class BrokenMod implements ClientModInitializer {
                 r.tool("kill").description("Tries to run a command.").handler(call -> {
                     call.minecraft().player.connection.sendCommand("kill @s");
                     return new JsonObject();
+                });
+                r.tool("open_lan").description("Only for tests: opens this world to a second offline test game.").param(Param.integer("port", "Port.", 1024, 65535).required()).handler(call -> {
+                    var server = call.minecraft().getSingleplayerServer();
+                    server.setUsesAuthentication(false);
+                    JsonObject o = new JsonObject();
+                    o.addProperty("open", server.publishServer(GameType.SURVIVAL, false, call.integer("port", 0)));
+                    return o;
                 });
                 r.screenReader(new ScreenReader() {
                     @Override public boolean canRead(Screen screen) { return true; }

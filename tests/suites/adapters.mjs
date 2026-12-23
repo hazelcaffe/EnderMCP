@@ -40,6 +40,8 @@ export default async function adapters(t) {
     assert.match(await t.fails('broken_overflows'), /StackOverflowError/);
     assert.match(await t.fails('broken_null'), /returned nothing/);
     assert.match(await t.fails('broken_kill'), /blocked a command/);
+    // The same through a key of that mod, which it handles one tick later.
+    assert.match(await t.fails('press_key', { key: 'key.broken.kill' }), /blocked a command/);
     await t.call('press_key', { key: 'key.inventory' });
     const s = await t.call('read_screen');
     assert.equal(s.screen, 'minecraft:inventory');
