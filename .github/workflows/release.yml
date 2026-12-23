@@ -1,0 +1,57 @@
+name: Release
+
+# Makes a draft release with the jars, for the owner to look at and publish. Start it by hand (Actions, Release, Run
+# workflow), or push a tag such as v0.2.0. Running it again replaces the draft's files. It never touches a published release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: mc-mcp-jars*
+          path: jars
+          merge-multiple: true
+      - name: Read the version and its notes
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but mod_version in gradle.properties is $version"; exit 1
+          fi
+          awk -v heading="## $version" '$0 == heading { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then echo "::error::CHANGELOG.md has no notes under '## $version'"; exit 1; fi
+          ls -l jars
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+      - name: Create or refresh the draft
+        run: |
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          case "$draft" in
+            false) echo "::error::$TAG is published already. Raise mod_version for a new release."; exit 1 ;;
+            true)
+              gh release view "$TAG" --json assets --jq '.assets[].name' | while read -r old; do gh release delete-asset "$TAG" "$old" --yes; done
+              gh release edit "$TAG" --draft --title "mc-mcp ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA"
+              gh release upload "$TAG" jars/*.jar ;;
+            none) gh release create "$TAG" jars/*.jar --draft --title "mc-mcp ${TAG#v}" --notes-file notes.md --target "$GITHUB_SHA" ;;
+          esac
+          echo "Draft $TAG is ready: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" >> "$GITHUB_STEP_SUMMARY"
