@@ -3,10 +3,17 @@
 import assert from 'node:assert/strict';
 import { locked } from '../lib/mods.mjs';
 import { sleep, until } from '../lib/runner.mjs';
+import { mcAtLeast } from '../lib/versions.mjs';
 
 ae2.mods = loader => locked(loader, 'ae2');
-ae2.loaders = ['neoforge'];
+ae2.loaders = mcAtLeast('1.21') ? ['neoforge'] : ['forge', 'fabric'];
 ae2.minutes = 8;
+
+/** A charged terminal that knows its access point: components, or NBT before 1.20.5. */
+const linked = pos => {
+  const target = `{dimension:"minecraft:overworld",pos:[I;${pos}]}`;
+  return mcAtLeast('1.20.5') ? `[ae2:stored_energy=100000.0d,ae2:wireless_link_target=${target}]` : `{internalCurrentPower:100000.0d,accessPoint:${target}}`;
+};
 
 export default async function ae2(t) {
   const y = t.y;
@@ -130,13 +137,15 @@ export default async function ae2(t) {
     assert.equal(await stored('diamond'), 0);
     await t.cmd('give @s ae2:certus_quartz_wrench', 'give @s ae2:speed_card');
     await done('ae2_use_part', { x: x + 5, y, z: z + 4, side: 'north', item: 'ae2:speed_card' });
+    // Before 1.20.5 the now empty hand's turn of the same click opens the bus, as it does for a person.
+    if ((await t.status()).open_screen) await t.call('close_screen');
     assert.equal(await t.count('ae2:speed_card'), 0, 'the upgrade card is still there');
     assert.equal((await done('ae2_use_part', { x: x + 3, y, z: z + 4, side: 'north', item: 'ae2:certus_quartz_wrench', sneak: true })).part, 'removed');
     assert.match((await fails('ae2_use_part', { x: x + 3, y, z: z + 4, side: 'north' })).reason, /no part/);
   });
   await t.step('ae2: uses a wireless terminal from the inventory', async () => {
     await t.cmd(`setblock ${x + 5} ${y + 1} ${z + 4} ae2:wireless_access_point[facing=up]`,
-      `give @s ae2:wireless_terminal[ae2:stored_energy=100000.0d,ae2:wireless_link_target={dimension:"minecraft:overworld",pos:[I;${x + 5},${y + 1},${z + 4}]}]`, `tp @s ${x + 0.5} ${y} ${z - 9.5}`);
+      `give @s ae2:wireless_terminal${linked([x + 5, y + 1, z + 4])}`, `tp @s ${x + 0.5} ${y} ${z - 9.5}`);
     await sleep(500);
     assert.equal(await stored('gold_ingot'), 5);
     const p = (await t.status()).position.block;

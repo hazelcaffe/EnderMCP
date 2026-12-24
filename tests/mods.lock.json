@@ -1,4 +1,22 @@
 {
+ "ae2@1.20.1-fabric": {
+  "version": "15.4.12",
+  "file": "appliedenergistics2-fabric-15.4.12.jar",
+  "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/hRMIJ07u/appliedenergistics2-fabric-15.4.12.jar",
+  "size": 9828296,
+  "sha512": "b37fe52ed322ef444637272bb272d012aa24d11a41cfcd7429f1d72b1c6592ecdf908b324a7bcb7175bc193a9dde305cfb189c300d7290bb239e3069c1f303b7",
+  "deps": []
+ },
+ "ae2@1.20.1-forge": {
+  "version": "15.4.12",
+  "file": "appliedenergistics2-forge-15.4.12.jar",
+  "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/QRpVsqDI/appliedenergistics2-forge-15.4.12.jar",
+  "size": 8501298,
+  "sha512": "16c00668c82fc77d166f2917e38e940ef85bb80b05307c0da5d8ecd9f1de9dfb01c7d8fab32da84df1707c4eb3b5993634e794143243694ab66ae59289530457",
+  "deps": [
+   "guideme@1.20.1-forge"
+  ]
+ },
  "ae2@1.21.1-neoforge": {
   "version": "19.2.20",
   "file": "appliedenergistics2-19.2.20.jar",
@@ -147,6 +165,14 @@
   "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
   "size": 8344584,
   "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+  "deps": []
+ },
+ "guideme@1.20.1-forge": {
+  "version": "20.1.15",
+  "file": "guideme-20.1.15.jar",
+  "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/i7Tp1AHw/guideme-20.1.15.jar",
+  "size": 9414827,
+  "sha512": "c08f2ab76b4442a5fcdd19c7ddc6e2a4c74469fd96844d2f868f2fb18517aced97bf40032c3036f7ca4b094de1ded9e3dab57924a49f3a3d499b61a0ecc2a9cc",
   "deps": []
  },
  "guideme@1.21.1-neoforge": {

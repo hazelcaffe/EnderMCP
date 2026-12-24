@@ -29,7 +29,8 @@ afterEvaluate {
         def mods = about.mods.collect { lock["${it}@${minecraft_version}-${project.name}".toString()] }
         about.libraries?.each { dependencies.add('compileOnly', it) }
         [about.mods, mods].transpose().each { slug, mod ->
-            def notation = "maven.modrinth:${slug}:${mod.version}"
+            // By the ID in the address: the loaders of a mod can share one version number.
+            def notation = "maven.modrinth:${slug}:${(mod.url =~ '/versions/([^/]+)/')[0][1]}"
             // "only": the interface for other mods is a library of its own, and the mod itself isn't needed.
             if (about.nested != 'only') dependencies.add(scope, notation) { transitive = false }
             if (!about.nested) return
