@@ -86,7 +86,8 @@ export default async function axiom(t) {
     const { x, z } = await t.arena(X, 0);
     await mode('creative');
     await t.me.press('rightShift');
-    await sleep(500);
+    // The first press may only end a greeting. A second one too early would close the editor again.
+    for (let i = 0; i < 15 && (await t.status()).game_mode !== 'spectator'; i++) await sleep(200);
     if ((await t.status()).game_mode !== 'spectator') await t.me.press('rightShift');
     await until(async () => (await t.status()).game_mode === 'spectator', { what: 'the editor is open' });
     assert.match(await t.fails('axiom_edit', { boxes: [`stone ${x} ${y} ${z + 5}`] }), /close it first/);

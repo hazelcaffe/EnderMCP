@@ -41,8 +41,10 @@ getPixelsRGBA -> getPixelsABGR
 /(\w+)\.input\.shiftKeyDown = ([^;]+);/ -> @Steering.sneak($1, $2);
 /(\w+)\.input\.shiftKeyDown\b/ -> $1.input.keyPresses.shift()
 
-[MC >= 1.21.5]
+[MC >= 1.21.4]
 RecipeIngredientRole.CATALYST -> RecipeIngredientRole.CRAFTING_STATION
+
+[MC >= 1.21.5]
 /(\w+(?:\.getInventory\(\))?)\.selected = (\w+)/ -> $1.setSelectedSlot($2)
 /\binv\.selected\b/ -> inv.getSelectedSlot()
 /\binv\.items\b/ -> inv.getNonEquipmentItems()

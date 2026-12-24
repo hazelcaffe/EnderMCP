@@ -1,6 +1,6 @@
 # Xaero's Minimap and World Map
 
-Needs Xaero's Minimap for the waypoint tools. Xaero's World Map shows the same waypoints. Loaders: Fabric, NeoForge.
+Needs Xaero's Minimap for the waypoint tools. Xaero's World Map shows the same waypoints. Loaders: Fabric, NeoForge, Forge.
 
 What the AI can do:
 

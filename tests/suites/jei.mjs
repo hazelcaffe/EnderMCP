@@ -5,7 +5,7 @@ import { until } from '../lib/runner.mjs';
 import { MC, mcAtLeast } from '../lib/versions.mjs';
 
 jei.mods = loader => locked(loader, 'jei');
-jei.loaders = MC === '1.21.5' || MC === '1.21.8' ? ['neoforge'] : ['fabric', 'neoforge'];
+jei.loaders = ['1.21.4', '1.21.5', '1.21.8'].includes(MC) ? ['neoforge'] : ['fabric', 'neoforge'];
 jei.minutes = 5;
 
 /** JEI's versions for 1.21.2 to 26.2 can't tell what their recipe screen shows. */

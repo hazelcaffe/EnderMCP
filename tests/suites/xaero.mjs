@@ -17,7 +17,7 @@ export default async function xaero(t) {
   const y = t.y;
   const all = async (args = {}) => (await t.call('xaerominimap_waypoints', args)).waypoints;
   /** The map changes a moment after the player, and its tools say so until then. */
-  const back = () => until(async () => (await t.fails2('xaerominimap_waypoints')) === null && (await t.call('xaerominimap_waypoints')).current_dimension === 'minecraft:overworld', { what: 'the overworld again' });
+  const back = () => until(async () => (await t.call('xaerominimap_waypoints').catch(() => ({}))).current_dimension === 'minecraft:overworld', { what: 'the overworld again' });
   /** What the mod has written to its folder. */
   const saved = async () => {
     const dir = path.join(t.instance.dir, 'xaero', 'minimap');
@@ -84,7 +84,7 @@ export default async function xaero(t) {
     const map = await t.call('press_key', { key: 'j' });
     assert.match(map.open_screen, /GuiMap/);
     const screen = await t.call('read_screen');
-    const button = screen.widgets.find(w => /waypoint mini-menu/.test(w.label_untrusted));
+    const button = screen.widgets.find(w => /waypoint mini-menu|^Waypoints$/.test(w.label_untrusted));
     assert(button, JSON.stringify(screen).slice(0, 1500));
     await t.shot('xaero-map');
     assert.match((await t.status()).game_paused, /close_screen/);
