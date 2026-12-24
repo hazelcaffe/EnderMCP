@@ -121,4 +121,5 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 
 - Claude Desktop itself. Its helper `mcp-remote` was tested with the official SDK.
 - macOS, Linux, the official launcher, public servers, and a game with an online account.
-- Baritone and multiplayer on anything but Fabric, and adapters of other mods on NeoForge and Forge.
+- Multiplayer on anything but Fabric, the example adapter on NeoForge and Forge, and Baritone on Quilt.
+- Mods on the versions that share a jar with another one, such as 1.21.7.
