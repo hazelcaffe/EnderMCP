@@ -78,8 +78,8 @@ Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
-- Since 26.3 (SDL) the window ignores mouse messages that are only posted to it, and on the hidden desktop where the tests run also keys, because
-  it never gets the focus there. So the tests can't act as the person, which the approval steps of `server` and the editor step of `axiom` need.
+- Since 26.3 (SDL) the window ignores posted input while it has no focus, which it never gets on the hidden desktop where the tests run. So the tests
+  put SDL's own events into its queue, through a small Java agent (`tests/agent/SdlInput.java`). Everything after SDL is the same as with a real keyboard.
 - Forge has Mixin 0.8.7, which knows no level above `JAVA_21`. `mixin_java` in `endermcp.base.gradle` takes care of it, and newer class files work.
 - Names in mixins are strings, so a wrong one compiles and only fails when the game starts, or silently with `require = 0`. After porting, compare every
   `@Inject`, `@Invoker` and `@Accessor` with `javap -p -s` of the game's jar, types too. The ones in `ClientPacketListenerMixin` and `UtilOsMixin` are safety guards.
