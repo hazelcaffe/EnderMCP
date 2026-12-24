@@ -92,3 +92,14 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 - After classes or assets move, delete the `build` folders: old files can stay in the jars of versions built before.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
+
+## Adapters that were not ported
+
+- **Cobblemon 1.5.2 on 1.20.1**: the mod differs too much to only rename things. Running from a wild battle is not an
+  action there: the Run button only says to walk away, so `cobblemon_battle_turn` would need walking of its own
+  (`FleeAttemptActionResponse` doesn't exist). Also: `ClientBattle` has no `isPvW()` (ask the actors for `ActorType.WILD`),
+  `CobblemonNetwork.sendToServer` and `Moves.getByName` are methods of the object (`INSTANCE`), `BattleChallengePacket` takes
+  no battle format, the party is `getMyParty()`, and a Pokémon's full health is `getHp()`. The compiler stops at these; what
+  behaves differently in a battle or at the starter screen was not looked at.
+- **JEI 15 on 1.20.1**: `IJeiRuntime` has no `getGuiRuntime()`, the recipe screen has no `isOpen()`, pages, category or visible
+  layouts, and the item list no page numbers (checked with 15.75.0.244). Reading JEI's screens would have to work another way.
