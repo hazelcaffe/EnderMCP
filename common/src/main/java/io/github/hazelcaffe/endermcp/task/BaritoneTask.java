@@ -55,6 +55,9 @@ public final class BaritoneTask extends Task {
                     throw new ToolException("This version of Baritone has no setting " + name + ". Run the command without it.");
                 }
             }
+            // It would go on mining until nothing is left.
+            if (command.matches("(?i)mine\\s+\\d+\\s.*") && !baritone.knowsDrops())
+                throw new ToolException("This Baritone can't tell what blocks drop here, so it would not stop at that number. Run mine without the number and give seconds, or use the tool mine.");
         } catch (ReflectiveOperationException | LinkageError e) {
             throw problem(e);
         }

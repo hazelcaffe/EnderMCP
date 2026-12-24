@@ -37,8 +37,16 @@ export default async function baritone(t) {
   await t.step('Baritone mines a number of ores inside stone', async () => {
     const { x, z } = await t.arena(900, 0, { give: ['diamond_pickaxe'] });
     await t.cmd(`fill ${x - 6} ${y} ${z + 4} ${x + 6} ${y + 3} ${z + 11} stone`, `fill ${x - 1} ${y + 1} ${z + 7} ${x + 2} ${y + 1} ${z + 7} coal_ore`, `setblock ${x - 5} ${y} ${z + 9} coal_ore`);
-    const r = await run('#mine 4 coal_ore');
-    assert.equal(r.status, 'done', JSON.stringify(r));
+    // On Fabric up to 1.20.4, Fabric API keeps Baritone from knowing what blocks drop. A number must be refused then.
+    let r;
+    if (t.loader === 'fabric' && !mcAtLeast('1.20.5')) {
+      assert.match(await t.fails('baritone_run', { command: '#mine 4 coal_ore' }), /would not stop at that number/);
+      r = await run('mine coal_ore');
+      assert(r.status === 'done' || /Unable to find any path/.test(r.reason), JSON.stringify(r));
+    } else {
+      r = await run('#mine 4 coal_ore');
+      assert.equal(r.status, 'done', JSON.stringify(r));
+    }
     assert(r.gained['minecraft:coal'] >= 4, JSON.stringify(r));
   });
   await t.step('Baritone digs a tunnel, and fills and clears a selection', async () => {
