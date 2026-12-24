@@ -1,6 +1,7 @@
 package io.github.hazelcaffe.endermcp.act;
 
 import io.github.hazelcaffe.endermcp.EnderMcp;
+import net.minecraft.world.item.ItemStack;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -43,6 +44,16 @@ public final class Baritone {
     public boolean execute(String command) throws ReflectiveOperationException {
         Object manager = get(baritone, "IBaritone", "getCommandManager");
         return (boolean) Class.forName(API + "command.manager.ICommandManager").getMethod("execute", String.class).invoke(manager, command);
+    }
+
+    /**
+     * Whether Baritone can tell what blocks drop. Some can't: on Fabric, Fabric API can get in the way of the loot tables
+     * Baritone loads for itself. It then counts only the blocks themselves, so a number of ores is never reached.
+     */
+    public boolean knowsDrops() throws ReflectiveOperationException {
+        Class<?> type = Class.forName(API + "utils.BlockOptionalMeta");
+        Object stone = type.getConstructor(String.class).newInstance("stone");
+        return (boolean) type.getMethod("matches", ItemStack.class).invoke(stone, new ItemStack(net.minecraft.world.item.Items.COBBLESTONE));
     }
 
     /** Walks to a goal. */
