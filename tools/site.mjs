@@ -28,7 +28,7 @@ const rows = Object.keys(tested).sort(compare).reverse().map(mc => {
     if (!LOADERS[loader]) throw new Error(`Unknown loader ${loader} for ${mc} in versions/tested.json`);
     const file = `endermcp-${loader === 'quilt' ? 'fabric' : loader}-${build}-${release}.jar`;
     const github = compare(mc, GITHUB_FROM) >= 0;
-    const url = github ? `${repo}/releases/download/v${release}/${file}` : `${STORAGE}/${release}/${file}`;
+    const url = github ? `${repo}/releases/download/v${release}/${file}` : `${STORAGE}/${release}/${build}/${file}`;
     if (!files.has(url)) downloads.push({ file, url, build, release, github });
     files.set(url, true);
     return [loader, { file, url }];

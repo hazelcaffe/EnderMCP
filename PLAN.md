@@ -100,7 +100,7 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 
 - [x] The page and its download index: `site/`, made by `tools/site.mjs` from `versions/tested.json`, so a version appears once it passed
 - [x] Deploy it with `.github/workflows/site.yml`. GitHub Pages needs the repo to be public first
-- [x] 26.1 and newer link to GitHub releases, older ones to `https://dl.qwq.sh/u/endermcp_mod/<version>/`. That is where
+- [x] 26.1 and newer link to GitHub releases, older ones to `https://dl.qwq.sh/u/endermcp_mod/<version>/<Minecraft version>/`. That is where
   `files/unlisted` of the owner's storage is public. `qwq.sh/u/` gives a 404
 - [x] Mount that storage on Windows as a drive. `node tools/upload-old-versions.mjs` copies the jars there
 - [x] Upload the jars of every older version. The file server caches files, so a replaced jar shows up late
