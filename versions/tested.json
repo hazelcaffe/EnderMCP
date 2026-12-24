@@ -6,6 +6,7 @@
   "1.20.4": ["fabric", "quilt", "neoforge", "forge"],
   "1.20.5": ["fabric", "quilt", "neoforge"],
   "1.20.6": ["fabric", "quilt", "neoforge", "forge"],
-  "1.21": ["fabric", "quilt", "neoforge"],
+  "1.21": ["fabric", "quilt", "neoforge", "forge"],
+  "1.21.2": ["fabric", "quilt", "neoforge"],
   "1.21.3": ["fabric", "quilt", "neoforge", "forge"]
 }
