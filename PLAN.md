@@ -99,18 +99,19 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 ## 11. Website (asked for on 2026-12-23)
 
 - [x] The page and its download index: `site/`, made by `tools/site.mjs` from `versions/tested.json`, so a version appears once it passed
-- [ ] Deploy it with `.github/workflows/site.yml`. GitHub Pages needs the repo to be public first
+- [x] Deploy it with `.github/workflows/site.yml`. GitHub Pages needs the repo to be public first
 - [x] 26.1 and newer link to GitHub releases, older ones to `https://dl.qwq.sh/u/endermcp_mod/<version>/`. That is where
   `files/unlisted` of the owner's storage is public. `qwq.sh/u/` gives a 404
 - [x] Mount that storage on Windows as a drive. `node tools/upload-old-versions.mjs` copies the jars there
-- [ ] Upload the jars of every finished older version (1.21.1 is there)
-- [ ] Put the site on `ender.qwq.sh`. In this order, right after the repo is public, because a DNS record that points at GitHub
+- [x] Upload the jars of every older version. The file server caches files, so a replaced jar shows up late
+- [x] Put the site on `ender.qwq.sh`. In this order, right after the repo is public, because a DNS record that points at GitHub
   before the site has the address lets any other GitHub user claim it:
   1. turn Pages on with GitHub Actions as the source, and run the Website workflow
   2. set the custom domain: `gh api -X PUT repos/hazelcaffe/endermcp/pages -f cname=ender.qwq.sh`
   3. at Cloudflare add `CNAME ender -> hazelcaffe.github.io`, DNS only, so that GitHub can make the certificate
+     If no certificate comes, set `cname` to null and back again: GitHub only asks for one when the DNS record exists
   4. when the certificate is there, turn on "enforce HTTPS", and set the repo's homepage to the address
-- [ ] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
+- [x] After the final checks and the release draft: make the repo public, as the owner asked. First check the whole history for
   tokens, personal details, Minecraft code and other mods' files. The release stays a draft until the owner publishes it
 
 ## Blocked or waiting
