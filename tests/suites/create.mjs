@@ -3,9 +3,11 @@
 import assert from 'node:assert/strict';
 import { locked } from '../lib/mods.mjs';
 import { sleep, until } from '../lib/runner.mjs';
+import { mcAtLeast } from '../lib/versions.mjs';
 
-create.mods = loader => locked(loader, 'create');
-create.loaders = ['neoforge'];
+// On Fabric it is a project of its own.
+create.mods = loader => locked(loader, loader === 'fabric' || loader === 'quilt' ? 'create-fabric' : 'create');
+create.loaders = mcAtLeast('1.21') ? ['neoforge'] : ['forge', 'fabric'];
 create.minutes = 8;
 
 export default async function create(t) {

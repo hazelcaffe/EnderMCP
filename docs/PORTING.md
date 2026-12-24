@@ -37,6 +37,10 @@ The list in `endermcp.mixins.json` is made from the `@Mixin` classes that are le
 3. `buildAll`, then the suites. Only list a version in `minecraft_accepts` when the jar was run on it. To test one jar on another
    patch version, add `versions/also/<mc>.properties` with `build=<version of the jar>` and the loader versions.
 4. Adapters: add the mods to `tests/mods.lock.json` (`slug@mc-loader`), port them, then list them in `adapters=`.
+   An adapter is built for the loaders that have all its mods in the lock file, so leaving one out is how to say that a
+   mod has no version there. If the mod has another Modrinth name on a loader, name it in `compat/adapters.json`, as
+   `"fabric": ["create-fabric"]` does. Differences in the mod's own API go into rename rules or `//#if` lines: files in
+   `versions/src` can't replace those in `compat/`.
 
 ## Older Java
 

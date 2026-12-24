@@ -92,6 +92,24 @@
    "create@1.21.1-neoforge"
   ]
  },
+ "create-fabric@1.20.1-fabric": {
+  "version": "6.0.8.1+build.1744-mc1.20.1",
+  "file": "create-fabric-6.0.8.1+build.1744-mc1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/Xbc0uyRg/versions/HAqwA6X1/create-fabric-6.0.8.1%2Bbuild.1744-mc1.20.1.jar",
+  "size": 32189889,
+  "sha512": "6edaddb93bc87bf8204376d3ceddd3e3dfec1d716556a5925802f2ade59ce5a660ded50088fa94188842ff83fc29445363dfa5d423e425b1574092833b6fa896",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
+  ]
+ },
+ "create@1.20.1-forge": {
+  "version": "mc1.20.1-6.0.8",
+  "file": "create-1.20.1-6.0.8.jar",
+  "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar",
+  "size": 19170905,
+  "sha512": "5b51f5d31437d9bfbf221b67459abd87260d284874e1e23b7ed1d522b23a48059a3b1d2c1c541428da35dc6be15561b4f3c7f36aac6df3a0e8db6a278f6b0316",
+  "deps": []
+ },
  "create@1.21.1-neoforge": {
   "version": "6.0.10+mc1.21.1",
   "file": "create-1.21.1-6.0.10.jar",
@@ -150,6 +168,14 @@
    "curios@1.21.1-neoforge",
    "cynosure@1.21.1-neoforge"
   ]
+ },
+ "fabric-api@1.20.1-fabric": {
+  "version": "0.92.13+1.20.1",
+  "file": "fabric-api-0.92.13+1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/yrEIcolH/fabric-api-0.92.13%2B1.20.1.jar",
+  "size": 2137259,
+  "sha512": "fbb0b2f252a5495a65a14f0a12ae850584b0504b0690aaf10442a22c518e1563456605b892889f334ac3b5c78d215c70ddb50483a463f59682689ad8997bf3ff",
+  "deps": []
  },
  "fabric-api@1.21.1-fabric": {
   "version": "0.116.19+1.21.1",

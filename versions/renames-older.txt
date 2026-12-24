@@ -20,6 +20,8 @@ appeng.integration.modules.itemlists -> appeng.integration.modules.jeirei
 /new HotkeyPacket\("(\w+)"\)/ -> new HotkeyPacket(appeng.client.Hotkeys.getHotkeyMapping("$1"))
 /\b(AEItems\.\w+)\.is\(/ -> $1.isSameAs(
 getReadOnlyStack() -> toStack()
+# Create 6 for 1.20.1 still sends through its own channel
+/CatnipServices\.NETWORK\.sendToServer\(/ -> com.simibubi.create.AllPackets.getChannel().sendToServer(
 /encodeCraftingRecipe\(menu, recipe,/ -> encodeCraftingRecipe(menu, recipe.value(),
 
 [MC < 1.20.5]

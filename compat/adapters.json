@@ -1,6 +1,6 @@
 {
   "ae2": { "mods": ["ae2"] },
-  "create": { "mods": ["create"], "nested": true },
+  "create": { "mods": ["create"], "fabric": ["create-fabric"], "nested": true },
   "xaerominimap": { "mods": ["xaeros-minimap"], "nested": true },
   "axiom": { "mods": ["axiom"], "nested": "only" },
   "litematica": { "mods": ["litematica", "malilib"] },
