@@ -27,6 +27,16 @@
    "guideme@1.21.1-neoforge"
   ]
  },
+ "axiom@1.20.1-fabric": {
+  "version": "6.2.1",
+  "file": "Axiom-6.2.1-for-MC1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/N6n5dqoA/versions/SKGVL8LH/Axiom-6.2.1-for-MC1.20.1.jar",
+  "size": 46480608,
+  "sha512": "fcac1c81349572e9117ae8e1d7c3a8ff23258213b1e25a4bb4f30c3ecaa3d584f9c92a5d75fa671b81718350550066bd76be4942050cdcc1527629091281ffb8",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
+  ]
+ },
  "axiom@1.21.1-fabric": {
   "version": "6.2.1",
   "file": "Axiom-6.2.1-for-MC1.21.1.jar",
