@@ -41,6 +41,9 @@ getPixelsRGBA -> getPixelsABGR
 /(\w+)\.input\.shiftKeyDown = ([^;]+);/ -> @Steering.sneak($1, $2);
 /(\w+)\.input\.shiftKeyDown\b/ -> $1.input.keyPresses.shift()
 
+[MC >= 1.21.4]
+RecipeIngredientRole.CATALYST -> RecipeIngredientRole.CRAFTING_STATION
+
 [MC >= 1.21.5]
 /(\w+(?:\.getInventory\(\))?)\.selected = (\w+)/ -> $1.setSelectedSlot($2)
 /\binv\.selected\b/ -> inv.getSelectedSlot()
@@ -81,6 +84,9 @@ net.minecraft.Util -> net.minecraft.util.Util
 /\bmc\.level\.dimensionType\(\)\.bedWorks\(\)/ -> @Levels.bedWorks(mc.level, mc.player)
 
 [MC >= 26.1]
+# Applied Energistics 2
+net.neoforged.neoforge.network.PacketDistributor -> net.neoforged.neoforge.client.network.ClientPacketDistributor
+PacketDistributor -> ClientPacketDistributor
 net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper -> net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
 KeyBindingHelper.registerKeyBinding -> KeyMappingHelper.registerKeyMapping
 net.minecraft.world.inventory.ClickType -> net.minecraft.world.inventory.ContainerInput
@@ -91,7 +97,6 @@ GuiGraphics -> GuiGraphicsExtractor
 /\bg\.drawString\(/ -> g.text(
 .getDayTime( -> @Levels.dayTime(
 .getTags( -> @Levels.tags(
-RecipeIngredientRole.CATALYST -> RecipeIngredientRole.CRAFTING_STATION
 handleInventoryMouseClick -> handleContainerInput
 /\bmc\.gameRenderer\.pick\(1\)/ -> ((io.github.hazelcaffe.endermcp.mixin.MinecraftAccessor) mc).endermcp\$pick(1)
 /\be\.getType\(\)\.is\(tag\)/ -> e.typeHolder().is(tag)

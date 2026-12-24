@@ -63,6 +63,13 @@ public final class ClientRecipes {
 
     public Collection<RecipeHolder<?>> getOrderedRecipes() { return all; }
 
+    public Collection<RecipeHolder<?>> getRecipes() { return all; }
+
+    public java.util.Optional<RecipeHolder<?>> byKey(ResourceLocation id) {
+        var key = ResourceKey.create(Registries.RECIPE, id);
+        return all.stream().filter(h -> h.id().equals(key)).findFirst();
+    }
+
     @SuppressWarnings("unchecked")
     public <T extends Recipe<?>> List<RecipeHolder<T>> getAllRecipesFor(RecipeType<T> type) {
         List<RecipeHolder<T>> out = new ArrayList<>();
