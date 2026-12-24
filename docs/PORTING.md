@@ -61,7 +61,7 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 1.21 | `ResourceLocation.fromNamespaceAndPath`, `DeltaTracker`, `CraftingInput`, options screens in their own package |
 | 1.21.2 | The server no longer sends recipes: `ClientRecipes` asks the own server or reads Minecraft's data. `ClientInput`, registries' `getValue` |
 | 1.21.5 | Texts in commands are plain data, not JSON in a string. Screenshots arrive some frames later |
-| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional. Commands from links go through `sendUnattendedCommand`. Forge has one event bus per event |
+| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional. Commands from links go through `sendUnattendedCommand`. Forge has one event bus per event, key mappings still on the mod bus until 1.21.8 |
 | 1.21.9 | Rows of a list have their own height. `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
 | 1.21.11 | Game rules have new names. `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
 | 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks. A world keeps its generator, game rules, weather and clock in files of their own (`tests/lib/world.mjs`). Items have no components before a world loads |
@@ -69,8 +69,8 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 26.3 | Links are opened by `Blaze3D`. SDL instead of GLFW, also for the window that the tests look for: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
 | 26.4 | Every slot of a container screen is a widget and gets the clicks. Tooltips have a title and several texts, a fluid only names its bucket |
 
-1.20.1, 1.21.1, 1.21.4, 26.3, 26.4 and 26.4.1 were run in the game, 26.2 only on Fabric and Quilt so far. Not finished: 26.1 to 26.1.2 and
-1.21.5 to 1.21.11 have files in `versions/`, but were never run. Which version made the changes in between comes from Mojang's mappings and jars.
+`versions/tested.json` lists the versions and loaders that were run in the game. Any other version with a file in `versions/` builds, but was never seen working.
+Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
