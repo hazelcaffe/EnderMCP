@@ -231,6 +231,16 @@ loader has no version for that Minecraft, or that it hasn't been tested yet.
 | 26.4 | yes | - | yes | yes |
 | 26.3 | yes | yes | yes | yes |
 | 26.2 | yes | yes | yes | yes |
+| 26.1.2 | yes | yes | yes | yes |
+| 26.1.1 | yes | yes | yes | yes |
+| 26.1 | yes | yes | yes | yes |
+| 1.21.11 | yes | yes | yes | yes |
+| 1.21.10 | yes | yes | yes | yes |
+| 1.21.9 | yes | yes | yes | yes |
+| 1.21.8 | yes | yes | yes | yes |
+| 1.21.7 | yes | yes | yes | yes |
+| 1.21.6 | yes | yes | yes | yes |
+| 1.21.5 | yes | yes | yes | yes |
 | 1.21.4 | yes | yes | yes | yes |
 | 1.21.3 | yes | yes | yes | yes |
 | 1.21.2 | yes | yes | yes | - |
@@ -246,7 +256,8 @@ loader has no version for that Minecraft, or that it hasn't been tested yet.
 
 <!-- /versions -->
 
-Tools made for certain [other mods](#other-mods) are only in the 1.21.1 jars so far. The general tools work everywhere.
+The general tools work everywhere. Tools made for certain [other mods](#other-mods) are only in the jars for some versions, see
+[this list](docs/mods/README.md).
 
 ## Tested on 1.21.1
 

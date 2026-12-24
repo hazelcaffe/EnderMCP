@@ -85,13 +85,15 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 
 ## 10. Other Minecraft versions
 
-- [ ] One source tree for all versions, a build and CI per version
-- [ ] 1.21 to 1.21.11
-- [ ] 26.1 to 26.4.1
-- [ ] 1.20 to 1.20.6
+- [x] One source tree for all versions, a build and CI per version
+- [x] 1.21 to 1.21.11
+- [x] 26.1 to 26.4.1
+- [x] 1.20 to 1.20.6
 - Older than 1.20 is not planned. The owner dropped it on 2026-12-23
-- [ ] Smoke test of every loader on every version that the README lists
-- [ ] The mods above on versions besides 1.21.1
+- [x] Smoke test of every loader on every version that the README lists
+- [x] The mods above on 1.20.1: AE2, Create, Litematica, Xaero's maps, Axiom. Cobblemon 1.5 and JEI 15 differ too much
+- [ ] Baritone on versions besides 1.21.1
+- [ ] The mods above on 26.x and 1.21.3 to 1.21.11
 
 ## 11. Website (asked for on 2026-12-23)
 
