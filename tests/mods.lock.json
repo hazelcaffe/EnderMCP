@@ -1,4 +1,22 @@
 {
+ "ae2@1.20.1-fabric": {
+  "version": "15.4.12",
+  "file": "appliedenergistics2-fabric-15.4.12.jar",
+  "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/hRMIJ07u/appliedenergistics2-fabric-15.4.12.jar",
+  "size": 9828296,
+  "sha512": "b37fe52ed322ef444637272bb272d012aa24d11a41cfcd7429f1d72b1c6592ecdf908b324a7bcb7175bc193a9dde305cfb189c300d7290bb239e3069c1f303b7",
+  "deps": []
+ },
+ "ae2@1.20.1-forge": {
+  "version": "15.4.12",
+  "file": "appliedenergistics2-forge-15.4.12.jar",
+  "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/QRpVsqDI/appliedenergistics2-forge-15.4.12.jar",
+  "size": 8501298,
+  "sha512": "16c00668c82fc77d166f2917e38e940ef85bb80b05307c0da5d8ecd9f1de9dfb01c7d8fab32da84df1707c4eb3b5993634e794143243694ab66ae59289530457",
+  "deps": [
+   "guideme@1.20.1-forge"
+  ]
+ },
  "ae2@1.21.1-neoforge": {
   "version": "19.2.20",
   "file": "appliedenergistics2-19.2.20.jar",
@@ -7,6 +25,16 @@
   "sha512": "5caab83d4f4134d0161f22307aaf642c6ba89756490a2170986b236efca9ce2b2aa95a1ba82d483227702369bc3cac7aaa4e45fec885059f8b5da4f0d30205b9",
   "deps": [
    "guideme@1.21.1-neoforge"
+  ]
+ },
+ "axiom@1.20.1-fabric": {
+  "version": "6.2.1",
+  "file": "Axiom-6.2.1-for-MC1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/N6n5dqoA/versions/SKGVL8LH/Axiom-6.2.1-for-MC1.20.1.jar",
+  "size": 46480608,
+  "sha512": "fcac1c81349572e9117ae8e1d7c3a8ff23258213b1e25a4bb4f30c3ecaa3d584f9c92a5d75fa671b81718350550066bd76be4942050cdcc1527629091281ffb8",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
   ]
  },
  "axiom@1.21.1-fabric": {
@@ -74,6 +102,24 @@
    "create@1.21.1-neoforge"
   ]
  },
+ "create-fabric@1.20.1-fabric": {
+  "version": "6.0.8.1+build.1744-mc1.20.1",
+  "file": "create-fabric-6.0.8.1+build.1744-mc1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/Xbc0uyRg/versions/HAqwA6X1/create-fabric-6.0.8.1%2Bbuild.1744-mc1.20.1.jar",
+  "size": 32189889,
+  "sha512": "6edaddb93bc87bf8204376d3ceddd3e3dfec1d716556a5925802f2ade59ce5a660ded50088fa94188842ff83fc29445363dfa5d423e425b1574092833b6fa896",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
+  ]
+ },
+ "create@1.20.1-forge": {
+  "version": "mc1.20.1-6.0.8",
+  "file": "create-1.20.1-6.0.8.jar",
+  "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar",
+  "size": 19170905,
+  "sha512": "5b51f5d31437d9bfbf221b67459abd87260d284874e1e23b7ed1d522b23a48059a3b1d2c1c541428da35dc6be15561b4f3c7f36aac6df3a0e8db6a278f6b0316",
+  "deps": []
+ },
  "create@1.21.1-neoforge": {
   "version": "6.0.10+mc1.21.1",
   "file": "create-1.21.1-6.0.10.jar",
@@ -133,6 +179,14 @@
    "cynosure@1.21.1-neoforge"
   ]
  },
+ "fabric-api@1.20.1-fabric": {
+  "version": "0.92.13+1.20.1",
+  "file": "fabric-api-0.92.13+1.20.1.jar",
+  "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/yrEIcolH/fabric-api-0.92.13%2B1.20.1.jar",
+  "size": 2137259,
+  "sha512": "fbb0b2f252a5495a65a14f0a12ae850584b0504b0690aaf10442a22c518e1563456605b892889f334ac3b5c78d215c70ddb50483a463f59682689ad8997bf3ff",
+  "deps": []
+ },
  "fabric-api@1.21.1-fabric": {
   "version": "0.116.19+1.21.1",
   "file": "fabric-api-0.116.19+1.21.1.jar",
@@ -147,6 +201,14 @@
   "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
   "size": 8344584,
   "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7",
+  "deps": []
+ },
+ "guideme@1.20.1-forge": {
+  "version": "20.1.15",
+  "file": "guideme-20.1.15.jar",
+  "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/i7Tp1AHw/guideme-20.1.15.jar",
+  "size": 9414827,
+  "sha512": "c08f2ab76b4442a5fcdd19c7ddc6e2a4c74469fd96844d2f868f2fb18517aced97bf40032c3036f7ca4b094de1ded9e3dab57924a49f3a3d499b61a0ecc2a9cc",
   "deps": []
  },
  "guideme@1.21.1-neoforge": {
@@ -193,6 +255,16 @@
   "sha512": "309bb966f1570d0fe5af80ed9dfa4a3b36ac4c14ad3f8d3565ce2bc7d22015d4fe5fe40f77d6d964b8bdae617e92bcbfc9cfa9ce9ea3744820e2a8469cdf8831",
   "deps": []
  },
+ "litematica@1.20.1-fabric": {
+  "version": "0.15.4",
+  "file": "litematica-fabric-1.20.1-0.15.4.jar",
+  "url": "https://cdn.modrinth.com/data/bEpr0Arc/versions/1ZTpW1lr/litematica-fabric-1.20.1-0.15.4.jar",
+  "size": 923876,
+  "sha512": "3cf1f2a16997e5a1dcda37b2626595f37873a39e33c254af1a7eda986aa13be74449d56fe706db7f158ed1a047271a48fa705091e5c71e3b0aa28d0d53c7cb01",
+  "deps": [
+   "malilib@1.20.1-fabric"
+  ]
+ },
  "litematica@1.21.1-fabric": {
   "version": "0.19.61",
   "file": "litematica-fabric-1.21-0.19.61.jar",
@@ -202,6 +274,14 @@
   "deps": [
    "malilib@1.21.1-fabric"
   ]
+ },
+ "malilib@1.20.1-fabric": {
+  "version": "0.16.3",
+  "file": "malilib-fabric-1.20.1-0.16.3.jar",
+  "url": "https://cdn.modrinth.com/data/GcWjdA9I/versions/V7yLDtJV/malilib-fabric-1.20.1-0.16.3.jar",
+  "size": 545403,
+  "sha512": "2c16a64cf9af03569618c6bd0359797bbaecec854ac8e8197e9180b1739eb74b6157a9c389a4f8dd8b4aabe52227aafb8d2a6b6b72732ed3c450ff9a0849234c",
+  "deps": []
  },
  "malilib@1.21.1-fabric": {
   "version": "0.21.10",
@@ -258,6 +338,24 @@
    "kotlin-lang-forge@1.21.1-neoforge"
   ]
  },
+ "xaeros-minimap@1.20.1-fabric": {
+  "version": "fabric-1.20.1-26.6.0",
+  "file": "xaerominimap-fabric-1.20.1-26.6.0.jar",
+  "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/PTqhBV8t/xaerominimap-fabric-1.20.1-26.6.0.jar",
+  "size": 2229001,
+  "sha512": "8d8c3d69f13e62530b0046bf6620b72fb770c9ae63dff3b9f640481f379bae49bf0fc76f11f18a1cd088c2abc74bb7b09bdfbcfd18dffa3a6392c2aff160d4c3",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
+  ]
+ },
+ "xaeros-minimap@1.20.1-forge": {
+  "version": "forge-1.20.1-26.6.0",
+  "file": "xaerominimap-forge-1.20.1-26.6.0.jar",
+  "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/dB6E0CY9/xaerominimap-forge-1.20.1-26.6.0.jar",
+  "size": 2196194,
+  "sha512": "9c566a2b9537c37b438a38a060cc251187e6643e96522466c50c90c7fa747a4e4edc3a5fff0f31fb042e1eeefd047df2a57d1bbe6a3d741837cef8cdb6426a25",
+  "deps": []
+ },
  "xaeros-minimap@1.21.1-fabric": {
   "version": "fabric-1.21.1-26.6.0",
   "file": "xaerominimap-fabric-1.21.1-26.6.0.jar",
@@ -274,6 +372,24 @@
   "url": "https://cdn.modrinth.com/data/1bokaNcj/versions/irjR7dHk/xaerominimap-neoforge-1.21.1-26.6.0.jar",
   "size": 2186351,
   "sha512": "d56b93ddb921285624b491d6a85aba23748bec9974867399c881c257eb25a746df92a735473adf3a6875e0928a56ff78245d5238eb9207b0e45c3fec20c896dc",
+  "deps": []
+ },
+ "xaeros-world-map@1.20.1-fabric": {
+  "version": "fabric-1.20.1-1.47.0",
+  "file": "xaeroworldmap-fabric-1.20.1-1.47.0.jar",
+  "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/rjV8OOdS/xaeroworldmap-fabric-1.20.1-1.47.0.jar",
+  "size": 1451783,
+  "sha512": "f8ad494c46ef1e557bf6ab68fbcbc409e25f4973725e0c2c4b8376e1e32ae66c494b4506c0eb55e1a6ea4cbe5ee1b1390e83565ff2fe60c17048b7429027c0f6",
+  "deps": [
+   "fabric-api@1.20.1-fabric"
+  ]
+ },
+ "xaeros-world-map@1.20.1-forge": {
+  "version": "forge-1.20.1-1.47.0",
+  "file": "xaeroworldmap-forge-1.20.1-1.47.0.jar",
+  "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/KtEupJvB/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+  "size": 1429424,
+  "sha512": "a8c775ad1645cd3dc922072955fff65f7874bd6a1c99e6a61d370e7a9a5880e450ba61dafa6c719ad8f719fcff3b17ec6124b7f47288009547b4b136d81e5657",
   "deps": []
  },
  "xaeros-world-map@1.21.1-fabric": {

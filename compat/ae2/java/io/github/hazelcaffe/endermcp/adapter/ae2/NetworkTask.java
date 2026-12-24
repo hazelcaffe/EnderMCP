@@ -174,7 +174,7 @@ final class NetworkTask extends Task {
         }
         Json.put(o, "id", Describe.id(state.getBlock()));
         JsonObject properties = Describe.state(state);
-        if (!properties.isEmpty()) o.add("properties", properties);
+        if (properties.size() > 0) o.add("properties", properties);
         Json.put(o, "problem", problem(mc, pos, e));
         if (e instanceof IInWorldGridNodeHost) {
             JsonObject neighbours = new JsonObject();

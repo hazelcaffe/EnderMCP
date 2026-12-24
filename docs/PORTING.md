@@ -37,6 +37,10 @@ The list in `endermcp.mixins.json` is made from the `@Mixin` classes that are le
 3. `buildAll`, then the suites. Only list a version in `minecraft_accepts` when the jar was run on it. To test one jar on another
    patch version, add `versions/also/<mc>.properties` with `build=<version of the jar>` and the loader versions.
 4. Adapters: add the mods to `tests/mods.lock.json` (`slug@mc-loader`), port them, then list them in `adapters=`.
+   An adapter is built for the loaders that have all its mods in the lock file, so leaving one out is how to say that a
+   mod has no version there. If the mod has another Modrinth name on a loader, name it in `compat/adapters.json`, as
+   `"fabric": ["create-fabric"]` does. Differences in the mod's own API go into rename rules or `//#if` lines: files in
+   `versions/src` can't replace those in `compat/`.
 
 ## Older Java
 
@@ -61,7 +65,7 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 1.21 | `ResourceLocation.fromNamespaceAndPath`, `DeltaTracker`, `CraftingInput`, options screens in their own package |
 | 1.21.2 | The server no longer sends recipes: `ClientRecipes` asks the own server or reads Minecraft's data. `ClientInput`, registries' `getValue` |
 | 1.21.5 | Texts in commands are plain data, not JSON in a string. Screenshots arrive some frames later |
-| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional. Commands from links go through `sendUnattendedCommand`. Forge has one event bus per event |
+| 1.21.6 | The GUI is collected first and drawn later. `GuiGraphics.pose()` is two-dimensional. Commands from links go through `sendUnattendedCommand`. Forge has one event bus per event, key mappings still on the mod bus until 1.21.8 |
 | 1.21.9 | Rows of a list have their own height. `KeyEvent`, `MouseButtonEvent`, key categories are objects. `hasShiftDown` moved to `Minecraft` |
 | 1.21.11 | Game rules have new names. `ResourceLocation` is `Identifier`, `Util` moved, `bedWorks` became an environment attribute |
 | 26.1 | No obfuscation, Java 25, `GuiGraphicsExtractor`, `ContainerInput`, world clocks. A world keeps its generator, game rules, weather and clock in files of their own (`tests/lib/world.mjs`). Items have no components before a world loads |
@@ -69,8 +73,8 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 | 26.3 | Links are opened by `Blaze3D`. SDL instead of GLFW, also for the window that the tests look for: keys are SDL scancodes, mouse buttons count from 1, right is 3 |
 | 26.4 | Every slot of a container screen is a widget and gets the clicks. Tooltips have a title and several texts, a fluid only names its bucket |
 
-1.20.1, 1.21.1, 1.21.4, 26.3, 26.4 and 26.4.1 were run in the game, 26.2 only on Fabric and Quilt so far. Not finished: 26.1 to 26.1.2 and
-1.21.5 to 1.21.11 have files in `versions/`, but were never run. Which version made the changes in between comes from Mojang's mappings and jars.
+`versions/tested.json` lists the versions and loaders that were run in the game. Any other version with a file in `versions/` builds, but was never seen working.
+Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
@@ -88,3 +92,14 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 - After classes or assets move, delete the `build` folders: old files can stay in the jars of versions built before.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
+
+## Adapters that were not ported
+
+- **Cobblemon 1.5.2 on 1.20.1**: the mod differs too much to only rename things. Running from a wild battle is not an
+  action there: the Run button only says to walk away, so `cobblemon_battle_turn` would need walking of its own
+  (`FleeAttemptActionResponse` doesn't exist). Also: `ClientBattle` has no `isPvW()` (ask the actors for `ActorType.WILD`),
+  `CobblemonNetwork.sendToServer` and `Moves.getByName` are methods of the object (`INSTANCE`), `BattleChallengePacket` takes
+  no battle format, the party is `getMyParty()`, and a Pokémon's full health is `getHp()`. The compiler stops at these; what
+  behaves differently in a battle or at the starter screen was not looked at.
+- **JEI 15 on 1.20.1**: `IJeiRuntime` has no `getGuiRuntime()`, the recipe screen has no `isOpen()`, pages, category or visible
+  layouts, and the item list no page numbers (checked with 15.75.0.244). Reading JEI's screens would have to work another way.

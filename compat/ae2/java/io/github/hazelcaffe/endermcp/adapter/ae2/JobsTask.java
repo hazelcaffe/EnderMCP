@@ -114,7 +114,9 @@ final class JobsTask extends TerminalTask {
             JsonObject o = e.getAsJsonObject();
             if (o.get("cpu").getAsInt() != looking.serial()) continue;
             o.add("steps", steps);
+            //#if MC >= 1.21
             if (s.isSuspended()) Json.put(o, "suspended", true);
+            //#endif
         }
     }
 }

@@ -100,7 +100,7 @@ public final class CreateAdapter implements EnderMcpAdapter {
         if (!(e instanceof SmartBlockEntity) && !(e instanceof IHaveGoggleInformation)) throw new AdapterException("There is no Create machine at " + pos.toShortString() + ", only " + id + ". get_block shows what other blocks tell.");
         JsonObject o = Json.obj("id", id, "position", pos);
         JsonObject properties = Describe.state(mc.level.getBlockState(pos));
-        if (!properties.isEmpty()) o.add("properties", properties);
+        if (properties.size() > 0) o.add("properties", properties);
         if (e instanceof KineticBlockEntity k) {
             Json.put(o, "rpm", k.getSpeed());
             if (k.isOverStressed()) Json.put(o, "problem", "overstressed, so it stands still. create_kinetics shows its network");

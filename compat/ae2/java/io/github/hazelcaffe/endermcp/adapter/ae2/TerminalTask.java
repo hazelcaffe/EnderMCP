@@ -100,9 +100,18 @@ abstract class TerminalTask extends StationTask {
     protected String work(Minecraft mc, AbstractContainerMenu menu) throws ToolException {
         if (!(menu instanceof MEStorageMenu terminal)) return null;
         if (++opened < LOAD_TICKS || terminal.getClientRepo() == null) return null;
-        if (!terminal.getLinkStatus().connected()) {
+        //#if MC >= 1.21
+        boolean connected = terminal.getLinkStatus().connected();
+        //#else
+        //$$ boolean connected = terminal.isPowered();
+        //#endif
+        if (!connected) {
             if (opened < LOAD_TICKS * 3) return null;
+            //#if MC >= 1.21
             var why = terminal.getLinkStatus().statusDescription();
+            //#else
+            //$$ net.minecraft.network.chat.Component why = null;
+            //#endif
             throw new ToolException("the terminal has no connection to an ME network" + (why == null ? "" : ": " + why.getString()) + ". ae2_network shows what is wrong");
         }
         return inTerminal(mc, terminal);

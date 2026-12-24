@@ -14,7 +14,11 @@ final class ForgeClient {
     static void init(FMLJavaModLoadingContext context) {
         EnderMcp.init(new ForgePlatform());
         EnderMcp mod = EnderMcp.get();
+        //#if MC >= 1.21.9
         RegisterKeyMappingsEvent.BUS.addListener((RegisterKeyMappingsEvent e) -> {
+        //#else
+        //$$ RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener((RegisterKeyMappingsEvent e) -> {
+        //#endif
             e.register(mod.panicKey());
             e.register(mod.resumeKey());
         });

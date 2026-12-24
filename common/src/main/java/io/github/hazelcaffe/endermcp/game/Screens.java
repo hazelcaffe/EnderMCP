@@ -29,6 +29,7 @@ import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.realms.RealmsScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
@@ -90,6 +91,7 @@ public final class Screens {
             case OptionsSubScreen s -> settings;
             case PackSelectionScreen s -> settings;
             case ShareToLanScreen s -> "Opening the world to others is the player's decision.";
+            case RealmsScreen s -> "Realms belong to the player's account, so they are up to the player.";
             case ConfirmLinkScreen s -> "The game asks whether to open a link outside of it. Only the player may decide that.";
             case AbstractCommandBlockEditScreen s -> "Command blocks can run any command, so only the player may edit them.";
             case StructureBlockEditScreen s -> "Only the player may edit structure blocks.";

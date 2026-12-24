@@ -31,7 +31,7 @@ public final class BaritoneAdapter implements EnderMcpAdapter {
                         - mine 32 iron_ore deepslate_iron_ore: until the inventory holds that many. Without a number it never ends. It knows where hidden ore is; for mining without cheating, add the setting legitMine=true and legitMineYLevel=<height>
                         - goto x y z, goto x z, or goto crafting_table: walk to a place or the nearest block of a kind
                         - tunnel, or tunnel 3 2 100 (height, width, length): dig ahead, where the player looks
-                        - sel pos1 x y z, sel pos2 x y z, then sel cleararea, sel fill stone, sel walls stone, sel shell stone, sel replace dirt stone; sel clear forgets them
+                        - sel pos1 x y z, sel pos2 x y z, then sel cleararea, sel fill stone, sel walls stone, sel shell stone, sel replace dirt stone. x y z are world coordinates. Afterwards sel clear, which also removes the outline. cleararea can leave the player in the hole
                         - farm, or farm 20: harvest and replant the ripe crops in range
                         - build file.schem x y z: build a schematic from the folder schematics. litematica 1 builds the first Litematica placement
                         - follow player Name, follow entity cow, pickup: for ever

@@ -20,6 +20,19 @@ export default async function see(t) {
     assert.match(await t.fails('get_block', { x, y: 1000, z }), /outside this world/);
     assert.match(await t.fails('get_block', { x: 100000, y, z }), /too far away/);
   });
+  await t.step('get_area: layers and surface', async () => {
+    const a = await t.call('get_area', { x: x + 6, y: y + 1, z: z + 3, to_x: x - 2, to_y: y - 1, to_z: z });
+    const at = (bx, by, bz) => a.key[a.layers.find(l => l.y === by).rows[bz - z][bx - (x - 2)]];
+    assert.deepEqual([a.from, a.to], [[x - 2, y - 1, z], [x + 6, y + 1, z + 3]]);
+    assert.deepEqual([at(x + 3, y, z), at(x - 2, y, z), at(x, y + 1, z + 3), at(x + 5, y - 1, z + 1), at(x + 1, y, z)], ['minecraft:iron_ore', 'minecraft:oak_sign', 'minecraft:oak_log', 'minecraft:farmland', 'air']);
+    assert.equal(a.counts['minecraft:wheat'], 2);
+    const s = await t.call('get_area', { x: x - 2, y: y + 5, z, to_x: x + 6, to_y: y - 2, to_z: z + 3, view: 'surface' });
+    assert.equal(s.heights[0][5], y);
+    assert.equal(s.heights[3][2], y + 1);
+    assert.equal(s.heights[0][3], y - 1);
+    assert.equal(s.key[s.top_blocks[0][5]], 'minecraft:iron_ore');
+    assert.match(await t.fails('get_area', { x, y, z, to_x: x + 40, to_y: y + 5, to_z: z + 40 }), /at most 4096/);
+  });
   await t.step('find_blocks by ID, tag and property, nearest first', async () => {
     let r = await t.call('find_blocks', { blocks: ['iron_ore', 'minecraft:diamond_ore'] });
     assert.deepEqual(r.found.map(f => [f.block, f.exposed]), [['minecraft:iron_ore', true], ['minecraft:diamond_ore', false]]);
@@ -69,8 +82,9 @@ export default async function see(t) {
     assert(bytes.length > 5000);
   });
   await t.step('list_mods', async () => {
+    const version = /^mod_version=(.+)$/m.exec(await readFile(new URL('../../gradle.properties', import.meta.url), 'utf8'))[1].trim();
     const r = await t.call('list_mods');
-    assert(r.mods.some(m => m.id === 'endermcp' && m.version === '0.1.0'));
+    assert(r.mods.some(m => m.id === 'endermcp' && m.version === version));
     assert.equal((await t.call('list_mods', { query: 'EnderMCP' })).total, 1);
   });
   await t.step('search_registry', async () => {

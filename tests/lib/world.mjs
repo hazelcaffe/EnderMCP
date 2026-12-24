@@ -18,7 +18,8 @@ export async function createWorld(instanceDir, { name = 'endermcp-test', seed } 
     doDaylightCycle: 'false', doWeatherCycle: 'false', doMobSpawning: 'false', doTraderSpawning: 'false',
     doInsomnia: 'false', doPatrolSpawning: 'false', spawnRadius: '0', randomTickSpeed: '0', keepInventory: 'true',
   };
-  const version = n.int(+props.data_version);
+  // Spawn and game rules changed several times between 1.21.5 and 1.21.11. There the world is one of 1.21.4, and the game upgrades it.
+  const version = n.int(mcAtLeast('1.21.5') && !mcAtLeast('26.1') ? 4189 : +props.data_version);
   const level = {
     DataVersion: version, version: n.int(19133), LevelName: n.str(name), GameType: n.int(0), allowCommands: n.byte(1),
     initialized: n.byte(seed === undefined ? 1 : 0), Time: n.long(0), LastPlayed: n.long(Date.now()),
