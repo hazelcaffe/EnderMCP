@@ -37,6 +37,10 @@ The list in `endermcp.mixins.json` is made from the `@Mixin` classes that are le
 3. `buildAll`, then the suites. Only list a version in `minecraft_accepts` when the jar was run on it. To test one jar on another
    patch version, add `versions/also/<mc>.properties` with `build=<version of the jar>` and the loader versions.
 4. Adapters: add the mods to `tests/mods.lock.json` (`slug@mc-loader`), port them, then list them in `adapters=`.
+   An adapter is built for the loaders that have all its mods in the lock file, so leaving one out is how to say that a
+   mod has no version there. If the mod has another Modrinth name on a loader, name it in `compat/adapters.json`, as
+   `"fabric": ["create-fabric"]` does. Differences in the mod's own API go into rename rules or `//#if` lines: files in
+   `versions/src` can't replace those in `compat/`.
 
 ## Older Java
 
@@ -88,3 +92,14 @@ Which version made the changes in between comes from Mojang's mappings and jars.
 - After classes or assets move, delete the `build` folders: old files can stay in the jars of versions built before.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
+
+## Adapters that were not ported
+
+- **Cobblemon 1.5.2 on 1.20.1**: the mod differs too much to only rename things. Running from a wild battle is not an
+  action there: the Run button only says to walk away, so `cobblemon_battle_turn` would need walking of its own
+  (`FleeAttemptActionResponse` doesn't exist). Also: `ClientBattle` has no `isPvW()` (ask the actors for `ActorType.WILD`),
+  `CobblemonNetwork.sendToServer` and `Moves.getByName` are methods of the object (`INSTANCE`), `BattleChallengePacket` takes
+  no battle format, the party is `getMyParty()`, and a Pokémon's full health is `getHp()`. The compiler stops at these; what
+  behaves differently in a battle or at the starter screen was not looked at.
+- **JEI 15 on 1.20.1**: `IJeiRuntime` has no `getGuiRuntime()`, the recipe screen has no `isOpen()`, pages, category or visible
+  layouts, and the item list no page numbers (checked with 15.75.0.244). Reading JEI's screens would have to work another way.

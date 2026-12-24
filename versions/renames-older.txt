@@ -12,6 +12,17 @@ AbstractScrollArea -> AbstractScrollWidget
 net.minecraft.client.gui.screens.options -> net.minecraft.client.gui.screens
 /import net\.minecraft\.world\.item\.crafting\.CraftingInput;/ ->
 CraftingInput.of -> @CraftGrid.of
+# Applied Energistics 2 is 15.x there, the adapter is written for 19.x
+appeng.core.network.serverbound -> appeng.core.sync.packets
+appeng.integration.modules.itemlists -> appeng.integration.modules.jeirei
+/import net\.neoforged\.neoforge\.network\.PacketDistributor;/ ->
+/PacketDistributor\.sendToServer\((?=new (InventoryAction|Hotkey)Packet|SwitchGuisPacket\.)/ -> appeng.core.sync.network.NetworkHandler.instance().sendToServer(
+/new HotkeyPacket\("(\w+)"\)/ -> new HotkeyPacket(appeng.client.Hotkeys.getHotkeyMapping("$1"))
+/\b(AEItems\.\w+)\.is\(/ -> $1.isSameAs(
+getReadOnlyStack() -> toStack()
+# Create 6 for 1.20.1 still sends through its own channel
+/CatnipServices\.NETWORK\.sendToServer\(/ -> com.simibubi.create.AllPackets.getChannel().sendToServer(
+/encodeCraftingRecipe\(menu, recipe,/ -> encodeCraftingRecipe(menu, recipe.value(),
 
 [MC < 1.20.5]
 net.minecraft.world.level.chunk.status.ChunkStatus -> net.minecraft.world.level.chunk.ChunkStatus

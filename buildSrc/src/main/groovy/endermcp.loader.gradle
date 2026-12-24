@@ -19,22 +19,36 @@ def lock = new JsonSlurper().parse(rootProject.file('tests/mods.lock.json')) as 
 def known = new JsonSlurper().parse(rootProject.file('compat/adapters.json')) as Map
 def listed = (findProperty('adapters') ?: '').toString().split(',').collect { it.trim() }.findAll()
 if (!known.keySet().containsAll(listed)) throw new GradleException("versions/${minecraft_version}.properties lists adapters that compat/adapters.json doesn't have: ${listed - known.keySet()}")
+// A mod can have another name on a loader, such as Create on Fabric: "fabric": ["create-fabric"].
+def slugs = { about -> about[project.name] ?: about.mods }
 def adapters = known.findAll { name, about ->
-    name in listed && about.mods.every { lock["${it}@${minecraft_version}-${project.name}".toString()] }
+    name in listed && slugs(about).every { lock["${it}@${minecraft_version}-${project.name}".toString()] }
 }
 versionSources(sourceSets.main, ['common', project.name], adapters.keySet().collect { rootProject.file("compat/$it/java") })
 afterEvaluate {
     def scope = configurations.findByName('modCompileOnly') ? 'modCompileOnly' : 'compileOnly'
     adapters.each { name, about ->
-        def mods = about.mods.collect { lock["${it}@${minecraft_version}-${project.name}".toString()] }
+        def mods = slugs(about).collect { lock["${it}@${minecraft_version}-${project.name}".toString()] }
         about.libraries?.each { dependencies.add('compileOnly', it) }
-        [about.mods, mods].transpose().each { slug, mod ->
-            def notation = "maven.modrinth:${slug}:${mod.version}"
+        [slugs(about), mods].transpose().each { slug, mod ->
+            // By the ID in the address: the loaders of a mod can share one version number.
+            def notation = "maven.modrinth:${slug}:${(mod.url =~ '/versions/([^/]+)/')[0][1]}"
             // "only": the interface for other mods is a library of its own, and the mod itself isn't needed.
             if (about.nested != 'only') dependencies.add(scope, notation) { transitive = false }
             if (!about.nested) return
             // Libraries that the mod carries inside its own jar.
-            def jar = configurations.detachedConfiguration(dependencies.create(notation) { transitive = false }).singleFile
+            // Downloaded by hand: resolving it here would use the repositories before Loom is done with them (1.20.1).
+            def jar = layout.buildDirectory.file("mods/${mod.file}").get().asFile
+            if (!jar.exists()) {
+                jar.parentFile.mkdirs()
+                def part = new File(jar.parentFile, jar.name + '.part')
+                new URL(mod.url).openConnection().with { c ->
+                    c.setRequestProperty('User-Agent', 'mod-version-check')
+                    part.withOutputStream { it << c.inputStream }
+                }
+                def sha = java.security.MessageDigest.getInstance('SHA-512').digest(part.bytes).encodeHex().toString()
+                if (sha != mod.sha512 || !part.renameTo(jar)) throw new GradleException("Could not download ${mod.file}: wrong checksum or not writable")
+            }
             def target = layout.buildDirectory.dir("nested/${name}").get().asFile
             copy { from(zipTree(jar)) { include 'META-INF/jarjar/*.jar', 'META-INF/jars/*.jar' }; eachFile { path = it.name }; includeEmptyDirs = false; into target }
             // On Fabric they have to be remapped like the mod itself.
