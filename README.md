@@ -5,7 +5,7 @@ A Minecraft mod with an MCP server inside, so an AI can see and play your runnin
 Connect Claude Code, Claude Desktop or another MCP client, say "get 32 iron and craft a bucket" or "set it to day", and
 the AI does it. The AI plans. The mod is its eyes and hands: it finds the way, aims, digs and clicks by itself.
 
-- Minecraft **1.21.1** on **Fabric, Quilt, NeoForge and Forge**
+- For **Fabric, Quilt, NeoForge and Forge**, and [many Minecraft versions](#versions) from 1.20 on
 - Needs no other mods, apart from Fabric API on Fabric and Quilt
 - Works with content from other mods too: blocks, items, entities, recipes and most screens. Some mods, such as Create and
   Applied Energistics 2, get tools of their own, which appear only when the mod is there
@@ -15,17 +15,19 @@ the AI does it. The AI plans. The mod is its eyes and hands: it finds the way, a
 
 ## Install
 
-You need Java 21, which the launchers bring along for 1.21.1. Get the jar for your loader from the
-[releases](https://github.com/hazelcaffe/endermcp/releases) and put it in the `mods` folder.
+Get the jar for your Minecraft version and loader at [ender.qwq.sh](https://ender.qwq.sh/#download) and put it in the `mods`
+folder. Launchers bring the right Java along: 17 up to Minecraft 1.20.4, 21 up to 1.21.11 and 25 from 26.1 on.
 
-| Loader | Jar | Also needed |
+| Loader | Jar, for example for 1.21.1 | Also needed |
 | --- | --- | --- |
-| Fabric (Loader 0.16 or newer) | `endermcp-fabric-1.21.1-0.2.0.jar` | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
-| Quilt | `endermcp-fabric-1.21.1-0.2.0.jar`, the same one | [Fabric API](https://modrinth.com/mod/fabric-api) for 1.21.1 |
-| NeoForge (21.1) | `endermcp-neoforge-1.21.1-0.2.0.jar` | nothing |
-| Forge (52) | `endermcp-forge-1.21.1-0.2.0.jar` | nothing |
+| Fabric | `endermcp-fabric-1.21.1-0.2.0.jar` | [Fabric API](https://modrinth.com/mod/fabric-api) for your version |
+| Quilt | the Fabric one | [Fabric API](https://modrinth.com/mod/fabric-api) for your version |
+| NeoForge | `endermcp-neoforge-1.21.1-0.2.0.jar` | nothing |
+| Forge | `endermcp-forge-1.21.1-0.2.0.jar` | nothing |
 
-In **Prism Launcher**: make or pick a 1.21.1 instance with your loader, then *Edit* > *Mods* > *Add file*.
+Some neighbouring versions share a jar: the one for 1.21.1 also runs on 1.21.
+
+In **Prism Launcher**: make or pick an instance with your loader, then *Edit* > *Mods* > *Add file*.
 
 Start the game once. The mod then creates its folder `config/endermcp` inside the game folder, with two files:
 
@@ -215,9 +217,40 @@ time, and it ends with a clear reason, such as "stopped: inventory full, mined 2
 
 5. Other mods can add their own tools with a small [adapter](docs/ADAPTERS.md).
 
-## Tested
+## Versions
 
-On 23 December 2026, on Windows 11, with Minecraft 1.21.1. Each test starts the real game and plays it through the
+A yes means that the mod started in that game, connected, and passed a short test: look around, look things up, run commands,
+stop at the panic key, mine and collect. It was done with the newest loader version on 23 December 2026. A dash means that the
+loader has no version for that Minecraft, or that it hasn't been tested yet.
+
+<!-- versions: written by tools/site.mjs -->
+
+| Minecraft | Fabric | Quilt | NeoForge | Forge |
+| --- | --- | --- | --- | --- |
+| 26.4.1 | yes | - | yes | yes |
+| 26.4 | yes | - | yes | yes |
+| 26.3 | yes | yes | yes | yes |
+| 26.2 | yes | yes | yes | yes |
+| 1.21.4 | yes | yes | yes | yes |
+| 1.21.3 | yes | yes | yes | yes |
+| 1.21.2 | yes | yes | yes | - |
+| 1.21.1 | yes | yes | yes | yes |
+| 1.21 | yes | yes | yes | yes |
+| 1.20.6 | yes | yes | yes | yes |
+| 1.20.5 | yes | yes | yes | - |
+| 1.20.4 | yes | yes | yes | yes |
+| 1.20.3 | yes | yes | yes | yes |
+| 1.20.2 | yes | yes | yes | yes |
+| 1.20.1 | yes | yes | - | yes |
+| 1.20 | yes | yes | - | yes |
+
+<!-- /versions -->
+
+Tools made for certain [other mods](#other-mods) are only in the 1.21.1 jars so far. The general tools work everywhere.
+
+## Tested on 1.21.1
+
+On 23 December 2026, on Windows 11. Each test starts the real game and plays it through the
 official MCP client SDKs. "Yes" means that it ran and passed, not that it compiled.
 
 | | Fabric | Quilt | NeoForge | Forge |
@@ -259,7 +292,6 @@ With other mods, each played in the real game. A dash means that the mod has no 
 
 ## Known limitations
 
-- Only Minecraft 1.21.1.
 - **Forge**: open worlds from the title screen. When Forge is started straight into a world (quick play, or "join world on
   launch" in Prism), blocks drop no items. This is a bug in Forge 52 and happens without EnderMCP too.
 - Walking: no bridges over gaps, no boats, horses or elytra on its own. Digging through terrain and climbing up on placed

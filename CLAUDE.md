@@ -21,7 +21,7 @@ Say that something works on a loader only after running it there.
 ## Website
 
 `node tools/site.mjs` makes it in `build/site` from `site/`. When a Minecraft version and loader passed in the game, add it to
-`versions/tested.json`: the download index comes from there.
+`versions/tested.json` and run it: the download index and the table in the README come from there.
 
 ## Release
 

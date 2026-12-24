@@ -38,6 +38,14 @@ const rows = Object.keys(tested).sort(compare).reverse().map(mc => {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await make();
 
+function writeReadme() {
+  const lines = [['Minecraft', ...Object.values(LOADERS)], Array(5).fill('---'), ...rows.map(r => [r.mc, ...Object.keys(LOADERS).map(id => r.links[id] ? 'yes' : '-')])];
+  const old = read('README.md').replace(/\r\n/g, '\n');
+  const table = lines.map(l => `| ${l.join(' | ')} |`).join('\n');
+  const text = old.replace(/(<!-- versions:.*-->\n)[^]*?(<!-- \/versions -->)/, (all, start, end) => `${start}\n${table}\n\n${end}`);
+  if (text !== old) writeFileSync(path.join(ROOT, 'README.md'), text);
+}
+
 async function make() {
   if (process.argv.includes('--check')) {
     await Promise.all([...files.keys()].map(async url => {
@@ -63,5 +71,7 @@ async function make() {
   cpSync(path.join(ROOT, 'site'), OUT, { recursive: true });
   const page = read('site/index.html').replace(/\{\{(\w+)\}\}/g, (all, name) => { if (!(name in values)) throw new Error('Unknown placeholder ' + all); return values[name]; });
   writeFileSync(path.join(OUT, 'index.html'), page);
+  // Only by hand: the workflow doesn't commit.
+  if (!process.argv.includes('--check')) writeReadme();
   console.log(`${rows.length} Minecraft versions, ${[...files.values()].filter(Boolean).length} of ${files.size} files linked, in ${path.relative(process.cwd(), OUT)}`);
 }
