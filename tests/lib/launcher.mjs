@@ -1,13 +1,14 @@
 // A small offline launcher for tests. It installs Minecraft and each mod loader under .mc-test/ in this project and
 // runs the finished release jars there. It never reads or writes the real .minecraft folder and never signs in.
-import { spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { download, json, pool } from './net.mjs';
 import { MC, WORK, jarFor, mcAtLeast, props } from './versions.mjs';
-import { player } from './window.mjs';
+import { player, sdlInput } from './window.mjs';
 
 const HOME = path.join(WORK, 'home');
 const LIBS = path.join(HOME, 'libraries');
@@ -213,6 +214,20 @@ async function takePlace() {
 }
 
 /** Starts the game. Returns the process and its log file. */
+/** Compiles tests/agent, which hands input to games that use SDL. */
+async function inputAgent() {
+  const source = path.resolve(import.meta.dirname, '..', 'agent', 'SdlInput.java'), dir = path.join(WORK, 'agent');
+  const jar = path.join(dir, createHash('sha1').update(await readFile(source)).digest('hex').slice(0, 10) + '.jar');
+  if (existsSync(jar)) return jar;
+  const out = path.join(dir, 'classes-' + process.pid), tool = name => path.join(process.env.JAVA_HOME ?? '', 'bin', name);
+  await mkdir(out, { recursive: true });
+  await writeFile(path.join(out, 'manifest'), 'Premain-Class: SdlInput\n');
+  execFileSync(tool('javac'), ['--release', '21', '-d', out, source]);
+  execFileSync(tool('jar'), ['cfm', jar + '.' + process.pid, path.join(out, 'manifest'), '-C', out, 'SdlInput.class']);
+  await rename(jar + '.' + process.pid, jar).catch(() => {});
+  return jar;
+}
+
 export async function launch(instance, { world, server, width = 1280, height = 720, jvm = [], username = 'EnderMcpTest' } = {}) {
   const leave = await takePlace();
   await waitForMemory();
@@ -228,15 +243,19 @@ export async function launch(instance, { world, server, width = 1280, height = 7
   };
   const fill = args => args.flatMap(a => typeof a === 'string' ? [a] : allowed(a.rules) ? [a.value].flat() : [])
     .map(s => s.replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m));
+  const input = path.join(instance.dir, 'test-input.txt');
+  await rm(input, { force: true });
+  const agent = mcAtLeast('26.3') ? [`-javaagent:${await inputAgent()}=${input}`] : [];
   const args = [
     // Forge 49.0.2 looks for this under the current folder unless told. Version files that set it themselves still win.
-    '-Xmx2G', '-Xms512M', `-DlibraryDirectory=${LIBS}`, ...jvm, ...fill(v.arguments.jvm), v.mainClass, ...fill(v.arguments.game),
+    '-Xmx2G', '-Xms512M', `-DlibraryDirectory=${LIBS}`, ...jvm, ...agent, ...fill(v.arguments.jvm), v.mainClass, ...fill(v.arguments.game),
     '--width', String(width), '--height', String(height),
     ...(world && QUICK_PLAY ? ['--quickPlaySingleplayer', world] : []), ...(server ? ['--quickPlayMultiplayer', server] : []),
   ];
   const logFile = path.join(instance.dir, 'console.log');
   const log = createWriteStream(logFile);
   const child = spawn(java, args, { cwd: instance.dir, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (agent.length) sdlInput.set(child.pid, input);
   child.stdout.pipe(log, { end: false });
   child.stderr.pipe(log, { end: false });
   const exited = new Promise(res => child.on('exit', code => { leave(); res(code); }));

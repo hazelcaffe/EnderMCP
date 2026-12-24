@@ -35,7 +35,7 @@ export default async function server(t) {
     assert.match(await t.fails('run_command', { cmd: 'x' }), /missing required argument 'command'/));
   await t.step('an allowed command runs and returns its feedback', async () => {
     const r = await t.call('run_command', { command: '/time set night' });
-    assert.match(r.feedback_untrusted.join(), /13000/);
+    assert.match(r.feedback_untrusted.join(), /13000|minecraft:night/);
     await until(async () => (await legacy.call('get_status')).time.phase === 'night');
     await t.cmd('time set day');
   });
