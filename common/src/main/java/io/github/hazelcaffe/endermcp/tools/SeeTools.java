@@ -66,6 +66,21 @@ final class SeeTools {
             return block(mc, pos);
         }))));
 
+        tools.add(new Tool("get_area", "Get area",
+                "See all blocks of a box at once, drawn as text layer by layer, with counts. Use it to check a building or a hole. With view surface it gives the height of the ground instead, to find a flat place. For the details of one block use get_block.",
+                position(Schema.object())
+                        .require("to_x", Schema.integer("x of the opposite corner.").range(-30_000_000, 30_000_000))
+                        .require("to_y", Schema.integer("y of the opposite corner.").range(-2048, 2048))
+                        .require("to_z", Schema.integer("z of the opposite corner.").range(-30_000_000, 30_000_000))
+                        .prop("view", Schema.string("layers: every block, at most " + AreaView.MAX_BLOCKS + ". surface: only the highest block of each column between the two y, at most " + AreaView.MAX_COLUMNS + " columns.").oneOf("layers", "surface").defaults("layers")),
+                Access.SEE, (args, ctx) -> ToolResult.json(ctx.onClient(mc -> {
+            BlockPos to = new BlockPos(args.integer("to_x"), args.integer("to_y"), args.integer("to_z"));
+            requireLoaded(mc.level, args.pos());
+            requireLoaded(mc.level, to);
+            AreaView area = new AreaView(mc.level, ctx.mod().config().fairMining, args.pos(), to);
+            return args.str("view", "layers").equals("surface") ? area.surface() : area.layers();
+        }))));
+
         tools.add(new Tool("find_blocks", "Find blocks",
                 "Find the nearest blocks of the given kinds in the loaded area around the player, nearest first. Also finds blocks that are buried: 'exposed' is true if one touches air. If the user wants to play fairly, don't look for ore with this: use mine with fair.",
                 Schema.object()

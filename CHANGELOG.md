@@ -10,6 +10,7 @@
   takes ore that has come into view.
 - `build` puts up whole structures from a plan, `place_block` can choose directions and other properties, and `break_block`
   removes single blocks.
+- `get_area` shows all blocks of a box at once, or the height of the ground.
 - Whole veins and trees that a mod breaks at once are counted and collected.
 - `get_inventory` and other lists also tell what is special about an item, such as the recipe on a pattern or a potion's effect.
 - Other mods can offer longer tasks, hints for the AI, and keys that only the player may press.

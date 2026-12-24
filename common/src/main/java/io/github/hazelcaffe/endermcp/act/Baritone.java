@@ -76,7 +76,10 @@ public final class Baritone {
     /** Where it is going, in Baritone's words, or null. */
     public String goalText() throws ReflectiveOperationException {
         Object goal = get(pathing, "behavior.IPathingBehavior", "getGoal");
-        return goal == null ? null : goal.toString();
+        if (goal == null) return null;
+        // A goal made of many blocks lists them all, which tells nobody anything.
+        String text = goal.toString();
+        return text.length() > 150 ? text.substring(0, 100) + "... and more" : text;
     }
 
     /** Seconds to the goal, or null if unknown. */

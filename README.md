@@ -149,7 +149,7 @@ and forth. It only takes ore that has come into view, and goes on until it has t
 torches if you have some. This takes much longer, so bring a good pickaxe, or several, and food.
 
 To make this the rule instead of a request, set `fairMining` to `true` in the config file. The AI can't turn it off, and then
-`find_blocks` and `get_block` don't tell about hidden blocks either. One thing stays: the mod still steers around hidden lava
+`find_blocks`, `get_area` and `get_block` don't tell about hidden blocks either. One thing stays: the mod still steers around hidden lava
 and water, so that it doesn't kill you.
 
 ### Text in the game can lie to the AI
@@ -183,7 +183,7 @@ restart the game to get a new one.
 
 | Group | Tools |
 | --- | --- |
-| See | `get_status`, `get_inventory`, `get_block`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot` |
+| See | `get_status`, `get_inventory`, `get_block`, `get_area`, `find_blocks`, `get_entities`, `look_at_target`, `get_recent_chat`, `screenshot` |
 | Look up | `list_mods`, `search_registry`, `get_item_info`, `find_recipes` |
 | Act | `goto`, `follow`, `look_at`, `mine`, `break_block`, `collect_items`, `place_block`, `build`, `use_item`, `interact_block`, `interact_entity`, `attack`, `equip`, `drop_item`, `eat`, `craft`, `smelt`, `sleep` |
 | Screens | `read_screen`, `click_slot`, `move_items`, `click_button`, `type_text`, `press_key`, `click_at`, `close_screen` |

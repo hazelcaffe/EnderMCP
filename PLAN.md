@@ -79,7 +79,7 @@ and Claude finds the right tool and does it. Work happens on the branch `mods-an
   In a natural world it found 12 iron ore in 54 s from a cave, and 4 diamonds in about 4 minutes
 - [x] Release workflow: a tag builds the jars and drafts a release
 - [x] An AI that knows nothing of the mod repaired an AE2 network and set up autocrafting with the tools alone
-- [ ] The same with a Baritone job
+- [x] The same with a Baritone job: 12 iron ore, back to the start, then a 6x6 hole. It worked, but took 254 `get_block` calls to check, so there is `get_area` now
 
 Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica only for Fabric.
 
