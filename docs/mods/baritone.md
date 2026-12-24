@@ -40,5 +40,5 @@ the panic key and `goto` walking with Baritone. Building schematics, farming and
 - **Fabric 1.20.1 to 1.20.4:** Baritone can't tell what blocks drop (Fabric API gets in its way), so it can't count what it
   mines. `mine 32 iron_ore` is refused there. Without a number it mines what it knows of, but does not go after dropped items.
 - **Minecraft 1.21.4 and later:** Baritone has no setting `farmWaitForGrowth` any more. EnderMCP says so if it is asked for.
-- **Minecraft 26.2 and 26.3:** with Baritone installed the game does not close properly, because threads of Baritone keep
-  running. The world is saved first. On 26.3 Minecraft ends itself after a while and writes a crash report.
+- **Minecraft 26.2 and 26.3:** closing the game takes about 15 seconds longer and ends with a crash report, because threads of
+  Baritone keep running until Minecraft gives up on them. The world is saved before that. It happens without EnderMCP too (tried on 26.2).

@@ -285,7 +285,7 @@ With other mods, each played in the real game. A dash means that the mod has no 
 
 | | Fabric | NeoForge | Forge |
 | --- | --- | --- | --- |
-| Baritone 1.11.3 (api build) | yes | yes | yes |
+| [Baritone](docs/mods/baritone.md) 1.11.3 (api build) | yes | yes | yes |
 | Applied Energistics 2 | - | yes | - |
 | Create | - | yes | - |
 | Litematica | yes | - | - |
