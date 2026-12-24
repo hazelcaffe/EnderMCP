@@ -82,5 +82,9 @@ class after the package and class, `java.util.List` is `J_U_List`. Java 17 was t
 - Gradle needs Java 25 and fetches it by itself. Loom 1.18 and later can't run on less, and 1.17 can't read 26.4.1.
 - ForgeGradle needs several minutes for the first setup of each version.
 - NeoForge 1.20.x ships Gson 2.10, which has no `JsonObject.isEmpty()`. Use `size()`. The build does not notice.
+- NeoForge before 1.20.4 has nothing for ModDevGradle, so `neoforge/build.gradle` compiles it against plain Minecraft and the classes in `neoforge_compile`.
+  It reads `META-INF/mods.toml` with `mandatory`, 1.20.4 the same file with `type`, later ones `neoforge.mods.toml`.
+- Early builds of old Forge, such as 49.0.2, only look for a mod constructor without arguments.
+- After classes or assets move, delete the `build` folders: old files can stay in the jars of versions built before.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
