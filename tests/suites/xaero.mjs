@@ -3,11 +3,12 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { locked } from '../lib/mods.mjs';
 import { sleep, until } from '../lib/runner.mjs';
+import { mcAtLeast } from '../lib/versions.mjs';
 
 // Xaero's Minimap and World Map: "mark this place on my map", "go to my waypoint Home", and the map screen.
 
 xaero.mods = loader => locked(loader, 'xaeros-minimap', 'xaeros-world-map');
-xaero.loaders = ['fabric', 'neoforge'];
+xaero.loaders = ['fabric', mcAtLeast('1.21') ? 'neoforge' : 'forge'];
 xaero.minutes = 6;
 
 export default async function xaero(t) {
