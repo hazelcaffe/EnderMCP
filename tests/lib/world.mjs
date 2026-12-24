@@ -22,6 +22,8 @@ export async function createWorld(instanceDir, { name = 'endermcp-test', seed } 
   const level = {
     DataVersion: version, version: n.int(19133), LevelName: n.str(name), GameType: n.int(0), allowCommands: n.byte(1),
     initialized: n.byte(seed === undefined ? 1 : 0), Time: n.long(0), LastPlayed: n.long(Date.now()),
+    // NeoForge asks about "experimental settings" before it opens such a world, unless that was answered before.
+    confirmedExperimentalSettings: n.byte(1),
     Version: n.compound({ Id: version, Name: n.str(MC), Series: n.str('main'), Snapshot: n.byte(0) }),
   };
   const settings = {
