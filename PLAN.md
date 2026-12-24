@@ -101,7 +101,7 @@ Loaders on 1.21.1: AE2 and Create exist only for NeoForge, Axiom and Litematica 
 - [ ] Deploy it with `.github/workflows/site.yml`. GitHub Pages needs the repo to be public first
 - [x] 26.1 and newer link to GitHub releases, older ones to `https://dl.qwq.sh/u/endermcp_mod/<version>/`. That is where
   `files/unlisted` of the owner's storage is public. `qwq.sh/u/` gives a 404
-- [x] Mount that storage on Windows as the server `wonderhoy` does (rclone, SFTP): drive `S:`. `node tools/upload-old-versions.mjs` copies the jars there
+- [x] Mount that storage on Windows as a drive. `node tools/upload-old-versions.mjs` copies the jars there
 - [ ] Upload the jars of every finished older version (1.21.1 is there)
 - [ ] Put the site on `ender.qwq.sh`. In this order, right after the repo is public, because a DNS record that points at GitHub
   before the site has the address lets any other GitHub user claim it:
