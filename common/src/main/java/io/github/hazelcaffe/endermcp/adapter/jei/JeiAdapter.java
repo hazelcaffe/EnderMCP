@@ -64,10 +64,14 @@ public final class JeiAdapter implements EnderMcpAdapter {
         registrar.screenReader(new ScreenReader() {
             @Override public boolean canRead(Screen screen) {
                 IJeiRuntime jei = EnderMcpJeiPlugin.runtime();
+                //#if MC < 1.21.2 || MC >= 26.3
                 return jei != null && (jei.getGuiRuntime().getRecipesGui().isOpen() || jei.getGuiRuntime().getIngredientListOverlay().isListDisplayed());
+                //#else
+                //$$ return jei != null && (screen == jei.getRecipesGui() || jei.getIngredientListOverlay().isListDisplayed());
+                //#endif
             }
 
-            @Override public JsonObject read(Screen screen, Positions at) { return screen(EnderMcpJeiPlugin.runtime(), at); }
+            @Override public JsonObject read(Screen screen, Positions at) { return screen(EnderMcpJeiPlugin.runtime(), screen, at); }
         });
     }
 
@@ -154,8 +158,10 @@ public final class JeiAdapter implements EnderMcpAdapter {
     private static String slot(IJeiRuntime jei, IRecipeSlotView slot) {
         Set<String> choices = new LinkedHashSet<>();
         slot.getAllIngredients().limit(200).forEach(i -> choices.add(name(jei, i)));
+        //#if MC < 1.21.2 || MC >= 1.21.11
         var tag = slot.getTagKey();
         if (tag.isPresent() && choices.size() > 1) return slot.getAllIngredients().findFirst().map(i -> amount(jei, i)).orElse("") + "#" + tag.get().location();
+        //#endif
         List<String> some = new ArrayList<>(choices);
         return some.size() <= MAX_CHOICES ? String.join(" or ", some) : String.join(" or ", some.subList(0, MAX_CHOICES)) + " or " + (some.size() - MAX_CHOICES) + " more";
     }
@@ -178,17 +184,26 @@ public final class JeiAdapter implements EnderMcpAdapter {
 
     private static JsonElement show(ToolCall call) throws AdapterException {
         IJeiRuntime jei = runtime();
+        JsonObject o = new JsonObject();
+        //#if MC < 1.21.2 || MC >= 26.3
         IRecipesGui gui = jei.getGuiRuntime().getRecipesGui();
         gui.show(focus(jei, call));
         if (!gui.isOpen()) throw new AdapterException("JEI knows no such recipe, so its screen did not open.");
-        JsonObject o = new JsonObject();
         o.addProperty("opened", true);
         o.addProperty("pages", gui.getPageCount());
+        //#else
+        //$$ var mc = call.minecraft();
+        //$$ IRecipesGui gui = jei.getRecipesGui();
+        //$$ gui.show(focus(jei, call));
+        //$$ if (mc.screen != gui) throw new AdapterException("JEI knows no such recipe, so its screen did not open.");
+        //$$ o.addProperty("opened", true);
+        //#endif
         return o;
     }
 
-    private static JsonObject screen(IJeiRuntime jei, ScreenReader.Positions at) {
+    private static JsonObject screen(IJeiRuntime jei, Screen screen, ScreenReader.Positions at) {
         JsonObject o = new JsonObject();
+        //#if MC < 1.21.2 || MC >= 26.3
         IRecipesGui gui = jei.getGuiRuntime().getRecipesGui();
         if (gui.isOpen()) {
             gui.getSelectedRecipeCategory().ifPresent(c -> o.addProperty("category", c.getRecipeType().getUid().toString()));
@@ -209,6 +224,15 @@ public final class JeiAdapter implements EnderMcpAdapter {
         o.addProperty("search", jei.getGuiRuntime().getIngredientFilter().getFilterText());
         o.addProperty("page", overlay.getPageIndex() + 1);
         o.addProperty("pages", overlay.getPageCount());
+        //#else
+        //$$ // This JEI has no way to ask what its recipe screen shows, or on which page its list is.
+        //$$ if (screen == jei.getRecipesGui()) {
+        //$$     o.addProperty("note", "This is JEI's recipe screen, which can't be read here. jei_find_recipes tells the same recipes.");
+        //$$     return o;
+        //$$ }
+        //$$ IIngredientListOverlay overlay = jei.getIngredientListOverlay();
+        //$$ o.addProperty("search", jei.getIngredientFilter().getFilterText());
+        //#endif
         var visible = overlay.getVisibleIngredients(VanillaTypes.ITEM_STACK);
         o.addProperty("items_shown", visible.size());
         o.add("first_items", array(visible.stream().limit(10).map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString()).toList()));

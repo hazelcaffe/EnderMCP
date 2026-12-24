@@ -8,12 +8,16 @@ import { mcAtLeast } from '../lib/versions.mjs';
 // Xaero's Minimap and World Map: "mark this place on my map", "go to my waypoint Home", and the map screen.
 
 xaero.mods = loader => locked(loader, 'xaeros-minimap', 'xaeros-world-map');
-xaero.loaders = ['fabric', mcAtLeast('1.21') ? 'neoforge' : 'forge'];
+xaero.loaders = mcAtLeast('1.21.2') ? ['fabric', 'neoforge', 'forge'] : ['fabric', mcAtLeast('1.21') ? 'neoforge' : 'forge'];
+// Its own key for the map is M, which Litematica uses too when both are in one game.
+xaero.options = () => ({ 'key_gui.xaero_open_map': 'key.keyboard.j' });
 xaero.minutes = 6;
 
 export default async function xaero(t) {
   const y = t.y;
   const all = async (args = {}) => (await t.call('xaerominimap_waypoints', args)).waypoints;
+  /** The map changes a moment after the player, and its tools say so until then. */
+  const back = () => until(async () => (await t.fails2('xaerominimap_waypoints')) === null && (await t.call('xaerominimap_waypoints')).current_dimension === 'minecraft:overworld', { what: 'the overworld again' });
   /** What the mod has written to its folder. */
   const saved = async () => {
     const dir = path.join(t.instance.dir, 'xaero', 'minimap');
@@ -59,7 +63,8 @@ export default async function xaero(t) {
     assert(home.x === 1600 && home.dimension === 'minecraft:overworld' && home.distance === undefined && home.same_spot_in_this_dimension.x === 200, JSON.stringify(home));
     assert.equal((await all({ all_dimensions: false })).length, 1);
     await t.cmd('execute in minecraft:overworld run tp @s 1600 -60 0');
-    await until(async () => (await t.call('xaerominimap_waypoints')).current_dimension === 'minecraft:overworld' && (await all())[0].name_untrusted === 'Home', { what: 'the overworld again' });
+    await back();
+    assert.equal((await all())[0].name_untrusted, 'Home');
     assert.deepEqual((await all({ search: 'fortress' })).map(w => [w.dimension, w.same_spot_in_this_dimension.x]), [['minecraft:the_nether', 8 * fortress.x]]);
   });
   await t.step('xaero: removes a waypoint, and asks which one if several have the name', async () => {
@@ -70,13 +75,13 @@ export default async function xaero(t) {
     assert.match(await t.fails('xaerominimap_remove_waypoint', { name: 'Home' }), /Several.*1600, -60, 0 in minecraft:overworld/);
     assert.equal((await t.call('xaerominimap_remove_waypoint', { name: 'Home', x: 1600, z: 0 })).removed.dimension, 'minecraft:overworld');
     await t.cmd('execute in minecraft:overworld run tp @s 1600 -60 0');
-    await until(async () => (await t.call('xaerominimap_waypoints')).current_dimension === 'minecraft:overworld');
+    await back();
     assert.deepEqual((await all({ all_dimensions: false })).map(w => w.name_untrusted), ['Village: big one']);
     await until(async () => (await saved()).length === 3, { what: 'the changes are on disk' });
   });
   await t.step('xaero: the world map opens with its key and can be read, clicked and closed', async () => {
     await sleep(1000);
-    const map = await t.call('press_key', { key: 'm' });
+    const map = await t.call('press_key', { key: 'j' });
     assert.match(map.open_screen, /GuiMap/);
     const screen = await t.call('read_screen');
     const button = screen.widgets.find(w => /waypoint mini-menu/.test(w.label_untrusted));

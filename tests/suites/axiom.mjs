@@ -72,13 +72,19 @@ export default async function axiom(t) {
     assert(far.status === 'failed' && /not loaded/.test(far.reason), JSON.stringify(far));
     assert.equal((await block(x, y, z + 6)).block, 'minecraft:air');
   });
-  await t.step('axiom: the editor opens and closes, and the other tools work afterwards', async () => {
-    const { x, z } = await t.arena(X, 0, { give: ['stone 2', 'iron_pickaxe'] });
+  await t.step('axiom: the AI cannot open the editor', async () => {
+    await t.arena(X, 0);
     await mode('creative');
     // The AI can't get around the approval of /gamemode this way.
     assert.match(await t.fails('press_key', { key: 'right.shift' }), /Only the player may press it/);
     assert.equal((await t.status()).game_mode, 'creative');
+    assert.match(await t.fails('press_key', { key: 'axiom.keybind.toggle_editor_ui' }), /Only the player may press it/);
     await t.shot('axiom-refused');
+  });
+  // Can't pass from 26.3 on while the games are on a hidden desktop: SDL drops keys that are posted to a window without focus.
+  await t.step('axiom: the player opens and closes the editor, and axiom_edit waits for that', async () => {
+    const { x, z } = await t.arena(X, 0);
+    await mode('creative');
     await t.me.press('rightShift');
     await sleep(500);
     if ((await t.status()).game_mode !== 'spectator') await t.me.press('rightShift');
@@ -86,6 +92,9 @@ export default async function axiom(t) {
     assert.match(await t.fails('axiom_edit', { boxes: [`stone ${x} ${y} ${z + 5}`] }), /close it first/);
     await t.me.press('rightShift');
     await until(async () => (await t.status()).game_mode === 'creative', { what: 'the editor is closed' });
+  });
+  await t.step('axiom: the other tools work next to it', async () => {
+    const { x, z } = await t.arena(X, 0, { give: ['stone 2', 'iron_pickaxe'] });
     await mode('survival');
     await done('goto', { x: x + 3, y, z: z + 3 });
     await done('place_block', { item: 'stone', x: x + 3, y, z: z + 6 });

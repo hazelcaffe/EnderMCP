@@ -241,8 +241,8 @@ public final class Ae2Adapter implements EnderMcpAdapter {
         if (all.isEmpty()) throw new AdapterException("There is no crafting recipe for this item. If a machine makes it, give inputs and outputs. find_recipes shows how it is made.");
         if (all.size() == 1) return all.getFirst();
         ResourceLocation name = BuiltInRegistries.ITEM.getKey(item);
-        for (RecipeHolder<?> r : all) if (r.id().equals(name)) return r;
-        throw new AdapterException("There are " + all.size() + " recipes. Choose one with recipe: " + String.join(", ", all.stream().limit(15).map(r -> r.id().toString()).toList()));
+        for (RecipeHolder<?> holder : all) if (holder.id().equals(name)) return holder;
+        throw new AdapterException("There are " + all.size() + " recipes. Choose one with recipe: " + String.join(", ", all.stream().limit(15).map(holder -> holder.id().toString()).toList()));
     }
 
     private static boolean fits(RecipeHolder<?> r) {
