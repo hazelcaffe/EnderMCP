@@ -261,6 +261,13 @@ the last turn of the head, because the server uses the direction it heard of at 
 `build` with `allow_pillar` may climb on dirt or cobblestone, and puts a helping block where there is nothing to place against.
 It remembers these blocks and takes them away at the end, or sooner when the player is stuck on top of them.
 
+### The website is a plain page made from the tested versions
+
+`tools/site.mjs` fills `site/index.html` from `versions/tested.json`, and also writes the table in the README. So a version can't be offered
+before it ran in the game. The page has no framework and works without JavaScript, then with the table alone. 26.1 and later link to
+the GitHub release, older versions to the owner's file server, which the owner asked for. The workflow asks for every file first, and
+one that isn't there yet shows as "soon" instead of a dead link.
+
 ## Testing
 
 ### The finished jars in real games

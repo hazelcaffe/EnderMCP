@@ -74,9 +74,12 @@ public final class XaeroAdapter implements EnderMcpAdapter {
 
     // ---- reading ----
 
-    private static MinimapSession session() throws AdapterException {
+    private static MinimapSession session(LocalPlayer p) throws AdapterException {
         MinimapSession session = BuiltInHudModules.MINIMAP.getCurrentSession();
-        if (session == null || session.getWorldManager().getAutoWorld() == null) throw new AdapterException("Xaero's Minimap hasn't loaded its map of this world yet. Try again in a few seconds.");
+        MinimapWorld world = session == null ? null : session.getWorldManager().getAutoWorld();
+        if (world == null) throw new AdapterException("Xaero's Minimap hasn't loaded its map of this world yet. Try again in a few seconds.");
+        // The map changes a moment after the player does.
+        if (world.getDimId() != null && !world.getDimId().equals(p.level().dimension())) throw new AdapterException("Xaero's Minimap is still changing to this dimension. Try again in a few seconds.");
         return session;
     }
 
@@ -115,7 +118,7 @@ public final class XaeroAdapter implements EnderMcpAdapter {
 
     private static JsonObject list(ToolCall call) throws AdapterException {
         LocalPlayer p = call.minecraft().player;
-        MinimapSession session = session();
+        MinimapSession session = session(p);
         MinimapWorld here = session.getWorldManager().getAutoWorld();
         String search = call.string("search", "").strip().toLowerCase(Locale.ROOT);
         List<Place> all = places(session), found = all.stream().filter(a -> call.bool("all_dimensions", true) || a.world == here)
@@ -133,13 +136,11 @@ public final class XaeroAdapter implements EnderMcpAdapter {
 
     private static JsonObject add(ToolCall call) throws AdapterException {
         LocalPlayer p = call.minecraft().player;
-        MinimapSession session = session();
+        MinimapSession session = session(p);
         String name = Json.untrusted(call.string("name", "")).replace('\n', ' ').strip();
         if (name.isEmpty() || name.length() > MAX_NAME) throw new AdapterException("The name must have 1 to " + MAX_NAME + " characters.");
         if (call.has("x") != call.has("z") || call.has("y") && !call.has("x")) throw new AdapterException("Give x and z, and y if it is known. Or none of them, to mark where the player stands.");
         MinimapWorld world = session.getWorldManager().getAutoWorld();
-        // The map changes a moment after the player does.
-        if (world.getDimId() != null && !world.getDimId().equals(p.level().dimension())) throw new AdapterException("Xaero's Minimap is still changing to this dimension. Try again in a few seconds.");
         for (Place a : places(session)) {
             if (a.world == world && name(a.point).equalsIgnoreCase(name))
                 throw new AdapterException("There is already a waypoint of this name at " + a.point.getX() + ", " + a.point.getZ() + ". Take another name, or remove that one first if the user wants it moved.");
@@ -159,7 +160,7 @@ public final class XaeroAdapter implements EnderMcpAdapter {
 
     private static JsonObject remove(ToolCall call) throws AdapterException {
         LocalPlayer p = call.minecraft().player;
-        MinimapSession session = session();
+        MinimapSession session = session(p);
         String name = Json.untrusted(call.string("name", "")).strip();
         List<Place> all = places(session), named = all.stream().filter(a -> name(a.point).strip().equalsIgnoreCase(name)).toList();
         if (named.isEmpty()) throw new AdapterException("There is no waypoint of exactly this name. xaerominimap_waypoints lists the names.");

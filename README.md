@@ -219,9 +219,10 @@ time, and it ends with a clear reason, such as "stopped: inventory full, mined 2
 
 ## Versions
 
-A yes means that the mod started in that game, connected, and passed a short test: look around, look things up, run commands,
-stop at the panic key, mine and collect. It was done with the newest loader version on 23 December 2026. A dash means that the
-loader has no version for that Minecraft, or that it hasn't been tested yet.
+A yes means that the mod started in that game, connected, and passed a short test: walk, craft, use a chest, type, mine and
+collect. It was done with the newest loader version on 23 December 2026. A dash means that the loader has no version for that
+Minecraft. The panic key and the approval of commands were tested with the jar of every version on Fabric, and with 12 of the
+others on NeoForge and Forge.
 
 <!-- versions: written by tools/site.mjs -->
 
@@ -285,7 +286,7 @@ With other mods, each played in the real game. A dash means that the mod has no 
 
 | | Fabric | NeoForge | Forge |
 | --- | --- | --- | --- |
-| Baritone 1.11.3 (api build) | yes | yes | yes |
+| [Baritone](docs/mods/baritone.md) 1.11.3 (api build) | yes | yes | yes |
 | Applied Energistics 2 | - | yes | - |
 | Create | - | yes | - |
 | Litematica | yes | - | - |

@@ -46,7 +46,8 @@ public final class AxiomAdapter implements EnderMcpAdapter {
     @Override
     public void register(AdapterRegistrar registrar) {
         registrar.hint("In creative mode, axiom_edit fills or replaces up to 50000 blocks at once, and axiom_undo takes it back. Only the player can open and close Axiom's editor (right shift).");
-        registrar.reserveKey("right.shift", "This key opens and closes Axiom's editor, which changes the game mode.");
+        // Also if the player has given it another key.
+        for (String key : new String[]{"right.shift", "axiom.keybind.toggle_editor_ui"}) registrar.reserveKey(key, "This key opens and closes Axiom's editor, which changes the game mode.");
 
         registrar.tool("edit")
                 .description("Change many blocks at once with the world editor Axiom: fill, clear, replace, or place a whole plan. Needs creative mode, but no items, and works from a distance in loaded chunks. "

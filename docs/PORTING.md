@@ -78,8 +78,8 @@ Which version made the changes in between comes from Mojang's mappings and jars.
 
 ## Traps
 
-- Since 26.3 (SDL) the window ignores mouse messages that are only posted to it, keys still work. So the tests can't click as the person there, which the
-  approval steps of `server` need.
+- Since 26.3 (SDL) the window ignores posted input while it has no focus, which it never gets on the hidden desktop where the tests run. So the tests
+  put SDL's own events into its queue, through a small Java agent (`tests/agent/SdlInput.java`). Everything after SDL is the same as with a real keyboard.
 - Forge has Mixin 0.8.7, which knows no level above `JAVA_21`. `mixin_java` in `endermcp.base.gradle` takes care of it, and newer class files work.
 - Names in mixins are strings, so a wrong one compiles and only fails when the game starts, or silently with `require = 0`. After porting, compare every
   `@Inject`, `@Invoker` and `@Accessor` with `javap -p -s` of the game's jar, types too. The ones in `ClientPacketListenerMixin` and `UtilOsMixin` are safety guards.
@@ -92,6 +92,18 @@ Which version made the changes in between comes from Mojang's mappings and jars.
 - After classes or assets move, delete the `build` folders: old files can stay in the jars of versions built before.
 - `fabric.mod.json` must be valid JSON before the placeholders are filled in, because Loom reads it.
 - JavaScript's `replace` turns `$$` into `$`, which breaks `//$$` lines when a script writes them.
+
+## Adapters after 1.21.1
+
+- An ID of a recipe is a `ResourceKey` since 1.21.2, and comparing it with a `ResourceLocation` compiles and is always false. The rename rule
+  only fixes `.id()` of variables called `h`, `holder` or `recipe`.
+- Litematica and MaLiLib take a `Path` instead of a `File` since their versions for 1.21.5.
+- JEI for 1.21.4 to 26.2 can't tell what its recipe screen shows, nor the pages of its list. `jei_find_recipes`, `jei_show` and the
+  item list work, and `read_screen` says that the recipe screen can't be read. JEI has no version for 1.21.3.
+- Applied Energistics 2 only needed other names. NeoForge sends packets with `ClientPacketDistributor` there.
+- Xaero's Minimap 26.6.6 crashes with NeoForge 26.4.1.4 and later when a world opens. EnderMCP has no part in the crash: Xaero's library lacks a method
+  that NeoForge renamed (`PermissionNode.PermissionResolver`). It was tested with 26.4.1.3.
+- The suites of these mods can share a game, except `axiom` with `xaero` before 1.21.9: both mods use right shift, and Minecraft gives a key to only one.
 
 ## Adapters that were not ported
 

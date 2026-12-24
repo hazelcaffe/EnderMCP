@@ -5,6 +5,7 @@ import path from 'node:path';
 import { locked } from '../lib/mods.mjs';
 import * as n from '../lib/nbt.mjs';
 import { sleep, until } from '../lib/runner.mjs';
+import { mcAtLeast } from '../lib/versions.mjs';
 
 baritone.loaders = ['fabric', 'neoforge', 'forge'];
 baritone.mods = loader => locked(loader, 'baritone');
@@ -36,11 +37,19 @@ export default async function baritone(t) {
   await t.step('Baritone mines a number of ores inside stone', async () => {
     const { x, z } = await t.arena(900, 0, { give: ['diamond_pickaxe'] });
     await t.cmd(`fill ${x - 6} ${y} ${z + 4} ${x + 6} ${y + 3} ${z + 11} stone`, `fill ${x - 1} ${y + 1} ${z + 7} ${x + 2} ${y + 1} ${z + 7} coal_ore`, `setblock ${x - 5} ${y} ${z + 9} coal_ore`);
-    const r = await run('#mine 4 coal_ore');
-    assert.equal(r.status, 'done', JSON.stringify(r));
+    // On Fabric up to 1.20.4, Fabric API keeps Baritone from knowing what blocks drop. A number must be refused then.
+    let r;
+    if (t.loader === 'fabric' && !mcAtLeast('1.20.5')) {
+      assert.match(await t.fails('baritone_run', { command: '#mine 4 coal_ore' }), /would not stop at that number/);
+      r = await run('mine coal_ore');
+      assert(r.status === 'done' || /Unable to find any path/.test(r.reason), JSON.stringify(r));
+    } else {
+      r = await run('#mine 4 coal_ore');
+      assert.equal(r.status, 'done', JSON.stringify(r));
+    }
     assert(r.gained['minecraft:coal'] >= 4, JSON.stringify(r));
   });
-  await t.step('Baritone digs a tunnel and clears and fills a selection', async () => {
+  await t.step('Baritone digs a tunnel, and fills and clears a selection', async () => {
     const { x, z } = await t.arena(900, 0, { give: ['diamond_pickaxe', 'cobblestone 64'] });
     await t.cmd(`fill ${x - 6} ${y} ${z + 3} ${x + 6} ${y + 3} ${z + 10} stone`);
     await t.call('look_at', { x: x + 0.5, y: y + 1.5, z: z + 10 });
@@ -53,6 +62,9 @@ export default async function baritone(t) {
     r = await run('sel fill cobblestone');
     assert.equal(r.status, 'done', JSON.stringify(r));
     for (const [dx, dy] of [[3, 0], [4, 1]]) assert.equal((await t.call('get_block', { x: x + dx, y: y + dy, z: z - 3 })).block, 'minecraft:cobblestone');
+    r = await run('sel cleararea');
+    assert.equal(r.status, 'done', JSON.stringify(r));
+    for (const [dx, dy] of [[3, 0], [3, 1], [4, 0], [4, 1]]) assert.equal((await t.call('get_block', { x: x + dx, y: y + dy, z: z - 3 })).block, 'minecraft:air', JSON.stringify(r));
     await run('sel clear');
   });
   await t.step('Baritone builds a schematic, and says which blocks are missing', async () => {
@@ -91,6 +103,8 @@ export default async function baritone(t) {
     assert.equal(await t.count('minecraft:dirt'), 32);
     r = await run('help mine');
     assert(r.status === 'done' && r.baritone_says_untrusted.some(m => /mine/i.test(m)), JSON.stringify(r));
+    // Baritone for 1.21.4 and later has lost this setting.
+    if (mcAtLeast('1.21.4')) assert.match(await t.fails('baritone_run', { command: 'farm', settings: ['farmWaitForGrowth=true'] }), /has no setting farmWaitForGrowth/);
   });
   await t.step('what Baritone can not do is explained', async () => {
     assert.match(await t.fails('baritone_run', { command: 'set allowBreak true' }), /settings/);

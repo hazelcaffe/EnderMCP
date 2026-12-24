@@ -33,7 +33,6 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -111,7 +110,14 @@ public final class LitematicaAdapter implements EnderMcpAdapter {
 
     private static SchematicPlacementManager manager() { return DataManager.getSchematicPlacementManager(); }
 
+    //#if MC >= 1.21.5
+    //$$ private static Path folder() { return DataManager.getSchematicsBaseDirectory(); }
+    //$$ private static Path file(Path path) { return path; }
+    //#else
     private static Path folder() { return DataManager.getSchematicsBaseDirectory().toPath(); }
+    /** What Litematica wants a file as: its older versions take a File, newer ones a Path. */
+    private static java.io.File file(Path path) { return path.toFile(); }
+    //#endif
 
     private static List<String> files() throws IOException {
         Path folder = folder();
@@ -158,10 +164,10 @@ public final class LitematicaAdapter implements EnderMcpAdapter {
             List<String> files = files();
             String found = files.stream().filter(f -> f.equalsIgnoreCase(file) || f.replaceAll("\\.[a-z]+$", "").equalsIgnoreCase(file)).findFirst().orElse(null);
             if (found == null) throw new AdapterException("There is no such schematic. " + (files.isEmpty() ? "The schematics folder is empty." : "There are: " + String.join(", ", files)));
-            File path = folder().resolve(found).toFile();
-            LitematicaSchematic schematic = SchematicHolder.getInstance().getOrLoad(path);
+            Path path = folder().resolve(found);
+            LitematicaSchematic schematic = SchematicHolder.getInstance().getOrLoad(file(path));
             if (schematic == null) throw new AdapterException("Litematica can't read " + found + ".");
-            String base = path.getName().replaceAll("\\.[a-zA-Z]+$", ""), name = base;
+            String base = path.getFileName().toString().replaceAll("\\.[a-zA-Z]+$", ""), name = base;
             for (int i = 2; exists(name); i++) name = base + " " + i;
             p = SchematicPlacement.createFor(schematic, new BlockPos(call.integer("x", stand.getX()), call.integer("y", stand.getY()), call.integer("z", stand.getZ())), name, true, true);
             turn(p, call);
@@ -247,8 +253,8 @@ public final class LitematicaAdapter implements EnderMcpAdapter {
         String name = call.string("name", "").strip();
         if (!name.matches("[\\p{L}\\p{N}_ .-]{1,60}") || name.startsWith(".")) throw new AdapterException("The name may only have letters, digits, spaces, dots, - and _.");
         String file = name.replaceAll("\\.litematic$", "") + ".litematic";
-        File folder = folder().toFile();
-        if (new File(folder, file).exists()) throw new AdapterException(file + " exists already. Choose another name.");
+        Path folder = folder();
+        if (Files.exists(folder.resolve(file))) throw new AdapterException(file + " exists already. Choose another name.");
         BlockPos a = new BlockPos(call.integer("x1", 0), call.integer("y1", 0), call.integer("z1", 0)), b = new BlockPos(call.integer("x2", 0), call.integer("y2", 0), call.integer("z2", 0));
         long volume = (long) (Math.abs(a.getX() - b.getX()) + 1) * (Math.abs(a.getY() - b.getY()) + 1) * (Math.abs(a.getZ() - b.getZ()) + 1);
         if (volume > 2_000_000) throw new AdapterException("That is " + volume + " blocks. Save at most 2000000.");
@@ -259,7 +265,7 @@ public final class LitematicaAdapter implements EnderMcpAdapter {
         area.setName(name);
         area.addSubRegionBox(new Box(a, b, name), true);
         LitematicaSchematic schematic = LitematicaSchematic.createFromWorld(mc.level, area, new LitematicaSchematic.SchematicSaveInfo(false, true), mc.player.getGameProfile().getName(), s -> {});
-        if (schematic == null || !schematic.writeToFile(folder, file, false)) throw new AdapterException("Litematica could not save the schematic.");
+        if (schematic == null || !schematic.writeToFile(file(folder), file, false)) throw new AdapterException("Litematica could not save the schematic.");
         return Json.obj("file", file, "blocks", schematic.getMetadata().getTotalBlocks());
     }
 }

@@ -24,7 +24,7 @@ public final class BaritoneWalk {
         try {
             return new BaritoneWalk(target, x, z, range, options);
         } catch (ClassNotFoundException e) {
-            EnderMcp.LOG.warn("useBaritone is on, but Baritone's API was not found. Install its \"api\" build. Using the built-in pathfinder");
+            EnderMcp.LOG.warn("useBaritone is on, but Baritone has no {}. Install an \"api\" build that fits this Minecraft. Using the built-in pathfinder", e.getMessage());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             EnderMcp.LOG.warn("This version of Baritone can't be used. Using the built-in pathfinder", e);
         }
