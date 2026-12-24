@@ -47,6 +47,46 @@
    "fabric-api@1.21.1-fabric"
   ]
  },
+ "baritone@1.20.1-fabric": {
+  "version": "1.10.5",
+  "file": "baritone-api-fabric-1.10.5.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.10.5/baritone-api-fabric-1.10.5.jar",
+  "size": 4807732,
+  "sha512": "cb7a1834ab34894faa8c40bed63c9e633eda4b048a359c735a0482b861098ab083e78fe9cd1921a435ffd10763a0f1ad654c1359021525e2b3cccca7e7f602b7",
+  "deps": []
+ },
+ "baritone@1.20.1-forge": {
+  "version": "1.10.5",
+  "file": "baritone-api-forge-1.10.5.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.10.5/baritone-api-forge-1.10.5.jar",
+  "size": 4825138,
+  "sha512": "c3fe254035fc9f87045f7081b53d6d3eac4056951da565e04358c7f9a5db046963a5114899cb63c448f97c28a79852dde3e05319de48eaa36cd5728e0b222d9b",
+  "deps": []
+ },
+ "baritone@1.20.2-fabric": {
+  "version": "1.10.6",
+  "file": "baritone-api-fabric-1.10.6.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.10.6/baritone-api-fabric-1.10.6.jar",
+  "size": 4807729,
+  "sha512": "2800662e3b60875920c50fe8b9581891b1d853d28a778a1005a219c690faf64dbfaebab9c868c3d6930e03cbd476a6abbda9529369a171d33e6feea06bd3bd60",
+  "deps": []
+ },
+ "baritone@1.20.4-fabric": {
+  "version": "1.10.7",
+  "file": "baritone-api-fabric-1.10.7.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.10.7/baritone-api-fabric-1.10.7.jar",
+  "size": 4808368,
+  "sha512": "5453828bee5ac01c3a8b59ce6032516a2eeed688323df09f97975be466ce6f5debb18b13f936fea67f69c0c1356b1e3643bf33493bd63d9c00447fc37b34be31",
+  "deps": []
+ },
+ "baritone@1.20.6-fabric": {
+  "version": "1.10.8",
+  "file": "baritone-api-fabric-1.10.8.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.10.8/baritone-api-fabric-1.10.8.jar",
+  "size": 4809187,
+  "sha512": "4617541ca56ea4e3bd4a25c63cfd722d64374702725fe365f4788b6696fba0db7e8d19f35b1e98ae62a10aaccc872751265a2799f488af9999eaae3b1cb700d1",
+  "deps": []
+ },
  "baritone@1.21.1-fabric": {
   "version": "1.11.3",
   "file": "baritone-api-fabric-1.11.3.jar",
@@ -69,6 +109,86 @@
   "url": "https://github.com/cabaletta/baritone/releases/download/v1.11.3/baritone-api-neoforge-1.11.3.jar",
   "size": 4825266,
   "sha512": "157f5e6bfa1b7fa85c514919e540357008a4d8f2ea4a5b21988b89ba519b7d46627f57babcb33dd95029f9376aa3517d1a3d879b1363598d77f9b455a1ce8754",
+  "deps": []
+ },
+ "baritone@1.21.10-fabric": {
+  "version": "1.16.0",
+  "file": "baritone-api-fabric-1.16.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.16.0/baritone-api-fabric-1.16.0.jar",
+  "size": 4812430,
+  "sha512": "0ef332afc9209fcef9ea630d9afb2fb65151924074d7505872e7bcb78d9339833af328e92216efc6d385b91bc539ef824a77f82dcb52929e76c5f0d4aecab25c",
+  "deps": []
+ },
+ "baritone@1.21.11-fabric": {
+  "version": "1.17.0",
+  "file": "baritone-api-fabric-1.17.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.17.0/baritone-api-fabric-1.17.0.jar",
+  "size": 4813299,
+  "sha512": "f2924f5a553211db018b8d2c257e56c01aaaf9529128bf7c269aedc7a6eac9348637237e4d7055ca69cd38d78267057e3c569dc464a406ae6c88a89216c9b6c7",
+  "deps": []
+ },
+ "baritone@1.21.3-fabric": {
+  "version": "1.12.0",
+  "file": "baritone-api-fabric-1.12.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.12.0/baritone-api-fabric-1.12.0.jar",
+  "size": 4810436,
+  "sha512": "a42fbe548ba8f49ee9227e6b568282dacfde4cfa8f9d346d2c091b94d584767006b7f909b503fd8d1eaded29d8b086f61891b6103effebd4d23debf42dafaf43",
+  "deps": []
+ },
+ "baritone@1.21.4-fabric": {
+  "version": "1.13.1",
+  "file": "baritone-api-fabric-1.13.1.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.13.1/baritone-api-fabric-1.13.1.jar",
+  "size": 1576185,
+  "sha512": "6652d1f8acc2516fa9dcb9a66359fc3c05f151577bec07317cf13ed432776fd6c2942006638bc471efc8c0beb86630ca1e627a79c40e4b2c01926861224ac24f",
+  "deps": []
+ },
+ "baritone@1.21.5-fabric": {
+  "version": "1.14.0",
+  "file": "baritone-api-fabric-1.14.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.14.0/baritone-api-fabric-1.14.0.jar",
+  "size": 1580131,
+  "sha512": "aa9734cee898892b50bd2807c42275291e83384cc95b89680271578934020a7bea5aa08526cb45d0672b748d04d2ea4b021bcbda2fbb0ce6f6165911b2b1a471",
+  "deps": []
+ },
+ "baritone@1.21.8-fabric": {
+  "version": "1.15.0",
+  "file": "baritone-api-fabric-1.15.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.15.0/baritone-api-fabric-1.15.0.jar",
+  "size": 1580784,
+  "sha512": "74286c97778fe5a088cd4e9f0c384980cbe457109e5426b97d7f24e9bfa70c8d613f39da2e516ead1a4b89f5a190740d631334805c18d14244900f4246e6c99f",
+  "deps": []
+ },
+ "baritone@26.1.2-fabric": {
+  "version": "1.18.0",
+  "file": "baritone-api-fabric-1.18.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.18.0/baritone-api-fabric-1.18.0.jar",
+  "size": 4820809,
+  "sha512": "200b5b8e4115523e943c6516477055d6ec910c92d6d5c051b109b60ccbc9554ce29e721342d618427a40f975755836985c1ad0191c6f14f58fce1df2dc594bea",
+  "deps": []
+ },
+ "baritone@26.2-fabric": {
+  "version": "1.19.0",
+  "file": "baritone-api-fabric-1.19.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.19.0/baritone-api-fabric-1.19.0.jar",
+  "size": 4820825,
+  "sha512": "dfcfe2dfd3ddeae569aa1d090b3af1263c4ed2b1fcbdfeaa5ce9f821f78956326516412e38e2ca0b0daf213d50d0fa48ea89fd3a37a432cfb8b3794f1d6c5e71",
+  "deps": []
+ },
+ "baritone@26.2-neoforge": {
+  "version": "1.19.0",
+  "file": "baritone-api-neoforge-1.19.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.19.0/baritone-api-neoforge-1.19.0.jar",
+  "size": 4829058,
+  "sha512": "23ed7752cb89abeb036ed2fd54a01f03ce30eb5477bbc4e3d42fea84c6c25ee0d7246207992777f3ee866028ed38c01258b1481b403336008921156654bfb220",
+  "deps": []
+ },
+ "baritone@26.3-fabric": {
+  "version": "1.20.0",
+  "file": "baritone-api-fabric-1.20.0.jar",
+  "url": "https://github.com/cabaletta/baritone/releases/download/v1.20.0/baritone-api-fabric-1.20.0.jar",
+  "size": 4821430,
+  "sha512": "d915610de65fff3e5aff720ca769ad6a2ef9fe96e1c0f374a39032909edc64d0019fa60bba1ac04b36f238e992c5551212c24272e93eda2cd416dbc33dfe9da3",
   "deps": []
  },
  "cobblemon@1.21.1-fabric": {

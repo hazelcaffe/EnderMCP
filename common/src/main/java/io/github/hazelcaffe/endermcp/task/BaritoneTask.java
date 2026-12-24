@@ -47,6 +47,14 @@ public final class BaritoneTask extends Task {
         this.before = Items.totals(mc.player.getInventory());
         try {
             this.baritone = new Baritone();
+            // Not every version of Baritone has every setting. Say so before anything starts.
+            for (String name : settings.keySet()) {
+                try {
+                    baritone.setting(name);
+                } catch (NoSuchFieldException e) {
+                    throw new ToolException("This version of Baritone has no setting " + name + ". Run the command without it.");
+                }
+            }
         } catch (ReflectiveOperationException | LinkageError e) {
             throw problem(e);
         }
@@ -113,8 +121,11 @@ public final class BaritoneTask extends Task {
     private static ToolException problem(Throwable e) {
         Throwable cause = e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e;
         EnderMcp.LOG.error("Baritone failed", cause);
+        String instead = " Use EnderMCP's own tools instead, such as goto and mine";
+        if (cause instanceof ClassNotFoundException || cause instanceof NoSuchMethodException || cause instanceof NoSuchFieldException || cause instanceof LinkageError)
+            return new ToolException("This version of Baritone does not fit EnderMCP: it lacks " + cause.getMessage() + "." + instead);
         return new ToolException("Baritone failed (" + cause.getClass().getSimpleName() + (cause.getMessage() == null ? "" : ": " + cause.getMessage())
-                + "). Its version may not fit. Use EnderMCP's own tools instead, such as goto and mine");
+                + "). Its version may not fit." + instead);
     }
 
     @Override
